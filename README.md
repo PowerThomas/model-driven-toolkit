@@ -1,23 +1,34 @@
 # PCF Navigation Manager
 
-A lightweight, headless PCF for Power Fx makers who need native model-driven app navigation from a custom page. This is a new private project, not a change to [NativeDialogControl](https://github.com/PowerThomas/NativeDialogControl).
+A lightweight, headless PCF navigation toolkit for Power Fx makers who need native model-driven app navigation from a custom page. This is a new private project, not a change to [NativeDialogControl](https://github.com/PowerThomas/NativeDialogControl).
 
 **Status:** implementation planned; platform integration and release not yet validated. The experimental host access decision is open. Do not claim that custom-page-to-dialog or side-pane navigation from PCF is officially supported.
 
 ## Intended maker experience
 
-Add one headless control to a custom page. Bind an operation, its arguments and a unique request ID. Trigger a native navigation operation from any existing Power Fx button. Read the corresponding response and react using OnChange or a supported custom event. No new UI framework, duplicate application UI, or arbitrary JavaScript execution.
+One solution, focused components with a shared typed core: **Page Navigator** and **Side Pane Manager**. Configure normal inputs in the Power Apps Studio property pane, with choices, flags, numbers, descriptions and defaults. Bind dynamic inputs using ordinary Power Fx.
 
-Example conceptual Power Fx (property names are provisional):
+For example, configure Page Navigator with:
+
+| Property | Value |
+| --- | --- |
+| Page type | Custom page |
+| Custom page name | contoso_details |
+| Open as | Side dialog |
+| Title | Details |
+| Width | 450 pixels |
+| Record ID | Selected record GUID from Power Fx |
+| Request ID | `varNavigationRequest` |
+
+A maker's button then only needs this formula:
+
 ```powerfx
-Set(varNavigationRequest, JSON({
-    action: "navigateTo",
-    pageInput: { pageType: "custom", name: "contoso_details", entityName: "account", recordId: Text(varAccountId) },
-    options: { target: 2, position: 2, width: { value: 450, unit: "px" }, title: "Details" }
-}));
-Set(varNavigationRequestId, Text(GUID()))
+Set(varNavigationRequest, Text(GUID()))
 ```
-Read the response keyed to `varNavigationRequestId`. For a successful custom-page dialog closure, refresh or update the source page as required. Closing does not inherently imply saving.
+
+Set the control's dialog-closed event to refresh the relevant data; handle errors separately. Closing does not inherently imply saving. No JSON required for normal usage. Optional advanced JSON is reserved for genuinely nested, dynamic API parameters. Typed outputs, ordinary Power Fx callbacks and a zero-JSON first-run recipe are part of the acceptance criteria. Property names are provisional.
+
+See [maker experience and property contract](docs/maker-experience.md) for all proposed inputs, outputs, events, and API limitations.
 
 ## Scope
 
