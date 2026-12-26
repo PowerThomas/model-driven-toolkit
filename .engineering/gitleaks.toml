@@ -1,0 +1,6 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Generated and dependency directories"
+paths = ['(?:^|/)(?:node_modules|coverage|out|dist|build|obj|bin)/']

@@ -1,53 +1,62 @@
-# PCF Navigation Manager
+# Model-Driven Toolkit
 
-A lightweight, headless PCF navigation toolkit for Power Fx makers who need native model-driven app navigation from a custom page. This is a new private project, not a change to [NativeDialogControl](https://github.com/PowerThomas/NativeDialogControl).
+PCF controls for custom pages that add the model-driven experiences Power Fx cannot provide. Makers configure normal properties. No JSON, no JavaScript.
 
-**Status:** implementation planned; platform integration and release not yet validated. The experimental host access decision is open. Do not claim that custom-page-to-dialog or side-pane navigation from PCF is officially supported.
+**Main rule:** if Power Fx can do it, it does not belong here.
 
-## Intended maker experience
+| Need                                           | Use                   |
+| ---------------------------------------------- | --------------------- |
+| Open a view, form or custom page full screen   | `Navigate`            |
+| Open a URL                                     | `Launch`              |
+| Download a file from a URL                     | `Download`            |
+| Ask for confirmation                           | `Confirm`             |
+| Open a page as a center or side dialog         | **Page Dialog**       |
+| Open, update, select or close an app side pane | **Side Pane Manager** |
+| Select records in the native lookup window     | **Record Picker**     |
+| Show the native progress indicator             | **Busy Overlay**      |
+| Save or open a file from base64 text           | **File Saver**        |
 
-One solution, focused components with a shared typed core: **Page Navigator** and **Side Pane Manager**. Configure normal inputs in the Power Apps Studio property pane, with choices, flags, numbers, descriptions and defaults. Bind dynamic inputs using ordinary Power Fx.
+**Status:** 0.1.0, not yet tested in a published app. Tests use a simulated host. See the [host test list](docs/architecture.md#host-tests).
 
-For example, configure Page Navigator with:
+## Quick start
 
-| Property | Value |
-| --- | --- |
-| Page type | Custom page |
-| Custom page name | contoso_details |
-| Open as | Side dialog |
-| Title | Details |
-| Width | 450 pixels |
-| Record ID | Selected record GUID from Power Fx |
-| Request ID | `varNavigationRequest` |
-
-A maker's button then only needs this formula:
+1. Import the solution and add **Page Dialog** to a custom page. Name it `OrderDialog`.
+2. Set `PageName` to the logical name of your page, for example `contoso_orderdetails`.
+3. Set `RequestId` to `varOrderDialog`.
+4. Set `OnSelect` of a button:
 
 ```powerfx
-Set(varNavigationRequest, Text(GUID()))
+If(
+    OrderDialog.IsAvailable,
+    UpdateContext({ varOrderDialog: Text(GUID()) }),
+    Navigate('Order Details')
+)
 ```
 
-Set the control's dialog-closed event to refresh the relevant data; handle errors separately. Closing does not inherently imply saving. No JSON required for normal usage. Optional advanced JSON is reserved for genuinely nested, dynamic API parameters. Typed outputs, ordinary Power Fx callbacks and a zero-JSON first-run recipe are part of the acceptance criteria. Property names are provisional.
+5. Set `OnCompleted` of the dialog to what must happen after closing, for example `Refresh(Orders)`.
 
-See [maker experience and property contract](docs/maker-experience.md) for all proposed inputs, outputs, events, and API limitations.
+The `Navigate` branch is the supported fallback: if the platform ever blocks the dialog, users still reach the page full screen.
 
-## Scope
+All properties and examples are in the [maker guide](docs/maker-experience.md).
 
-- Navigation: inline, centered modal, side dialog and native app side panes. Cover all documented `navigateTo` page types and page-specific options, including custom and generative pages, entity records/lists, dashboards and HTML web resources. Reject unsupported target/type combinations.
-- Native side panes: create, navigate, select, close, retrieve by ID, retrieve selected pane, list panes, expand/collapse, resize, hide/show, update supported properties and badge. Respect the web-only host and documented API options; distinguish app side pane from side dialog.
-- Callbacks: return success, error, and completion with a correlation ID. Dialog completion is distinct from inline navigation completion. Native custom-page dialog completion has no arbitrary return value; generative pages and record-create dialogs have documented specific return values. Explicit PCF pane-close operations return completion; close via the native X is a separate observation problem, not an available native event.
-- Supplemental native navigation methods (alerts, confirms, errors, forms, web resources, URL and file opening) are secondary scope. Reuse the supported PCF navigation surface wherever available.
-- Optional structured custom-page input/output beyond native parameters is a separate, explicitly secured feature, not a claim about native callbacks.
-- No new third-party dependencies unless needed, no external services, no arbitrary code evaluation, no touching the host DOM, no private storage of business data.
+## Support and early warning
 
-## Architecture and implementation plan
+Microsoft documents these app features for model-driven client scripts, but does not support calling the dialog, side pane and progress methods from a PCF control. A platform update can remove that access. Three measures limit the impact:
 
-See [architecture and reference research](docs/architecture.md). Build a small typed navigation contract and mocked platform adapter first. Then integrate the PCF manifest, host capabilities, callbacks and tests. The central [Engineering Standards](https://github.com/PowerThomas/engineering-standards) govern work; a real PCF pilot, caller workflow and managed solution release must be validated. Any unsupported host access must be explicitly approved, isolated and recorded centrally, not silently exempted.
+- **One place to fix.** Only `core/host/platform-access.ts` touches the platform.
+- **Fallback.** `IsAvailable` tells the maker in advance, and `OnFailed` reports a refusal at runtime.
+- **Daily watch.** A scheduled workflow checks Microsoft's documentation and published type definitions. It opens an issue when something changes, including when PCF gains official support.
 
-The supported PCF surface does not expose `navigateTo` or `sidePanes`. Microsoft documents these on model-driven Client API, not as supported PCF APIs. A compatibility experiment may use a method present at runtime, but it can stop working after a platform update. Do not deploy without a published test model-driven app and an agreed compatibility policy.
+The watch cannot see an undocumented change in the running platform. That requires an automated test in a real environment.
 
-## References
+## Development
 
-- [PCF API reference](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference)
-- [Native custom-page navigation](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/navigate-to-custom-page-examples)
-- [navigateTo](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation/navigateto)
-- [App side panes](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/create-app-side-panes)
+```sh
+npm ci
+npm run test:ci
+python .engineering/engineering.py verify
+```
+
+The [Engineering Standards](https://github.com/PowerThomas/engineering-standards) govern this repository. Access to the global Client API is approved there as `EXC-0001`, for one file and with an expiry date.
+
+The **Package solution** workflow builds the managed and unmanaged solution.

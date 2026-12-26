@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest>
+  <control namespace="PowerThomas" constructor="RecordPicker" version="0.1.0" display-name-key="Control" description-key="Control_Desc" control-type="standard">
+    <external-service-usage enabled="false" />
+    <event name="OnCompleted" display-name-key="OnCompleted" description-key="OnCompleted_Desc" />
+    <event name="OnFailed" display-name-key="OnFailed" description-key="OnFailed_Desc" />
+    <property name="RequestId" display-name-key="RequestId" description-key="RequestId_Desc" of-type="SingleLine.Text" usage="input" required="true" />
+    <property name="Tables" display-name-key="Tables" description-key="Tables_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="DefaultTable" display-name-key="DefaultTable" description-key="DefaultTable_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="DefaultViewId" display-name-key="DefaultViewId" description-key="DefaultViewId_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="ViewIds" display-name-key="ViewIds" description-key="ViewIds_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="AllowMultiple" display-name-key="AllowMultiple" description-key="AllowMultiple_Desc" of-type="TwoOptions" usage="input" required="false" default-value="false" />
+    <property name="IsAvailable" display-name-key="IsAvailable" description-key="IsAvailable_Desc" of-type="TwoOptions" usage="output" required="false" />
+    <property name="Status" display-name-key="Status" description-key="Status_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="CompletedRequestId" display-name-key="CompletedRequestId" description-key="CompletedRequestId_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="ErrorCode" display-name-key="ErrorCode" description-key="ErrorCode_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="ErrorMessage" display-name-key="ErrorMessage" description-key="ErrorMessage_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="SelectedCount" display-name-key="SelectedCount" description-key="SelectedCount_Desc" of-type="Whole.None" usage="output" required="false" />
+    <property name="SelectedId" display-name-key="SelectedId" description-key="SelectedId_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="SelectedName" display-name-key="SelectedName" description-key="SelectedName_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="SelectedTable" display-name-key="SelectedTable" description-key="SelectedTable_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="SelectedIds" display-name-key="SelectedIds" description-key="SelectedIds_Desc" of-type="Multiple" usage="output" required="false" />
+    <resources>
+      <code path="index.ts" order="1" />
+      <resx path="strings/RecordPicker.1033.resx" version="1.0.0" />
+    </resources>
+    <feature-usage>
+      <uses-feature name="Utility" required="false" />
+    </feature-usage>
+  </control>
+</manifest>

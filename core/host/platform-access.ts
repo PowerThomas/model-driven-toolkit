@@ -1,0 +1,87 @@
+import { isNotImplemented } from '../operation-error';
+import { PaneCollection, Platform } from './platform';
+
+/**
+ * The only file that reaches outside the documented PCF API (central exception EXC-0001).
+ *
+ * The methods are documented Client API methods for model-driven apps; calling them from a PCF
+ * control is not supported by Microsoft. If a platform update changes access, fix it here.
+ *
+ * Route order:
+ * - Lookup and file: documented PCF API first, Client API only if PCF does not implement it.
+ * - Dialogs: Client API first. The PCF method is undocumented and used only if it is absent.
+ * - Side panes and progress: Client API, because no PCF equivalent exists.
+ */
+interface ClientApi {
+  Navigation?: Pick<Platform, 'navigateTo' | 'openFile'>;
+  Utility?: Pick<Platform, 'lookupObjects'> & {
+    showProgressIndicator?(message: string): void;
+    closeProgressIndicator?(): void;
+  };
+  App?: { sidePanes?: PaneCollection };
+}
+
+export interface HostContext {
+  navigation?: Pick<Platform, 'navigateTo' | 'openFile'>;
+  utils?: Pick<Platform, 'lookupObjects'>;
+}
+
+declare global {
+  const Xrm: ClientApi | undefined;
+}
+
+function clientApi(): ClientApi {
+  return typeof Xrm === 'undefined' ? {} : (Xrm ?? {});
+}
+
+type AsyncMethod<TArguments extends unknown[], TResult> = (
+  ...args: TArguments
+) => PromiseLike<TResult>;
+
+/** Host methods depend on their owner object, so they must stay bound to it. */
+function bind<TOwner, TArguments extends unknown[], TResult>(
+  owner: TOwner | undefined,
+  select: (owner: TOwner) => ((...args: TArguments) => TResult) | undefined,
+): ((...args: TArguments) => TResult) | undefined {
+  const method = owner && select(owner);
+  return method && ((...args) => method.apply(owner, args));
+}
+
+/** Tries the fallback only if the first route is a stub, so nothing can open twice. */
+function preferFirst<TArguments extends unknown[], TResult>(
+  first: AsyncMethod<TArguments, TResult> | undefined,
+  second: AsyncMethod<TArguments, TResult> | undefined,
+): AsyncMethod<TArguments, TResult> | undefined {
+  if (!first || !second) {
+    return first ?? second;
+  }
+  return async (...args) => {
+    try {
+      return await first(...args);
+    } catch (error) {
+      if (isNotImplemented(error)) {
+        return second(...args);
+      }
+      throw error;
+    }
+  };
+}
+
+export function resolvePlatform({ navigation, utils }: HostContext): Platform {
+  const { Navigation, Utility, App } = clientApi();
+  return {
+    navigateTo:
+      bind(Navigation, (api) => api.navigateTo) ?? bind(navigation, (api) => api.navigateTo),
+    openFile: preferFirst(
+      bind(navigation, (api) => api.openFile),
+      bind(Navigation, (api) => api.openFile),
+    ),
+    lookupObjects: preferFirst(
+      bind(utils, (api) => api.lookupObjects),
+      bind(Utility, (api) => api.lookupObjects),
+    ),
+    showProgress: bind(Utility, (api) => api.showProgressIndicator),
+    closeProgress: bind(Utility, (api) => api.closeProgressIndicator),
+    sidePanes: App?.sidePanes,
+  };
+}

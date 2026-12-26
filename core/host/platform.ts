@@ -1,0 +1,58 @@
+import { DialogOptions } from '../dialog-options';
+import { FilePayload } from '../file-content';
+import { PageInput } from '../page-target';
+
+export interface LookupOptions {
+  allowMultiSelect: boolean;
+  entityTypes: string[];
+  defaultEntityType?: string;
+  defaultViewId?: string;
+  viewIds?: string[];
+}
+
+export interface RecordReference {
+  id: string;
+  name?: string;
+  entityType: string;
+}
+
+export interface PaneOptions {
+  paneId?: string;
+  title?: string;
+  imageSrc?: string;
+  width?: number;
+  canClose?: boolean;
+  isSelected?: boolean;
+  hideHeader?: boolean;
+  alwaysRender?: boolean;
+  keepBadgeOnSelect?: boolean;
+}
+
+export interface Pane {
+  readonly paneId: string;
+  title?: string;
+  width?: number;
+  badge?: number | boolean;
+  navigate(page: PageInput): PromiseLike<unknown>;
+  select(): void;
+  close(): void;
+}
+
+export interface PaneCollection {
+  /** 0 is collapsed, 1 is expanded. */
+  state: number;
+  createPane(options: PaneOptions): PromiseLike<Pane>;
+  getPane(paneId: string): Pane | null | undefined;
+  getAllPanes(): { forEach(callback: (pane: Pane) => void): void };
+  getSelectedPane(): Pane | null | undefined;
+}
+
+/** Everything the controls need from the app. A missing member means: not available here. */
+export interface Platform {
+  navigateTo?(page: PageInput, options: DialogOptions): PromiseLike<unknown>;
+  lookupObjects?(options: LookupOptions): PromiseLike<RecordReference[] | null | undefined>;
+  openFile?(file: FilePayload, options: { openMode: 1 | 2 }): PromiseLike<unknown>;
+  showProgress?(message: string): void;
+  closeProgress?(): void;
+  sidePanes?: PaneCollection;
+}

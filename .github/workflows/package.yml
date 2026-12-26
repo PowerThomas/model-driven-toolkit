@@ -1,0 +1,44 @@
+name: Package solution
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  quality:
+    # Pull requests already run this gate in the Engineering workflow.
+    if: github.event_name != 'pull_request'
+    uses: PowerThomas/engineering-standards/.github/workflows/quality.yml@dde6adbac62b8e620dde0d2bd5c046430f4ff602
+    with:
+      profile: pcf
+  package:
+    name: Build solution packages
+    needs: quality
+    if: ${{ !cancelled() && (needs.quality.result == 'success' || github.event_name == 'pull_request') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@2028fbc5c25fe9cf00d9f06a71cc4710d4507903 # v6.0.0
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - run: npm ci
+      - name: Build managed and unmanaged solutions
+        run: dotnet build solution --configuration Release
+      - name: Record digests
+        run: |
+          cd solution/bin/Release
+          sha256sum *.zip | tee SHA256SUMS
+          echo "commit $GITHUB_SHA" >> SHA256SUMS
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: ModelDrivenToolkit
+          path: |
+            solution/bin/Release/*.zip
+            solution/bin/Release/SHA256SUMS
+          if-no-files-found: error

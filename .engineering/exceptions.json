@@ -1,0 +1,17 @@
+{
+  "exceptions": [
+    {
+      "id": "EXC-0001",
+      "repository": "PowerThomas/pcf-navigation-manager",
+      "profile": "pcf",
+      "rule": "no-restricted-globals",
+      "path": "core/host/platform-access.ts",
+      "rationale": "Page dialogs, app side panes and the progress indicator have no Power Fx or PCF equivalent. The Client API methods are documented for model-driven apps; only calling them from a PCF control is unsupported.",
+      "risk": "A platform update can remove access from PCF without notice, which stops these controls from working.",
+      "compensating_check": "All access is confined to this one file, fails closed with CAPABILITY_UNAVAILABLE, exposes IsAvailable for a Power Fx fallback, and is covered by the scheduled platform watch in the repository.",
+      "approver": "Thomas van der Waard",
+      "approved": "2026-12-26",
+      "expires": "2027-06-30"
+    }
+  ]
+}

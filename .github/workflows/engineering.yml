@@ -1,0 +1,16 @@
+name: Engineering
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ['v*']
+  schedule:
+    - cron: '0 7 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  quality:
+    uses: PowerThomas/engineering-standards/.github/workflows/quality.yml@dde6adbac62b8e620dde0d2bd5c046430f4ff602
+    with:
+      profile: pcf

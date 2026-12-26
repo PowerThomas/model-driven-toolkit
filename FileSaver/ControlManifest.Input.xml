@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest>
+  <control namespace="PowerThomas" constructor="FileSaver" version="0.1.0" display-name-key="Control" description-key="Control_Desc" control-type="standard">
+    <external-service-usage enabled="false" />
+    <event name="OnCompleted" display-name-key="OnCompleted" description-key="OnCompleted_Desc" />
+    <event name="OnFailed" display-name-key="OnFailed" description-key="OnFailed_Desc" />
+    <property name="RequestId" display-name-key="RequestId" description-key="RequestId_Desc" of-type="SingleLine.Text" usage="input" required="true" />
+    <property name="FileName" display-name-key="FileName" description-key="FileName_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="Content" display-name-key="Content" description-key="Content_Desc" of-type="Multiple" usage="input" required="false" />
+    <property name="MimeType" display-name-key="MimeType" description-key="MimeType_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="Mode" display-name-key="Mode" description-key="Mode_Desc" of-type="Enum" usage="input" required="false" default-value="save">
+      <value name="Save" display-name-key="Mode_Save">save</value>
+      <value name="Open" display-name-key="Mode_Open">open</value>
+    </property>
+    <property name="IsAvailable" display-name-key="IsAvailable" description-key="IsAvailable_Desc" of-type="TwoOptions" usage="output" required="false" />
+    <property name="Status" display-name-key="Status" description-key="Status_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="CompletedRequestId" display-name-key="CompletedRequestId" description-key="CompletedRequestId_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="ErrorCode" display-name-key="ErrorCode" description-key="ErrorCode_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="ErrorMessage" display-name-key="ErrorMessage" description-key="ErrorMessage_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <resources>
+      <code path="index.ts" order="1" />
+      <resx path="strings/FileSaver.1033.resx" version="1.0.0" />
+    </resources>
+  </control>
+</manifest>

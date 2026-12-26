@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "commonjs",
+    "outDir": "out/test",
+    "rootDir": "."
+  },
+  "include": ["tests/**/*.ts"]
+}
