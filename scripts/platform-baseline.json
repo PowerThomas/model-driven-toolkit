@@ -1,1 +1,12 @@
-{}
+{
+  "https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation/navigateto": "3e7d4a3b3b1d8790",
+  "https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-app-sidepanes": "62950f198fc21814",
+  "https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-app-appsidepane": "2b7a297e20ff52c9",
+  "https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-utility/showprogressindicator": "e3948db54b304d64",
+  "https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-utility/closeprogressindicator": "a0dee71d19128189",
+  "https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/navigation": "7d83e8175f306c5a",
+  "https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/utility": "9cf52fb286a51d20",
+  "https://learn.microsoft.com/en-us/power-apps/developer/component-framework/limitations": "2f9ebcdd0d340ab3",
+  "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/page-powerfx-in-model-app": "f29c82e05d0a056c",
+  "https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-download": "c79e91f964e80377"
+}

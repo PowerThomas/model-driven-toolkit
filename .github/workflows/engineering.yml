@@ -11,6 +11,6 @@ permissions:
   contents: read
 jobs:
   quality:
-    uses: PowerThomas/engineering-standards/.github/workflows/quality.yml@dde6adbac62b8e620dde0d2bd5c046430f4ff602
+    uses: PowerThomas/engineering-standards/.github/workflows/quality.yml@13b9f8ede0e1fe7ecaed41da476670d1efe3fada
     with:
       profile: pcf

@@ -10,7 +10,6 @@ import {
   TYPE_CHECKS,
 } from './platform-checks.mjs';
 
-const { AbortSignal, console, fetch, process } = globalThis;
 const run = promisify(execFile);
 
 /** Reads the newest published type definitions without installing or running the package. */

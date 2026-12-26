@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
@@ -49,10 +48,3 @@ for (const [name, { code, manifest, labels }] of Object.entries(CONTROLS)) {
     assert.deepEqual(keys, matches(labels, /<data name="(\w+)"/g));
   });
 }
-
-test('only the approved file reaches for the global Client API', () => {
-  const pattern = String.raw`\bXrm\b|window\.(parent|top)`;
-  const files = ['*.ts', ':!tests', ':!*/generated/*'];
-  const found = execFileSync('git', ['grep', '--untracked', '-lE', pattern, '--', ...files]);
-  assert.deepEqual(found.toString().trim().split('\n'), ['core/host/platform-access.ts']);
-});

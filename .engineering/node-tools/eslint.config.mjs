@@ -9,15 +9,22 @@ export default [
   ...ts.configs.strict,
   ...fixupConfigRules(security.configs.recommended),
   {
+    files: ['**/*.{js,mjs,cjs}'],
+    languageOptions: {
+      globals: { AbortSignal: 'readonly', Buffer: 'readonly', URL: 'readonly', clearTimeout: 'readonly', console: 'readonly', fetch: 'readonly', process: 'readonly', setTimeout: 'readonly' }
+    }
+  },
+  {
     files: ['**/*.{js,mjs,cjs,jsx,ts,tsx}'],
     rules: {
       complexity: ['error', 10],
       'max-depth': ['error', 4],
-      'no-restricted-globals': ['error', 'Xrm'],
+      'no-restricted-syntax': ['error', { selector: "Identifier[name='Xrm']", message: 'Use the PCF context instead of the global Client API.' }],
+      'no-restricted-properties': ['error', { object: 'window', property: 'parent' }, { object: 'window', property: 'top' }],
       'no-eval': 'error',
       'no-implied-eval': 'error'
     }
   },
   // EXC-0001, expires 2027-06-30
-  { files: ['core/host/platform-access.ts'], rules: { 'no-restricted-globals': 'off' } }
+  { files: ['core/host/platform-access.ts'], rules: { 'no-restricted-syntax': 'off' } }
 ];

@@ -50,7 +50,7 @@ References: [collection](https://learn.microsoft.com/en-us/power-apps/developer/
 Approved by Thomas on 2026-12-26.
 
 1. **Scope.** Only what Power Fx cannot do. Full-page navigation, URLs, URL downloads and confirmation stay in Power Fx.
-2. **Platform access.** Undocumented access from PCF is accepted, confined to `core/host/platform-access.ts` and registered centrally as `EXC-0001`. A repository test rejects it in any other file.
+2. **Platform access.** Undocumented access from PCF is accepted, confined to `core/host/platform-access.ts` and registered centrally as `EXC-0001`. The central lint rule rejects it in any other file.
 3. **Names.** Controls are named after what the maker gets. The word "Xrm" is not used in control or solution names.
 4. **Five small controls** share one core, so each has a short property list.
 

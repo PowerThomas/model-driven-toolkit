@@ -17,10 +17,10 @@ PROFILES = ("typescript", "pcf", "powershell")
 NODE_FILES = ("node-tools/package.json", "node-tools/package-lock.json")
 NODE_DIGESTS = {'node-tools/package.json': 'dbd7dc309e09bc93b49ce87b0f00ec2317da3e34d108864ba3e33ebaac562509', 'node-tools/package-lock.json': '499b3b78922ffbdb4d00b4664b0b3eb0ba8d991cf80269bc273df0d7b6644015'}
 EXCEPTIONS_FILE = "exceptions.json"
-EXCEPTIONS_DIGEST = "7d3501ac4d22f50906f187599f89be420511cdae21e9ce5d12dac7e41b0f09a0"
+EXCEPTIONS_DIGEST = "25791534e5be7f8a37240ec26c680d01bc477c8d3caad869057b16a71a200196"
 EXCEPTION_FIELDS = {"id", "repository", "profile", "rule", "path", "rationale", "risk", "compensating_check", "approver", "approved", "expires"}
 # Only rules listed here can ever be excepted; everything else stays mandatory for every project.
-EXCEPTABLE_RULES = ("no-restricted-globals",)
+EXCEPTABLE_RULES = ("no-restricted-syntax",)
 MAX_EXCEPTION_DAYS = 366
 IGNORE = ["node_modules", ".git", "out", "dist", "build", "coverage", "generated", "obj", "bin", ".engineering"]
 ESLINT = """import js from '@eslint/js';
@@ -34,11 +34,18 @@ export default [
   ...ts.configs.strict,
   ...fixupConfigRules(security.configs.recommended),
   {
+    files: ['**/*.{js,mjs,cjs}'],
+    languageOptions: {
+      globals: { AbortSignal: 'readonly', Buffer: 'readonly', URL: 'readonly', clearTimeout: 'readonly', console: 'readonly', fetch: 'readonly', process: 'readonly', setTimeout: 'readonly' }
+    }
+  },
+  {
     files: ['**/*.{js,mjs,cjs,jsx,ts,tsx}'],
     rules: {
       complexity: ['error', 10],
       'max-depth': ['error', 4],
-      'no-restricted-globals': ['error', 'Xrm'],
+      'no-restricted-syntax': ['error', { selector: "Identifier[name='Xrm']", message: 'Use the PCF context instead of the global Client API.' }],
+      'no-restricted-properties': ['error', { object: 'window', property: 'parent' }, { object: 'window', property: 'top' }],
       'no-eval': 'error',
       'no-implied-eval': 'error'
     }
@@ -72,7 +79,7 @@ if ($result.TotalCount -eq 0 -or $result.FailedCount -ne 0 -or $result.Result -n
 BLOCK = """<!-- engineering-standards:begin -->
 ## Engineering standards
 
-Use the versioned profile in `.engineering/policy.json`. Run `python .engineering/engineering.py verify` before proposing a change or release. Do not edit the generated files, weaken analyzers, mute warnings, skip tests, add inline suppressions or fake passing output. Prefer simple supported APIs, minimal dependencies, small cohesive functions and meaningful failure-case tests. Review new dependencies and resource usage. Fix findings; centrally approved exceptions require a separate policy change. A successful check is not a substitute for review or host testing.
+Use the versioned profile in `.engineering/policy.json`. Run `python .engineering/engineering.py verify` before proposing a change or release. For TypeScript and PCF, format only with `python .engineering/engineering.py format`; running Prettier over the whole repository also rewrites managed files. Do not edit the generated files, weaken analyzers, mute warnings, skip tests, add inline suppressions or fake passing output. Prefer simple supported APIs, minimal dependencies, small cohesive functions and meaningful failure-case tests. Review new dependencies and resource usage. Fix findings; centrally approved exceptions require a separate policy change. A successful check is not a substitute for review or host testing.
 <!-- engineering-standards:end -->
 """
 
@@ -153,7 +160,7 @@ def load_exceptions(path, repo, profile, today=None):
 def eslint_config(profile, exceptions):
     cfg = ESLINT
     if profile != "pcf":
-        cfg = cfg.replace("      'no-restricted-globals': ['error', 'Xrm'],\n", "")
+        cfg = re.sub(r"      'no-restricted-(?:syntax|properties)': .*\n", "", cfg)
     blocks = "".join(f",\n  // {e['id']}, expires {e['expires']}\n  {{ files: ['{e['path']}'], rules: {{ '{e['rule']}': 'off' }} }}" for e in exceptions)
     return cfg.removesuffix("\n];\n") + blocks + "\n];\n"
 
@@ -188,7 +195,19 @@ jobs:
       profile: {profile}
 """
 
-def init(root, profile, ref, install):
+def upgraded_files(root, files, ref):
+    """Moves the agent block and every other caller of the central workflow to the new release."""
+    agent = root / "AGENTS.md"
+    pattern = r"<!-- engineering-standards:begin -->.*?<!-- engineering-standards:end -->\n?"
+    if agent.exists():
+        files[agent] = re.sub(pattern, lambda _: BLOCK, files.get(agent, agent.read_text(encoding="utf-8")), flags=re.S)
+    pinned = re.escape(REPO) + r"(/\.github/workflows/quality\.yml@)[a-f0-9]{40}"
+    for path in sorted((root / ".github/workflows").glob("*.yml")):
+        text = path.read_text(encoding="utf-8")
+        if path not in files and re.search(pinned, text):
+            files[path] = re.sub(pinned, lambda m: REPO + m.group(1) + ref, text)
+
+def init(root, profile, ref, install, upgrade=False):
     if not re.fullmatch(r"[a-f0-9]{40}", ref):
         die("--ref must be the full reviewed standards commit SHA")
     if detect(root) != profile:
@@ -209,16 +228,20 @@ def init(root, profile, ref, install):
     files[root / ".github/workflows/engineering.yml"] = caller(ref, profile)
     agent = root / "AGENTS.md"
     old = agent.read_text(encoding="utf-8") if agent.exists() else ""
+    if upgrade and not (managed / "policy.json").is_file():
+        die("Nothing to upgrade; run init without --upgrade first.")
     if "<!-- engineering-standards:begin -->" in old:
-        if BLOCK.strip() not in old:
+        if not upgrade and BLOCK.strip() not in old:
             die("Existing agent standards block differs; review before changing.")
     else:
         files[agent] = old.rstrip() + ("\n\n" if old else "") + BLOCK
+    if upgrade:
+        upgraded_files(root, files, ref)
     # Preflight all managed destinations before writing any file.
     for path, content in files.items():
         if not path.resolve().is_relative_to(root) or any(p.is_symlink() for p in [path, *path.parents] if p != root.parent):
             die(f"Unsafe destination: {path}")
-        if path.exists() and path != agent and path.read_text(encoding="utf-8") != content:
+        if not upgrade and path.exists() and path != agent and path.read_text(encoding="utf-8") != content:
             die(f"Refusing to overwrite {path.relative_to(root)}; review the migration first.")
     for path, content in files.items():
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -232,6 +255,20 @@ def init(root, profile, ref, install):
     else:
         print("Install PSScriptAnalyzer 1.24.0, Pester 5.7.1; provide a project-specific dependency audit.")
     print("Run python .engineering/engineering.py verify")
+
+def prettier(root, mode):
+    """Checks or formats project files only; managed and generated files are never touched."""
+    suffixes = {".js", ".ts", ".tsx", ".jsx", ".mjs", ".cjs", ".css", ".html", ".json"}
+    paths = sorted("./" + p.relative_to(root).as_posix() for p in source_files(root) if p.suffix.lower() in suffixes and p.name != "package-lock.json")
+    if not paths:
+        die("No files to format-check")
+    for offset in range(0, len(paths), 100):
+        run(["node", ".engineering/node-tools/node_modules/prettier/bin/prettier.cjs", "--config", ".engineering/prettier.json", "--ignore-path", ".engineering/prettier.ignore", mode, *paths[offset:offset+100]], root)
+
+def format_project(root):
+    if read_json(root / ".engineering/policy.json").get("profile") not in ("typescript", "pcf"):
+        die("The format command supports TypeScript and PCF projects")
+    prettier(root, "--write")
 
 def verify(root, required_profile=None):
     managed = root / ".engineering"
@@ -268,11 +305,7 @@ def verify(root, required_profile=None):
         run(["npm", "audit", "--audit-level=high"], managed / "node-tools")
         run(["npm", "ci"], root)
         run(["node", ".engineering/node-tools/node_modules/eslint/bin/eslint.js", "--config", ".engineering/node-tools/eslint.config.mjs", "--max-warnings", "0", "--no-inline-config", "."], root)
-        paths = sorted("./" + p.relative_to(root).as_posix() for p in source_files(root) if p.suffix.lower() in {".js", ".ts", ".tsx", ".jsx", ".mjs", ".cjs", ".css", ".html", ".json"} and p.name != "package-lock.json")
-        if not paths:
-            die("No files to format-check")
-        for offset in range(0, len(paths), 100):
-            run(["node", ".engineering/node-tools/node_modules/prettier/bin/prettier.cjs", "--config", ".engineering/prettier.json", "--ignore-path", ".engineering/prettier.ignore", "--check", *paths[offset:offset+100]], root)
+        prettier(root, "--check")
         run(["node", "node_modules/typescript/bin/tsc", "--noEmit"], root)
         run(["npm", "audit", "--audit-level=high"], root)
         run(["npm", "run", "test:ci"], root)
@@ -305,6 +338,9 @@ def main():
     start.add_argument("--profile", choices=PROFILES)
     start.add_argument("--ref", help="Reviewed standards commit (defaults to the clean standards checkout's HEAD)")
     start.add_argument("--install", action="store_true")
+    start.add_argument("--upgrade", action="store_true", help="Replace the managed files of an earlier release")
+    style = sub.add_parser("format")
+    style.add_argument("--project", type=Path, default=Path.cwd())
     check = sub.add_parser("verify")
     check.add_argument("--project", type=Path, default=Path.cwd())
     check.add_argument("--required-profile", choices=PROFILES)
@@ -319,7 +355,9 @@ def main():
             if status.strip():
                 die("Standards checkout has uncommitted policy files; use a reviewed clean commit.")
             ref = subprocess.check_output(["git", "-C", str(standards), "rev-parse", "HEAD"], text=True).strip()
-        init(root, args.profile or detect(root), ref, args.install)
+        init(root, args.profile or detect(root), ref, args.install, args.upgrade)
+    elif args.action == "format":
+        format_project(root)
     else:
         verify(root, args.required_profile)
 

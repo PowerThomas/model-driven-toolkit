@@ -6,7 +6,7 @@
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" />
   <Import Project="$(PowerAppsTargetsPath)\Microsoft.PowerApps.VisualStudio.Pcf.props" Condition="Exists('$(PowerAppsTargetsPath)\Microsoft.PowerApps.VisualStudio.Pcf.props')" />
   <PropertyGroup>
-    <Name>ModelDrivenToolkit</Name>
+    <Name>Controls</Name>
     <ProjectGuid>5d2c1a57-6d0e-4d0b-9a43-7a5b8c1f2e60</ProjectGuid>
     <OutputPath>$(MSBuildThisFileDirectory)out\controls</OutputPath>
     <TargetFrameworkVersion>v4.6.2</TargetFrameworkVersion>
