@@ -30,6 +30,16 @@ jobs:
       - run: npm ci
       - name: Build managed and unmanaged solutions
         run: dotnet build solution --configuration Release
+      - name: Check package contents
+        run: |
+          set -euo pipefail
+          cd solution/bin/Release
+          for package in ModelDrivenToolkit.zip ModelDrivenToolkit_managed.zip; do
+            for control in BusyOverlay FileSaver PageDialog RecordPicker SidePaneManager; do
+              unzip -l "$package" | grep -E "PowerThomas\.$control/bundle\.js"
+            done
+            unzip -p "$package" solution.xml | grep -E '<Managed>|<Version>|<RootComponent '
+          done
       - name: Record digests
         run: |
           cd solution/bin/Release
