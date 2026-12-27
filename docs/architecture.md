@@ -102,12 +102,12 @@ Results for 0.2.1, same environment and date:
 - [x] Side Pane Manager: a closed pane is gone from `OpenPaneIds`.
 - [x] Record Picker: `SelectedTables` gives `account;contact` for two records from two tables.
 - [x] File Saver: `Mode` = Open with `MimeType` = application/pdf opens a new tab.
+- [x] Side Pane Manager: a page inside a pane closes that pane with its own control. The pane can be opened again afterwards.
+- [x] Page Dialog: web resource and generative page open in a side dialog and complete after closing. The test pages do not show what they receive, so passing `WebResourceData` and the record was not confirmed.
 
 Still open:
 
-- [ ] 0.2.2: `SavedRecordId` without braces and in lower case; `SavedRecordTable`.
-- [ ] Side Pane Manager: close a pane from the page inside it.
-- [ ] Page Dialog: web resource and generative page.
+- [ ] 1.0.0: `SavedRecordId` without braces and in lower case; `SavedRecordTable`.
 
 ### Findings
 
