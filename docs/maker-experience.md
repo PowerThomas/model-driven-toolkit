@@ -95,8 +95,30 @@ Notify(pcfCustomerPicker.ErrorMessage, NotificationType.Error)
 Tables, pages and web resources need their **logical name**, not the name you see on screen: `account` and not `Accounts`.
 
 - **Table:** open the table in your solution and look under **Properties** > **Advanced options**.
-- **Custom page:** the **Name** column in your solution, for example `contoso_orderdetails_1a2b3`.
+- **Custom page:** the **Name** in the app designer or in your solution, for example `contoso_orderdetails_1a2b3`. See [Open a custom page](#open-a-custom-page).
 - **Record:** `RecordId` is text, so use `Text(ThisItem.Account)` or an ID from another control.
+
+### Open a custom page
+
+Page Dialog and Side Pane Manager can only open a custom page that is part of your model-driven app.
+
+**1. Add the page to the app.** This applies to **every** custom page that you want to open in a dialog or side pane:
+
+1. Open the model-driven app in the app designer.
+2. Select **Add page** > **Custom page**, choose the page and select **Add**. If users only open it through a control, clear **Show in navigation** first. The page then appears under **All other pages** and works just as well.
+3. Select **Save and publish**.
+
+Publish the **custom page** in Studio after every change to that page. Publish the **app** after you add a page to it.
+
+**2. Copy the logical name for `PageName`.**
+
+1. In the app designer, select the page under **All other pages**.
+2. The pane on the right shows the logical name under **Name**. Is the pane collapsed? Select the arrow at the top right to expand it.
+3. Select the name, copy it and paste it between quotes: `"contoso_orderdetails_1a2b3"`.
+
+![The app designer with a page selected under All other pages and its logical name in the pane on the right](images/page-logical-name.webp)
+
+**Is the page in the navigation?** Then the pane shows the settings of the menu item instead. The **ID** you see there, such as `subarea_0707425c`, is **not** the logical name. In that case, open your solution and copy the **Name** of the page there.
 
 ## Record Picker
 
@@ -243,7 +265,7 @@ Refresh('Work Orders')
 
 - **Closing does not mean saving.** `OnCompleted` runs whenever the dialog closes. Only a **new** record in a table form fills `SavedRecordId`, `SavedRecordName` and `SavedRecordTable`.
 - A custom page cannot return a value. Let it save to Dataverse and refresh your data in `OnCompleted`.
-- A wrong `PageName` gives no error. Nothing opens and the control reports `Completed`. If "nothing happens", check the name first.
+- A wrong `PageName` gives no error. Nothing opens and the control reports `Completed`. If "nothing happens", check the name first, and whether the page is [part of the app](#open-a-custom-page).
 
 ## Busy Overlay
 
@@ -333,8 +355,8 @@ UpdateContext({ ctxBusy: false, ctxPlanned: true })
 | Nothing happens in Studio                      | Test in the published model-driven app. Studio has no app around the page                               |
 | Nothing happens in the app                     | Does the button change the same variable that `RequestId` uses? Is `Visible` true? Is `Width` above 0?  |
 | It works once and then stops                   | Use `Text(GUID())` and not a fixed value. The control only reacts to a new value                         |
-| The dialog does not open and there is no error | `PageName` must be the exact logical name of the page                                                   |
-| The pane says "Page not found"                 | Same check of `PageName`                                                                                |
+| The dialog does not open and there is no error | Is the page [added to the app](#open-a-custom-page), and is the app published? Is `PageName` the exact logical name, and not the display name or a `subarea_` ID? |
+| The pane says "Page not found" | The same checks as for the dialog |
 | Every click opens another pane                 | Give `PaneId` a fixed value                                                                             |
 | My change is not visible in the app            | Publish the page **and** the app, then refresh the browser twice                                        |
 | I see no **Code** tab in Studio                | Turn on code components, see [Install](#install)                                                         |
