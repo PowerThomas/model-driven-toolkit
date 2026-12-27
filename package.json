@@ -1,6 +1,6 @@
 {
   "name": "model-driven-toolkit",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "description": "PCF controls for model-driven experiences that Power Fx cannot provide.",
   "scripts": {

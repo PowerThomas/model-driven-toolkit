@@ -1,5 +1,6 @@
 import { buildDialogOptions } from '../core/dialog-options';
 import { Platform, RecordReference } from '../core/host/platform';
+import { plainId } from '../core/inputs';
 import { unavailable } from '../core/operation-error';
 import { buildPageInput } from '../core/page-target';
 import { RequestControl } from '../core/request-control';
@@ -44,7 +45,7 @@ export class PageDialog extends RequestControl<IInputs, typeof NO_RECORD> {
     }
     const record = savedRecord(await platform.navigateTo(page, options));
     return {
-      SavedRecordId: record?.id ?? '',
+      SavedRecordId: plainId(record?.id ?? ''),
       SavedRecordName: record?.name ?? '',
       SavedRecordTable: record?.entityType ?? '',
     };

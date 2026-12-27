@@ -1,5 +1,5 @@
 import { Platform } from '../core/host/platform';
-import { guid, list, logicalName } from '../core/inputs';
+import { guid, list, logicalName, plainId } from '../core/inputs';
 import { invalid, unavailable } from '../core/operation-error';
 import { RequestControl } from '../core/request-control';
 import { IInputs } from './generated/ManifestTypes';
@@ -48,7 +48,7 @@ export class RecordPicker extends RequestControl<IInputs, typeof NO_SELECTION> {
       throw unavailable('The lookup window');
     }
     const records = (await platform.lookupObjects(options)) ?? [];
-    const ids = records.map((record) => record.id.replace(/[{}]/g, '').toLowerCase());
+    const ids = records.map((record) => plainId(record.id));
     const [first] = records;
     const [firstId = ''] = ids;
     return {

@@ -6,7 +6,7 @@ import { PageDialog } from '../PageDialog';
 import { RecordPicker } from '../RecordPicker';
 import { mount, setClientApi, tick } from './helpers';
 
-const ID = '11111111-2222-3333-4444-555555555555';
+const ID = 'abcdef11-2222-3333-4444-555555555555';
 const DIALOG = {
   RequestId: '',
   PageType: 'custom',
@@ -76,7 +76,7 @@ test('a saved record is returned and cleared by the next result', async () => {
   });
   await host.update({ RequestId: 'one' });
   closers[0].resolve({
-    savedEntityReference: [{ id: ID, name: 'Contoso', entityType: 'account' }],
+    savedEntityReference: [{ id: `{${ID.toUpperCase()}}`, name: 'Contoso', entityType: 'account' }],
   });
   await tick();
   assert.equal(host.outputs().SavedRecordId, ID);

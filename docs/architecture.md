@@ -94,12 +94,19 @@ Results for 0.2.0, managed solution, desktop browser, 2026-12-27:
 - [x] Busy Overlay: closes when `IsBusy` becomes false, after `MaxSeconds`, and when the user leaves the page.
 - [x] File Saver: text (0.1.0), PDF and PNG are downloaded; invalid content gives `INVALID_REQUEST`.
 
+- [x] Page Dialog: a new record in a table form returns `SavedRecordId` and `SavedRecordName`.
+
+Results for 0.2.1, same environment and date:
+
+- [x] Busy Overlay: `OnTimeout` sees `HasTimedOut` as true.
+- [x] Side Pane Manager: a closed pane is gone from `OpenPaneIds`.
+- [x] Record Picker: `SelectedTables` gives `account;contact` for two records from two tables.
+- [x] File Saver: `Mode` = Open with `MimeType` = application/pdf opens a new tab.
+
 Still open:
 
-- [ ] 0.2.1: `OnTimeout` sees `HasTimedOut`; a closed pane is gone from `OpenPaneIds`; `SelectedTables`.
-- [ ] Page Dialog: a new record in a table form returns the saved record. Not tested, to avoid creating data.
+- [ ] 0.2.2: `SavedRecordId` without braces and in lower case; `SavedRecordTable`.
 - [ ] Side Pane Manager: close a pane from the page inside it.
-- [ ] File Saver: `Mode` = Open. The test browser downloaded the PDF; repeat with `MimeType` = application/pdf in a normal browser.
 - [ ] Page Dialog: web resource and generative page.
 
 ### Findings
@@ -110,3 +117,5 @@ Still open:
 - **Wrong page name.** `navigateTo` and `navigate` succeed for a custom page that does not exist, so the controls report `Completed`. A pane shows "Page not found"; a dialog shows nothing. The controls cannot detect this from the result.
 - **Event timing.** In 0.2.0 `OnTimeout` ran before `HasTimedOut` was updated. Fixed in 0.2.1 in the same way as the other controls.
 - **Closing a pane.** The app removes a pane shortly after `close()`. Since 0.2.1 the control waits up to one second, so `OpenPaneIds` is correct.
+- **Record ids.** A saved record came back as `{5E5B...}`, while Record Picker returned plain lower case. Since 0.2.2 both controls return the plain form.
+- **Opening a file.** Without `MimeType` the browser downloads the file, even with `Mode` = Open. Set `MimeType` to open it.

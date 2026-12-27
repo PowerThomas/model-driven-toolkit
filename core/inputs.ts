@@ -22,6 +22,11 @@ export function guid(value: TextInput, property: string): string | undefined {
   return result;
 }
 
+/** The Client API returns some ids as "{ABC...}". Makers get one format from every control. */
+export function plainId(id: string): string {
+  return id.replace(/[{}]/g, '').toLowerCase();
+}
+
 export function logicalName(value: TextInput, property: string): string | undefined {
   const result = text(value);
   if (result && !/^\w+$/.test(result)) {
