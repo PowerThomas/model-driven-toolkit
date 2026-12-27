@@ -34,10 +34,10 @@ export class PageDialog extends RequestControl<IInputs, typeof NO_RECORD> {
     const options = buildDialogOptions({
       openAs: inputs.OpenAs.raw,
       title: inputs.Title.raw,
-      width: inputs.Width.raw,
-      widthUnit: inputs.WidthUnit.raw,
-      height: inputs.Height.raw,
-      heightUnit: inputs.HeightUnit.raw,
+      width: inputs.DialogWidth.raw,
+      widthUnit: inputs.DialogWidthUnit.raw,
+      height: inputs.DialogHeight.raw,
+      heightUnit: inputs.DialogHeightUnit.raw,
     });
     if (!platform.navigateTo) {
       throw unavailable('Opening a page dialog');

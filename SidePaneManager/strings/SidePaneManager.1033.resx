@@ -123,16 +123,16 @@
   <data name="Title_Desc" xml:space="preserve">
     <value>Pane title. Blank leaves an open pane unchanged.</value>
   </data>
-  <data name="Icon" xml:space="preserve">
-    <value>Icon</value>
+  <data name="PaneIcon" xml:space="preserve">
+    <value>Pane icon</value>
   </data>
-  <data name="Icon_Desc" xml:space="preserve">
+  <data name="PaneIcon_Desc" xml:space="preserve">
     <value>Path of the icon, for example WebResources/contoso_icon.svg.</value>
   </data>
-  <data name="Width" xml:space="preserve">
-    <value>Width</value>
+  <data name="PaneWidth" xml:space="preserve">
+    <value>Pane width</value>
   </data>
-  <data name="Width_Desc" xml:space="preserve">
+  <data name="PaneWidth_Desc" xml:space="preserve">
     <value>Pane width in pixels. 0 or blank uses the default.</value>
   </data>
   <data name="CanClose" xml:space="preserve">

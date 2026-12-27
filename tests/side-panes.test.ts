@@ -16,8 +16,8 @@ const INPUTS = {
   DashboardId: '',
   WebResourceData: '',
   Title: 'Details',
-  Icon: '',
-  Width: 400,
+  PaneIcon: '',
+  PaneWidth: 400,
   CanClose: true,
   SelectOnOpen: true,
   HideHeader: false,
@@ -105,7 +105,7 @@ test('a blank ID creates a pane and returns the generated ID', async () => {
 test('update changes only what the maker filled in', async () => {
   const { area, host } = setup();
   await host.update({ RequestId: '1' });
-  const update = { Operation: 'update', Title: '', Width: 0 };
+  const update = { Operation: 'update', Title: '', PaneWidth: 0 };
   await host.update({ ...update, RequestId: '2', Badge: 'count', BadgeCount: 3 });
   assert.deepEqual(
     [area.panes[0].title, area.panes[0].width, area.panes[0].badge],

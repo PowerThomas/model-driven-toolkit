@@ -84,40 +84,40 @@
   <data name="Title_Desc" xml:space="preserve">
     <value>Optional dialog title.</value>
   </data>
-  <data name="Width" xml:space="preserve">
-    <value>Width</value>
+  <data name="DialogWidth" xml:space="preserve">
+    <value>Dialog width</value>
   </data>
-  <data name="Width_Desc" xml:space="preserve">
+  <data name="DialogWidth_Desc" xml:space="preserve">
     <value>0 or blank uses the default.</value>
   </data>
-  <data name="WidthUnit" xml:space="preserve">
-    <value>Width unit</value>
+  <data name="DialogWidthUnit" xml:space="preserve">
+    <value>Dialog width unit</value>
   </data>
-  <data name="WidthUnit_Desc" xml:space="preserve">
+  <data name="DialogWidthUnit_Desc" xml:space="preserve">
     <value>Unit of the width.</value>
   </data>
-  <data name="WidthUnit_Pixels" xml:space="preserve">
+  <data name="DialogWidthUnit_Pixels" xml:space="preserve">
     <value>Pixels</value>
   </data>
-  <data name="WidthUnit_Percent" xml:space="preserve">
+  <data name="DialogWidthUnit_Percent" xml:space="preserve">
     <value>Percent</value>
   </data>
-  <data name="Height" xml:space="preserve">
-    <value>Height</value>
+  <data name="DialogHeight" xml:space="preserve">
+    <value>Dialog height</value>
   </data>
-  <data name="Height_Desc" xml:space="preserve">
+  <data name="DialogHeight_Desc" xml:space="preserve">
     <value>0 or blank uses the default.</value>
   </data>
-  <data name="HeightUnit" xml:space="preserve">
-    <value>Height unit</value>
+  <data name="DialogHeightUnit" xml:space="preserve">
+    <value>Dialog height unit</value>
   </data>
-  <data name="HeightUnit_Desc" xml:space="preserve">
+  <data name="DialogHeightUnit_Desc" xml:space="preserve">
     <value>Unit of the height.</value>
   </data>
-  <data name="HeightUnit_Pixels" xml:space="preserve">
+  <data name="DialogHeightUnit_Pixels" xml:space="preserve">
     <value>Pixels</value>
   </data>
-  <data name="HeightUnit_Percent" xml:space="preserve">
+  <data name="DialogHeightUnit_Percent" xml:space="preserve">
     <value>Percent</value>
   </data>
   <data name="WebResourceData" xml:space="preserve">

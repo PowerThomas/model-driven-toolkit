@@ -30,8 +30,8 @@ function size(value: number | null, unit: SizeUnit, property: string) {
 
 export function buildDialogOptions(fields: DialogFields): DialogOptions {
   const title = text(fields.title);
-  const width = size(fields.width, fields.widthUnit, 'Width');
-  const height = size(fields.height, fields.heightUnit, 'Height');
+  const width = size(fields.width, fields.widthUnit, 'DialogWidth');
+  const height = size(fields.height, fields.heightUnit, 'DialogHeight');
   return {
     target: 2,
     position: fields.openAs === 'side' ? 2 : 1,

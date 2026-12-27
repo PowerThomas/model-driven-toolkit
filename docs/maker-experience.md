@@ -14,13 +14,15 @@ Every control has these outputs:
 
 | Output               | Meaning                                                                               |
 | -------------------- | ------------------------------------------------------------------------------------- |
-| `IsAvailable`        | The app can run this operation. Always false in Studio.                               |
+| `IsAvailable`        | The app offers this operation. Only meaningful in the published app, not in Studio.   |
 | `Status`             | `Idle`, `Completed` or `Failed`                                                       |
 | `CompletedRequestId` | The request that the result belongs to                                                |
 | `ErrorCode`          | `INVALID_REQUEST`, `CAPABILITY_UNAVAILABLE`, `BUSY`, `PANE_NOT_FOUND` or `HOST_ERROR` |
 | `ErrorMessage`       | Explanation, with the name of a wrong property                                        |
 
-Do not set `Visible` to false. The control shows nothing by itself, and a hidden control may not run.
+Test in the published app. In Studio, Page Dialog, Record Picker and File Saver report `IsAvailable` = true, because Studio offers the methods without a working app behind them.
+
+Do not set `Visible` to false. The control shows nothing by itself, and a hidden control may not run. A new control is 200 by 200 on the page. Move it to an empty spot or make it smaller. Its own `Width` and `Height` do not affect the dialog or pane.
 
 ## Page Dialog
 
@@ -28,7 +30,7 @@ Do not set `Visible` to false. The control shows nothing by itself, and a hidden
 
 | Goal                                | Properties                                                   |
 | ----------------------------------- | ------------------------------------------------------------ |
-| Custom page beside the current page | `PageName`, `OpenAs` = Side dialog, `Width` = 450            |
+| Custom page beside the current page | `PageName`, `OpenAs` = Side dialog, `DialogWidth` = 450      |
 | Custom page with a record           | also `TableName` and `RecordId`                              |
 | New record in a dialog              | `PageType` = Table form, `TableName`; leave `RecordId` blank |
 | Edit a record in a specific form    | also `RecordId` and `FormId`                                 |
@@ -48,7 +50,11 @@ The opened custom page reads its record with `Param("recordId")` and `Param("ent
 
 A pane can also show a table view or dashboard. `OnCompleted` means that the operation is done, not that the pane was closed. The platform has no event for a user closing a pane; the next operation refreshes `OpenPaneIds`.
 
-`Icon`, `CanClose`, `HideHeader`, `AlwaysRender` and `KeepBadgeOnSelect` apply only when a pane is created.
+Give `PaneId` a fixed value, for example `details`. With a blank `PaneId`, every request opens another pane.
+
+A close button on the page inside a pane needs its own Side Pane Manager, with `Operation` = Close and the same `PaneId`. A button that closed the test page in a dialog did nothing in a pane.
+
+`PaneIcon`, `CanClose`, `HideHeader`, `AlwaysRender` and `KeepBadgeOnSelect` apply only when a pane is created.
 
 ## Record Picker
 

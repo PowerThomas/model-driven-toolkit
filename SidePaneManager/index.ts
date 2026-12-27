@@ -22,8 +22,8 @@ function open(inputs: IInputs, panes: PaneCollection) {
   const options = {
     paneId: text(inputs.PaneId.raw),
     title: text(inputs.Title.raw),
-    imageSrc: text(inputs.Icon.raw),
-    width: positive(inputs.Width.raw, 'Width'),
+    imageSrc: text(inputs.PaneIcon.raw),
+    width: positive(inputs.PaneWidth.raw, 'PaneWidth'),
     canClose: inputs.CanClose.raw,
     isSelected: inputs.SelectOnOpen.raw,
     hideHeader: inputs.HideHeader.raw,
@@ -47,7 +47,7 @@ function change(inputs: IInputs, panes: PaneCollection): string {
     default:
       updatePane(pane, {
         title: text(inputs.Title.raw),
-        width: positive(inputs.Width.raw, 'Width'),
+        width: positive(inputs.PaneWidth.raw, 'PaneWidth'),
         badge: badgeValue(inputs.Badge.raw, inputs.BadgeCount.raw),
       });
   }

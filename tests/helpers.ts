@@ -51,6 +51,8 @@ export function mount<TInputs, TOutputs>(
   return {
     log,
     outputs: () => control.getOutputs(),
+    /** What Power Fx sees: undefined until the control notifies the host. */
+    reported: () => outputs,
     async update(values: Raw) {
       control.updateView(context(values));
       await tick();

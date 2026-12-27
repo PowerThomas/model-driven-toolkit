@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest>
-  <control namespace="PowerThomas" constructor="SidePaneManager" version="0.1.0" display-name-key="Control" description-key="Control_Desc" control-type="standard">
+  <control namespace="PowerThomas" constructor="SidePaneManager" version="0.2.0" display-name-key="Control" description-key="Control_Desc" control-type="standard">
     <external-service-usage enabled="false" />
     <event name="OnCompleted" display-name-key="OnCompleted" description-key="OnCompleted_Desc" />
     <event name="OnFailed" display-name-key="OnFailed" description-key="OnFailed_Desc" />
@@ -29,8 +29,8 @@
     <property name="DashboardId" display-name-key="DashboardId" description-key="DashboardId_Desc" of-type="SingleLine.Text" usage="input" required="false" />
     <property name="WebResourceData" display-name-key="WebResourceData" description-key="WebResourceData_Desc" of-type="SingleLine.Text" usage="input" required="false" />
     <property name="Title" display-name-key="Title" description-key="Title_Desc" of-type="SingleLine.Text" usage="input" required="false" />
-    <property name="Icon" display-name-key="Icon" description-key="Icon_Desc" of-type="SingleLine.Text" usage="input" required="false" />
-    <property name="Width" display-name-key="Width" description-key="Width_Desc" of-type="Whole.None" usage="input" required="false" />
+    <property name="PaneIcon" display-name-key="PaneIcon" description-key="PaneIcon_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="PaneWidth" display-name-key="PaneWidth" description-key="PaneWidth_Desc" of-type="Whole.None" usage="input" required="false" />
     <property name="CanClose" display-name-key="CanClose" description-key="CanClose_Desc" of-type="TwoOptions" usage="input" required="false" default-value="true" />
     <property name="SelectOnOpen" display-name-key="SelectOnOpen" description-key="SelectOnOpen_Desc" of-type="TwoOptions" usage="input" required="false" default-value="true" />
     <property name="HideHeader" display-name-key="HideHeader" description-key="HideHeader_Desc" of-type="TwoOptions" usage="input" required="false" default-value="false" />

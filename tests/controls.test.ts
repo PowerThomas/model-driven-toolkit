@@ -17,10 +17,10 @@ const DIALOG = {
   WebResourceData: '',
   OpenAs: 'side',
   Title: 'Details',
-  Width: 450,
-  WidthUnit: 'px',
-  Height: 0,
-  HeightUnit: 'px',
+  DialogWidth: 450,
+  DialogWidthUnit: 'px',
+  DialogHeight: 0,
+  DialogHeightUnit: 'px',
 };
 
 afterEach(() => {
@@ -113,6 +113,14 @@ test('results after the control is removed are ignored', async () => {
   closers[0].resolve();
   await tick();
   assert.equal(host.log.length, 0);
+});
+
+test('a control reports its first outputs, also when it is unavailable', async () => {
+  const dialog = mount(new PageDialog(), DIALOG);
+  const overlay = mount(new BusyOverlay(), { IsBusy: false, Message: '', MaxSeconds: 0 });
+  await tick();
+  assert.equal(dialog.reported()?.Status, 'Idle');
+  assert.equal(overlay.reported()?.IsAvailable, false);
 });
 
 test('without host access the control says so and fails closed', async () => {

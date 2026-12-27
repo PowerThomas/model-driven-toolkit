@@ -68,7 +68,7 @@ A dialog request uses exactly one route, so a page can never open twice.
 
 - Inputs are read and validated before anything opens.
 - Each request gives one result and one event. Results after the control is removed are ignored.
-- Events are raised after the host has read the outputs, so a handler should see the new result. The exact timing in Studio must be confirmed.
+- Events are raised after the host has read the outputs, so a handler should see the new result. Confirmed with Record Picker in a published app.
 - A new side pane is removed again if its page cannot load.
 - No data is stored, logged or sent elsewhere. There are no runtime dependencies.
 
@@ -82,13 +82,30 @@ A dialog request uses exactly one route, so a page can never open twice.
 
 Run these in a published model-driven app in a non-production environment. Tests in this repository use a simulated host and do not replace them.
 
-- [ ] The solution imports and all five controls can be added to a custom page.
-- [ ] `IsAvailable` is true for each control in the published app and false in Studio.
-- [ ] Page Dialog: custom page as center and side dialog; close with X and with `Back()`.
-- [ ] Page Dialog: table form in create mode returns the saved record.
-- [ ] `OnCompleted` sees the new outputs. An existing `RequestId` does not reopen the dialog on page load.
-- [ ] Side Pane Manager: open two panes, reuse, badge, select, collapse, close.
-- [ ] Record Picker: select one, select several, cancel. Note which route is used.
-- [ ] Busy Overlay: normal use, timeout, and leaving the page while busy.
-- [ ] File Saver: a PDF and an image.
+Results for 0.1.0, managed solution, desktop browser, 2026-12-27:
+
+- [x] The solution imports and all five controls work on one custom page. Nothing opens on page load.
+- [x] `IsAvailable` is true for each control in the published app.
+- [x] Page Dialog: custom page as center dialog, with a record; close with the button on the page and with Escape.
+- [x] Side Pane Manager: open; a second request with the same `PaneId` reuses the pane.
+- [x] Record Picker: select one record, and cancel (`SelectedCount` is 0).
+- [x] Record Picker: `OnCompleted` sees the new outputs.
+- [x] Busy Overlay: the indicator closes after `MaxSeconds` and `OnTimeout` runs once.
+- [x] File Saver: a text file is downloaded.
+
+Still open:
+
+- [ ] 0.2.0: `DialogWidth`, `DialogHeight`, `PaneWidth` and `PaneIcon` have the expected effect.
+- [ ] Page Dialog: side dialog; table form in create mode returns the saved record.
+- [ ] Side Pane Manager: badge, update, select, close, expand and collapse.
+- [ ] Side Pane Manager: close a pane from the page inside it.
+- [ ] Record Picker: several records and several tables.
+- [ ] Busy Overlay: leave the page while busy.
+- [ ] File Saver: a PDF and an image; open instead of save.
 - [ ] A wrong page name gives a clear `OnFailed`.
+
+### Findings
+
+- **Property names.** Canvas merges a PCF property named `Width`, `Height` or `Icon` with its own property. In 0.1.0 the size of the control became the size of the dialog or pane, and `Icon` showed the icon list of Studio. Fixed in 0.2.0; `tests/repository.test.ts` rejects such names.
+- **Studio.** Studio reports the PCF lookup, file and navigation methods as present. `IsAvailable` stays based on the methods themselves: requiring the Client API would switch off the PCF route when it is needed most.
+- **First outputs.** Outputs stay blank until a control notifies the host. Since 0.2.0 every control reports once at the start.

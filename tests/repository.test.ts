@@ -30,6 +30,25 @@ const CONTROLS = {
   },
 };
 
+// Canvas gives every control these properties. A PCF property with the same name is merged with it:
+// the size of the control on the page then also becomes the size of the dialog or pane.
+const CANVAS_PROPERTIES = [
+  'BorderColor',
+  'BorderStyle',
+  'BorderThickness',
+  'Color',
+  'DisplayMode',
+  'Fill',
+  'Height',
+  'Icon',
+  'TabIndex',
+  'Tooltip',
+  'Visible',
+  'Width',
+  'X',
+  'Y',
+];
+
 function matches(text: string, pattern: RegExp): string[] {
   return [...new Set([...text.matchAll(pattern)].map((match) => match[1]))].sort();
 }
@@ -43,6 +62,11 @@ for (const [name, { code, manifest, labels }] of Object.entries(CONTROLS)) {
     assert.deepEqual(
       used,
       inputs.filter((input) => input !== 'RequestId'),
+    );
+    const properties = matches(manifest, /<property name="(\w+)"/g);
+    assert.deepEqual(
+      properties.filter((property) => CANVAS_PROPERTIES.includes(property)),
+      [],
     );
     const keys = matches(manifest, /(?:display-name|description)-key="(\w+)"/g);
     assert.deepEqual(keys, matches(labels, /<data name="(\w+)"/g));

@@ -31,6 +31,7 @@ export abstract class RequestControl<TInputs extends RequestInputs, TData extend
   private pendingEvents: ('OnCompleted' | 'OnFailed')[] = [];
   private isRunning = false;
   private isDestroyed = false;
+  private hasReported = false;
   private data: TData;
   private outputs: OperationOutputs = {
     IsAvailable: false,
@@ -55,7 +56,9 @@ export abstract class RequestControl<TInputs extends RequestInputs, TData extend
     this.context = context;
     const platform = resolvePlatform(context);
     const isAvailable = this.isAvailable(platform);
-    if (isAvailable !== this.outputs.IsAvailable) {
+    // The host shows blank outputs until the first notification, so always report once.
+    if (!this.hasReported || isAvailable !== this.outputs.IsAvailable) {
+      this.hasReported = true;
       this.outputs = { ...this.outputs, IsAvailable: isAvailable };
       this.notify();
     }

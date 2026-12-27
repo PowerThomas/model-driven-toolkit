@@ -16,7 +16,9 @@ PCF controls for custom pages that add the model-driven experiences Power Fx can
 | Show the native progress indicator             | **Busy Overlay**      |
 | Save or open a file from base64 text           | **File Saver**        |
 
-**Status:** 0.1.0, not yet tested in a published app. Tests use a simulated host. See the [host test list](docs/architecture.md#host-tests).
+**Status:** 0.2.0. The main path of all five controls in 0.1.0 was tested in a published app on 2026-12-27; 0.2.0 has only been tested with a simulated host. See the [host test results](docs/architecture.md#host-tests).
+
+**Upgrading from 0.1.0:** `Width`, `Height` and their units on Page Dialog are now `DialogWidth`, `DialogHeight`, `DialogWidthUnit` and `DialogHeightUnit`. `Width` and `Icon` on Side Pane Manager are now `PaneWidth` and `PaneIcon`. Set them again after the upgrade.
 
 ## Quick start
 

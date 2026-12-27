@@ -16,6 +16,7 @@ export class BusyOverlay {
   private notify: () => void;
   private shownMessage: string | undefined;
   private timer: ReturnType<typeof setTimeout> | undefined;
+  private hasReported = false;
   private outputs = { IsAvailable: false, HasTimedOut: false };
 
   public init(context: OverlayContext, notifyOutputChanged: () => void): void {
@@ -81,7 +82,10 @@ export class BusyOverlay {
 
   private publish(IsAvailable: boolean, HasTimedOut: boolean): void {
     const { outputs } = this;
-    if (outputs.IsAvailable !== IsAvailable || outputs.HasTimedOut !== HasTimedOut) {
+    const hasChanged = outputs.IsAvailable !== IsAvailable || outputs.HasTimedOut !== HasTimedOut;
+    // The host shows blank outputs until the first notification, so always report once.
+    if (!this.hasReported || hasChanged) {
+      this.hasReported = true;
       this.outputs = { IsAvailable, HasTimedOut };
       this.notify();
     }
