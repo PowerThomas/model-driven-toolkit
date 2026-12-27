@@ -11,11 +11,11 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "0.3.1"
+VERSION = "1.1.0"
 REPO = "PowerThomas/engineering-standards"
 PROFILES = ("typescript", "pcf", "powershell")
 NODE_FILES = ("node-tools/package.json", "node-tools/package-lock.json")
-NODE_DIGESTS = {'node-tools/package.json': 'dbd7dc309e09bc93b49ce87b0f00ec2317da3e34d108864ba3e33ebaac562509', 'node-tools/package-lock.json': '499b3b78922ffbdb4d00b4664b0b3eb0ba8d991cf80269bc273df0d7b6644015'}
+NODE_DIGESTS = {'node-tools/package.json': '527b9fcd7a0d3e77fa2919471c8b9441880fa0063bb3ba971e9ca0227fef101c', 'node-tools/package-lock.json': 'e60649fd1c2342dd61d7ccda5f543a335465028b313d63575ee937c6f08a54b5'}
 EXCEPTIONS_FILE = "exceptions.json"
 EXCEPTIONS_DIGEST = "ab7cc9fa7abffdda5d3653c05723d61fbe9d11db067b59a9cedc71a015877ba7"
 EXCEPTION_FIELDS = {"id", "repository", "profile", "rule", "path", "rationale", "risk", "compensating_check", "approver", "approved", "expires"}
@@ -62,8 +62,8 @@ paths = ['(?:^|/)(?:node_modules|coverage|out|dist|build|obj|bin)/']
 """
 PRETTIER_IGNORE = "\n".join(f"**/{name}/**" for name in IGNORE) + "\npackage-lock.json\n"
 PS = r"""$ErrorActionPreference = 'Stop'
-Import-Module PSScriptAnalyzer -RequiredVersion 1.24.0 -ErrorAction Stop
-Import-Module Pester -RequiredVersion 5.7.1 -ErrorAction Stop
+Import-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -ErrorAction Stop
+Import-Module Pester -RequiredVersion 5.9.2 -ErrorAction Stop
 $files = @(Get-ChildItem -Path . -Recurse -File -Include '*.ps1','*.psm1','*.psd1' | Where-Object { $_.FullName -notmatch '[\\/](\.git|\.engineering|out|build|dist|coverage|node_modules)[\\/]' })
 if ($files.Count -eq 0) { throw 'No PowerShell source files' }
 $findings = @($files | ForEach-Object { Invoke-ScriptAnalyzer -Path $_.FullName -EnableExit:$false -Severity Error,Warning })
@@ -181,7 +181,7 @@ def caller(ref, profile):
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, master]
     tags: ['v*']
   schedule:
     - cron: '0 7 * * 1'
@@ -253,7 +253,7 @@ def init(root, profile, ref, install, upgrade=False):
         print("Lint tools are isolated in .engineering/node-tools; project dependencies are unchanged.")
         print("Provide meaningful npm test:ci and build scripts, TypeScript, and a lockfile.")
     else:
-        print("Install PSScriptAnalyzer 1.24.0, Pester 5.7.1; provide a project-specific dependency audit.")
+        print("Install PSScriptAnalyzer 1.25.0, Pester 5.9.2; provide a project-specific dependency audit.")
     print("Run python .engineering/engineering.py verify")
 
 def prettier(root, mode):
@@ -318,7 +318,7 @@ def verify(root, required_profile=None):
                 size = bundle.stat().st_size
                 print(f"{bundle.relative_to(root)}: {size} bytes")
                 if size > policy(profile)["pcf_bundle_max_bytes"]:
-                    die("PCF bundle exceeds pilot 1 MiB budget")
+                    die("PCF bundle exceeds the 1 MiB budget")
     else:
         run(["pwsh", "-NoProfile", "-File", ".engineering/verify-powershell.ps1"], root)
         audit = root / "engineering-dependency-audit.ps1"
