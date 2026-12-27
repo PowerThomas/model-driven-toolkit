@@ -2,10 +2,10 @@
 
 # Model-Driven Toolkit
 
-[![Latest release](https://img.shields.io/github/v/release/PowerThomas/model-driven-toolkit?color=ffd400&labelColor=141413)](https://github.com/PowerThomas/model-driven-toolkit/releases/latest)
+[![Download: latest release](docs/images/badge-download.svg)](https://github.com/PowerThomas/model-driven-toolkit/releases/latest)
 [![Quality gate](https://github.com/PowerThomas/model-driven-toolkit/actions/workflows/engineering.yml/badge.svg?branch=main)](https://github.com/PowerThomas/model-driven-toolkit/actions/workflows/engineering.yml)
 [![Platform watch](https://github.com/PowerThomas/model-driven-toolkit/actions/workflows/platform-watch.yml/badge.svg)](https://github.com/PowerThomas/model-driven-toolkit/actions/workflows/platform-watch.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-ffd400?labelColor=141413)](LICENSE)
+[![License: MIT](docs/images/badge-license.svg)](LICENSE)
 
 Five PCF controls that give custom pages the lookup window, side panes, dialogs, progress indicator and file downloads that Power Fx cannot provide. You only set properties and write Power Fx: no JSON, no JavaScript.
 
