@@ -11,13 +11,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 REPO = "PowerThomas/engineering-standards"
 PROFILES = ("typescript", "pcf", "powershell")
 NODE_FILES = ("node-tools/package.json", "node-tools/package-lock.json")
 NODE_DIGESTS = {'node-tools/package.json': 'dbd7dc309e09bc93b49ce87b0f00ec2317da3e34d108864ba3e33ebaac562509', 'node-tools/package-lock.json': '499b3b78922ffbdb4d00b4664b0b3eb0ba8d991cf80269bc273df0d7b6644015'}
 EXCEPTIONS_FILE = "exceptions.json"
-EXCEPTIONS_DIGEST = "25791534e5be7f8a37240ec26c680d01bc477c8d3caad869057b16a71a200196"
+EXCEPTIONS_DIGEST = "ab7cc9fa7abffdda5d3653c05723d61fbe9d11db067b59a9cedc71a015877ba7"
 EXCEPTION_FIELDS = {"id", "repository", "profile", "rule", "path", "rationale", "risk", "compensating_check", "approver", "approved", "expires"}
 # Only rules listed here can ever be excepted; everything else stays mandatory for every project.
 EXCEPTABLE_RULES = ("no-restricted-syntax",)

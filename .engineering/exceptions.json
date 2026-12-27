@@ -2,7 +2,7 @@
   "exceptions": [
     {
       "id": "EXC-0001",
-      "repository": "PowerThomas/pcf-navigation-manager",
+      "repository": "PowerThomas/model-driven-toolkit",
       "profile": "pcf",
       "rule": "no-restricted-syntax",
       "path": "core/host/platform-access.ts",

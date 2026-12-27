@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.3.1",
   "profile": "pcf",
   "pcf_bundle_max_bytes": 1048576
 }
