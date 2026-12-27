@@ -55,3 +55,7 @@ The **Package solution** workflow builds the managed and unmanaged solution.
 1. Set the new version in `package.json`, `package-lock.json`, the control manifests and `Solution.xml`.
 2. Add `docs/releases/v<version>.md` and merge to `main`.
 3. Run the **Package solution** workflow on `main` with **Publish a release** checked. It builds the packages, sets the tag and creates the release.
+
+## License
+
+[MIT](LICENSE)
