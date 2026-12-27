@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Control" xml:space="preserve">
+    <value>Record Picker</value>
+  </data>
+  <data name="Control_Desc" xml:space="preserve">
+    <value>Opens the native lookup window to select records.</value>
+  </data>
+  <data name="RequestId" xml:space="preserve">
+    <value>Request ID</value>
+  </data>
+  <data name="RequestId_Desc" xml:space="preserve">
+    <value>Set a new value, for example Text(GUID()), to run the operation once.</value>
+  </data>
+  <data name="Tables" xml:space="preserve">
+    <value>Tables</value>
+  </data>
+  <data name="Tables_Desc" xml:space="preserve">
+    <value>Logical names separated by semicolons, for example account;contact.</value>
+  </data>
+  <data name="DefaultTable" xml:space="preserve">
+    <value>Default table</value>
+  </data>
+  <data name="DefaultTable_Desc" xml:space="preserve">
+    <value>Optional table shown first.</value>
+  </data>
+  <data name="DefaultViewId" xml:space="preserve">
+    <value>Default view ID</value>
+  </data>
+  <data name="DefaultViewId_Desc" xml:space="preserve">
+    <value>Optional GUID of the first view.</value>
+  </data>
+  <data name="ViewIds" xml:space="preserve">
+    <value>View IDs</value>
+  </data>
+  <data name="ViewIds_Desc" xml:space="preserve">
+    <value>Optional view GUIDs separated by semicolons.</value>
+  </data>
+  <data name="AllowMultiple" xml:space="preserve">
+    <value>Allow multiple</value>
+  </data>
+  <data name="AllowMultiple_Desc" xml:space="preserve">
+    <value>Lets the user select more than one record.</value>
+  </data>
+  <data name="IsAvailable" xml:space="preserve">
+    <value>Is available</value>
+  </data>
+  <data name="IsAvailable_Desc" xml:space="preserve">
+    <value>True when this app can run the operation. Use it to choose a Power Fx fallback.</value>
+  </data>
+  <data name="Status" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="Status_Desc" xml:space="preserve">
+    <value>Idle, Completed or Failed.</value>
+  </data>
+  <data name="CompletedRequestId" xml:space="preserve">
+    <value>Completed request ID</value>
+  </data>
+  <data name="CompletedRequestId_Desc" xml:space="preserve">
+    <value>The request that the current result belongs to.</value>
+  </data>
+  <data name="ErrorCode" xml:space="preserve">
+    <value>Error code</value>
+  </data>
+  <data name="ErrorCode_Desc" xml:space="preserve">
+    <value>Blank, or INVALID_REQUEST, CAPABILITY_UNAVAILABLE, BUSY, PANE_NOT_FOUND or HOST_ERROR.</value>
+  </data>
+  <data name="ErrorMessage" xml:space="preserve">
+    <value>Error message</value>
+  </data>
+  <data name="ErrorMessage_Desc" xml:space="preserve">
+    <value>Explanation of the last failure.</value>
+  </data>
+  <data name="SelectedCount" xml:space="preserve">
+    <value>Selected count</value>
+  </data>
+  <data name="SelectedCount_Desc" xml:space="preserve">
+    <value>0 when the user cancels.</value>
+  </data>
+  <data name="SelectedId" xml:space="preserve">
+    <value>Selected ID</value>
+  </data>
+  <data name="SelectedId_Desc" xml:space="preserve">
+    <value>GUID of the first selected record.</value>
+  </data>
+  <data name="SelectedName" xml:space="preserve">
+    <value>Selected name</value>
+  </data>
+  <data name="SelectedName_Desc" xml:space="preserve">
+    <value>Name of the first selected record.</value>
+  </data>
+  <data name="SelectedTable" xml:space="preserve">
+    <value>Selected table</value>
+  </data>
+  <data name="SelectedTable_Desc" xml:space="preserve">
+    <value>Logical name of the first selected record table.</value>
+  </data>
+  <data name="SelectedIds" xml:space="preserve">
+    <value>Selected IDs</value>
+  </data>
+  <data name="SelectedIds_Desc" xml:space="preserve">
+    <value>All selected GUIDs separated by semicolons.</value>
+  </data>
+  <data name="SelectedTables" xml:space="preserve">
+    <value>Selected tables</value>
+  </data>
+  <data name="SelectedTables_Desc" xml:space="preserve">
+    <value>Table of each selected record, in the same order as the selected IDs.</value>
+  </data>
+  <data name="OnCompleted" xml:space="preserve">
+    <value>Window closed</value>
+  </data>
+  <data name="OnCompleted_Desc" xml:space="preserve">
+    <value>Runs when the user selects or cancels. Check Selected count.</value>
+  </data>
+  <data name="OnFailed" xml:space="preserve">
+    <value>Failed</value>
+  </data>
+  <data name="OnFailed_Desc" xml:space="preserve">
+    <value>Runs when the window could not open.</value>
+  </data>
+</root>

@@ -1,0 +1,22 @@
+{
+  "name": "model-driven-toolkit",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PCF controls for model-driven experiences that Power Fx cannot provide.",
+  "scripts": {
+    "prepare": "pcf-scripts refreshTypes",
+    "build": "pcf-scripts build",
+    "clean": "pcf-scripts clean",
+    "start": "pcf-scripts start watch",
+    "test:ci": "tsc -p tsconfig.test.json && node --test \"out/test/tests/*.test.js\" && node --test \"scripts/*.test.mjs\"",
+    "watch:platform": "node scripts/watch-platform.mjs",
+    "watch:accept": "node scripts/watch-platform.mjs --accept"
+  },
+  "devDependencies": {
+    "@types/node": "24.10.1",
+    "@types/powerapps-component-framework": "1.3.18",
+    "pcf-scripts": "1.51.1",
+    "pcf-start": "1.51.1",
+    "typescript": "5.9.3"
+  }
+}

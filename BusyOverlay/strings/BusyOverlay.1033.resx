@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Control" xml:space="preserve">
+    <value>Busy Overlay</value>
+  </data>
+  <data name="Control_Desc" xml:space="preserve">
+    <value>Shows the native progress indicator over the app.</value>
+  </data>
+  <data name="IsBusy" xml:space="preserve">
+    <value>Is busy</value>
+  </data>
+  <data name="IsBusy_Desc" xml:space="preserve">
+    <value>Shows the indicator while true.</value>
+  </data>
+  <data name="Message" xml:space="preserve">
+    <value>Message</value>
+  </data>
+  <data name="Message_Desc" xml:space="preserve">
+    <value>Text shown in the indicator.</value>
+  </data>
+  <data name="MaxSeconds" xml:space="preserve">
+    <value>Maximum seconds</value>
+  </data>
+  <data name="MaxSeconds_Desc" xml:space="preserve">
+    <value>Safety limit after which the indicator closes. 0 or blank means 60.</value>
+  </data>
+  <data name="IsAvailable" xml:space="preserve">
+    <value>Is available</value>
+  </data>
+  <data name="IsAvailable_Desc" xml:space="preserve">
+    <value>True when this app can run the operation. Use it to choose a Power Fx fallback.</value>
+  </data>
+  <data name="HasTimedOut" xml:space="preserve">
+    <value>Has timed out</value>
+  </data>
+  <data name="HasTimedOut_Desc" xml:space="preserve">
+    <value>True when the safety limit closed the indicator.</value>
+  </data>
+  <data name="OnTimeout" xml:space="preserve">
+    <value>Timed out</value>
+  </data>
+  <data name="OnTimeout_Desc" xml:space="preserve">
+    <value>Runs when the safety limit closed the indicator.</value>
+  </data>
+</root>

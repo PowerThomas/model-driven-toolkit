@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest>
+  <control namespace="PowerThomas" constructor="BusyOverlay" version="1.0.0" display-name-key="Control" description-key="Control_Desc" control-type="standard">
+    <external-service-usage enabled="false" />
+    <event name="OnTimeout" display-name-key="OnTimeout" description-key="OnTimeout_Desc" />
+    <property name="IsBusy" display-name-key="IsBusy" description-key="IsBusy_Desc" of-type="TwoOptions" usage="input" required="true" default-value="false" />
+    <property name="Message" display-name-key="Message" description-key="Message_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="MaxSeconds" display-name-key="MaxSeconds" description-key="MaxSeconds_Desc" of-type="Whole.None" usage="input" required="false" />
+    <property name="IsAvailable" display-name-key="IsAvailable" description-key="IsAvailable_Desc" of-type="TwoOptions" usage="output" required="false" />
+    <property name="HasTimedOut" display-name-key="HasTimedOut" description-key="HasTimedOut_Desc" of-type="TwoOptions" usage="output" required="false" />
+    <resources>
+      <code path="index.ts" order="1" />
+      <resx path="strings/BusyOverlay.1033.resx" version="1.0.0" />
+    </resources>
+  </control>
+</manifest>

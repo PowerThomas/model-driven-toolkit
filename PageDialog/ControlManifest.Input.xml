@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest>
+  <control namespace="PowerThomas" constructor="PageDialog" version="1.0.0" display-name-key="Control" description-key="Control_Desc" control-type="standard">
+    <external-service-usage enabled="false" />
+    <event name="OnCompleted" display-name-key="OnCompleted" description-key="OnCompleted_Desc" />
+    <event name="OnFailed" display-name-key="OnFailed" description-key="OnFailed_Desc" />
+    <property name="RequestId" display-name-key="RequestId" description-key="RequestId_Desc" of-type="SingleLine.Text" usage="input" required="true" />
+    <property name="PageType" display-name-key="PageType" description-key="PageType_Desc" of-type="Enum" usage="input" required="false" default-value="custom">
+      <value name="Custompage" display-name-key="PageType_Custompage">custom</value>
+      <value name="Tableform" display-name-key="PageType_Tableform">entityrecord</value>
+      <value name="Webresource" display-name-key="PageType_Webresource">webresource</value>
+      <value name="Generativepage" display-name-key="PageType_Generativepage">generative</value>
+    </property>
+    <property name="PageName" display-name-key="PageName" description-key="PageName_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="TableName" display-name-key="TableName" description-key="TableName_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="RecordId" display-name-key="RecordId" description-key="RecordId_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="FormId" display-name-key="FormId" description-key="FormId_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="OpenAs" display-name-key="OpenAs" description-key="OpenAs_Desc" of-type="Enum" usage="input" required="false" default-value="side">
+      <value name="Centerdialog" display-name-key="OpenAs_Centerdialog">center</value>
+      <value name="Sidedialog" display-name-key="OpenAs_Sidedialog">side</value>
+    </property>
+    <property name="Title" display-name-key="Title" description-key="Title_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="DialogWidth" display-name-key="DialogWidth" description-key="DialogWidth_Desc" of-type="Whole.None" usage="input" required="false" />
+    <property name="DialogWidthUnit" display-name-key="DialogWidthUnit" description-key="DialogWidthUnit_Desc" of-type="Enum" usage="input" required="false" default-value="px">
+      <value name="Pixels" display-name-key="DialogWidthUnit_Pixels">px</value>
+      <value name="Percent" display-name-key="DialogWidthUnit_Percent">%</value>
+    </property>
+    <property name="DialogHeight" display-name-key="DialogHeight" description-key="DialogHeight_Desc" of-type="Whole.None" usage="input" required="false" />
+    <property name="DialogHeightUnit" display-name-key="DialogHeightUnit" description-key="DialogHeightUnit_Desc" of-type="Enum" usage="input" required="false" default-value="px">
+      <value name="Pixels" display-name-key="DialogHeightUnit_Pixels">px</value>
+      <value name="Percent" display-name-key="DialogHeightUnit_Percent">%</value>
+    </property>
+    <property name="WebResourceData" display-name-key="WebResourceData" description-key="WebResourceData_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="IsAvailable" display-name-key="IsAvailable" description-key="IsAvailable_Desc" of-type="TwoOptions" usage="output" required="false" />
+    <property name="Status" display-name-key="Status" description-key="Status_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="CompletedRequestId" display-name-key="CompletedRequestId" description-key="CompletedRequestId_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="ErrorCode" display-name-key="ErrorCode" description-key="ErrorCode_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="ErrorMessage" display-name-key="ErrorMessage" description-key="ErrorMessage_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="SavedRecordId" display-name-key="SavedRecordId" description-key="SavedRecordId_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="SavedRecordName" display-name-key="SavedRecordName" description-key="SavedRecordName_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="SavedRecordTable" display-name-key="SavedRecordTable" description-key="SavedRecordTable_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <resources>
+      <code path="index.ts" order="1" />
+      <resx path="strings/PageDialog.1033.resx" version="1.0.0" />
+    </resources>
+  </control>
+</manifest>

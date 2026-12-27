@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest>
+  <control namespace="PowerThomas" constructor="SidePaneManager" version="1.0.0" display-name-key="Control" description-key="Control_Desc" control-type="standard">
+    <external-service-usage enabled="false" />
+    <event name="OnCompleted" display-name-key="OnCompleted" description-key="OnCompleted_Desc" />
+    <event name="OnFailed" display-name-key="OnFailed" description-key="OnFailed_Desc" />
+    <property name="RequestId" display-name-key="RequestId" description-key="RequestId_Desc" of-type="SingleLine.Text" usage="input" required="true" />
+    <property name="Operation" display-name-key="Operation" description-key="Operation_Desc" of-type="Enum" usage="input" required="false" default-value="open">
+      <value name="Openorreuse" display-name-key="Operation_Openorreuse">open</value>
+      <value name="Update" display-name-key="Operation_Update">update</value>
+      <value name="Select" display-name-key="Operation_Select">select</value>
+      <value name="Close" display-name-key="Operation_Close">close</value>
+      <value name="Expandpanearea" display-name-key="Operation_Expandpanearea">expand</value>
+      <value name="Collapsepanearea" display-name-key="Operation_Collapsepanearea">collapse</value>
+    </property>
+    <property name="PaneId" display-name-key="PaneId" description-key="PaneId_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="PageType" display-name-key="PageType" description-key="PageType_Desc" of-type="Enum" usage="input" required="false" default-value="custom">
+      <value name="Custompage" display-name-key="PageType_Custompage">custom</value>
+      <value name="Tableform" display-name-key="PageType_Tableform">entityrecord</value>
+      <value name="Webresource" display-name-key="PageType_Webresource">webresource</value>
+      <value name="Tableview" display-name-key="PageType_Tableview">entitylist</value>
+      <value name="Dashboard" display-name-key="PageType_Dashboard">dashboard</value>
+    </property>
+    <property name="PageName" display-name-key="PageName" description-key="PageName_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="TableName" display-name-key="TableName" description-key="TableName_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="RecordId" display-name-key="RecordId" description-key="RecordId_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="FormId" display-name-key="FormId" description-key="FormId_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="ViewId" display-name-key="ViewId" description-key="ViewId_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="DashboardId" display-name-key="DashboardId" description-key="DashboardId_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="WebResourceData" display-name-key="WebResourceData" description-key="WebResourceData_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="Title" display-name-key="Title" description-key="Title_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="PaneIcon" display-name-key="PaneIcon" description-key="PaneIcon_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="PaneWidth" display-name-key="PaneWidth" description-key="PaneWidth_Desc" of-type="Whole.None" usage="input" required="false" />
+    <property name="CanClose" display-name-key="CanClose" description-key="CanClose_Desc" of-type="TwoOptions" usage="input" required="false" default-value="true" />
+    <property name="SelectOnOpen" display-name-key="SelectOnOpen" description-key="SelectOnOpen_Desc" of-type="TwoOptions" usage="input" required="false" default-value="true" />
+    <property name="HideHeader" display-name-key="HideHeader" description-key="HideHeader_Desc" of-type="TwoOptions" usage="input" required="false" default-value="false" />
+    <property name="AlwaysRender" display-name-key="AlwaysRender" description-key="AlwaysRender_Desc" of-type="TwoOptions" usage="input" required="false" default-value="false" />
+    <property name="Badge" display-name-key="Badge" description-key="Badge_Desc" of-type="Enum" usage="input" required="false" default-value="unchanged">
+      <value name="Unchanged" display-name-key="Badge_Unchanged">unchanged</value>
+      <value name="None" display-name-key="Badge_None">none</value>
+      <value name="Dot" display-name-key="Badge_Dot">dot</value>
+      <value name="Count" display-name-key="Badge_Count">count</value>
+    </property>
+    <property name="BadgeCount" display-name-key="BadgeCount" description-key="BadgeCount_Desc" of-type="Whole.None" usage="input" required="false" />
+    <property name="KeepBadgeOnSelect" display-name-key="KeepBadgeOnSelect" description-key="KeepBadgeOnSelect_Desc" of-type="TwoOptions" usage="input" required="false" default-value="false" />
+    <property name="IsAvailable" display-name-key="IsAvailable" description-key="IsAvailable_Desc" of-type="TwoOptions" usage="output" required="false" />
+    <property name="Status" display-name-key="Status" description-key="Status_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="CompletedRequestId" display-name-key="CompletedRequestId" description-key="CompletedRequestId_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="ErrorCode" display-name-key="ErrorCode" description-key="ErrorCode_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="ErrorMessage" display-name-key="ErrorMessage" description-key="ErrorMessage_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="ResultPaneId" display-name-key="ResultPaneId" description-key="ResultPaneId_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="OpenPaneIds" display-name-key="OpenPaneIds" description-key="OpenPaneIds_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="SelectedPaneId" display-name-key="SelectedPaneId" description-key="SelectedPaneId_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="IsExpanded" display-name-key="IsExpanded" description-key="IsExpanded_Desc" of-type="TwoOptions" usage="output" required="false" />
+    <resources>
+      <code path="index.ts" order="1" />
+      <resx path="strings/SidePaneManager.1033.resx" version="1.0.0" />
+    </resources>
+  </control>
+</manifest>

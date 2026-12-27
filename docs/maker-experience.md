@@ -1,83 +1,86 @@
-# Maker experience: configure rather than compose JSON
+# Maker guide
 
-The normal maker journey must feel like configuring a native Power Apps control. A JSON command is **not** required for standard page or pane navigation. The following is the proposed public property contract, not yet implemented or validated in a published custom page.
+## How the controls work
 
-## One solution, focused components
+Page Dialog, Side Pane Manager, Record Picker and File Saver all work the same way:
 
-- **Page Navigator**: open a native page inline, in a centered dialog or a side dialog. Also expose native alert/confirmation/error dialogs in an appropriate focused component if needed.
-- **Side Pane Manager**: create/open/reuse, navigate, select, update, inspect and close an app side pane; support collection-level operations.
-- Optional **Page Response** component for cooperative custom-page data exchange, if this can be secured and tested.
+1. Fill in the properties. Changing them never starts anything.
+2. Give `RequestId` a new value to run the operation once: `UpdateContext({ varRequest: Text(GUID()) })`.
+3. Handle the result in `OnCompleted` or `OnFailed`.
 
-Share one small TypeScript core and the same host adapter, not duplicate implementations. Both navigator controls are headless by default; the maker keeps their own native buttons, galleries and commands. An optional accessible status/debug display uses only safe metadata. Do not rely on hiding the component using the canvas Visible property if that prevents its lifecycle from running.
+The value that `RequestId` has when the page opens is ignored, so a page never opens a dialog by itself. While an operation is running, a new request fails with `BUSY`.
 
-## Example: open another custom page as a side dialog
+Every control has these outputs:
 
-1. Insert **Page Navigator** and rename the instance `navDetails`.
-2. Configure ordinary properties in Power Apps Studio (logical property names and display labels are provisional).
+| Output               | Meaning                                                                               |
+| -------------------- | ------------------------------------------------------------------------------------- |
+| `IsAvailable`        | The app offers this operation. Only meaningful in the published app, not in Studio.   |
+| `Status`             | `Idle`, `Completed` or `Failed`                                                       |
+| `CompletedRequestId` | The request that the result belongs to                                                |
+| `ErrorCode`          | `INVALID_REQUEST`, `CAPABILITY_UNAVAILABLE`, `BUSY`, `PANE_NOT_FOUND` or `HOST_ERROR` |
+| `ErrorMessage`       | Explanation, with the name of a wrong property                                        |
 
-| Property | Example |
-| --- | --- |
-| Page type | Custom page |
-| Custom page name | contoso_orderdetails |
-| Open as | Side dialog |
-| Title | Order details |
-| Width | 450 |
-| Width unit | Pixels |
-| Height | Default |
-| Table logical name | contoso_order |
-| Record ID | A Power Fx formula bound to the selected record GUID |
-| Request ID | `varDetailsRequest` |
+Test in the published app. In Studio, Page Dialog, Record Picker and File Saver report `IsAvailable` = true, because Studio offers the methods without a working app behind them.
 
-3. Set the button's OnSelect to this one Power Fx expression:
+Do not set `Visible` to false. The control shows nothing by itself, and a hidden control may not run. A new control is 200 by 200 on the page. Move it to an empty spot or make it smaller. Its own `Width` and `Height` do not affect the dialog or pane.
+
+## Page Dialog
+
+`PageType` is Custom page, Table form, Web resource or Generative page.
+
+| Goal                                | Properties                                                   |
+| ----------------------------------- | ------------------------------------------------------------ |
+| Custom page beside the current page | `PageName`, `OpenAs` = Side dialog, `DialogWidth` = 450      |
+| Custom page with a record           | also `TableName` and `RecordId`                              |
+| New record in a dialog              | `PageType` = Table form, `TableName`; leave `RecordId` blank |
+| Edit a record in a specific form    | also `RecordId` and `FormId`                                 |
+
+The opened custom page reads its record with `Param("recordId")` and `Param("entityName")`.
+
+`OnCompleted` runs when the dialog closes. It also runs when the page does not exist, because the platform reports no error for a wrong `PageName`. **Closing does not mean saving.** Only a new record in a table form returns `SavedRecordId`, `SavedRecordName` and `SavedRecordTable`. A custom page cannot return a value; let it save to Dataverse and refresh the data in `OnCompleted`.
+
+## Side Pane Manager
+
+| Operation        | Effect                                                                        |
+| ---------------- | ----------------------------------------------------------------------------- |
+| Open or reuse    | Opens the page in the pane with this `PaneId`. Creates the pane if needed.    |
+| Update           | Changes title, width or badge. Blank, 0 and Unchanged leave a value as it is. |
+| Select, Close    | Acts on the pane with this `PaneId`.                                          |
+| Expand, Collapse | Acts on the whole pane area.                                                  |
+
+A pane can also show a table view or dashboard. `OnCompleted` means that the operation is done, not that the pane was closed. With a wrong `PageName`, the pane itself shows "Page not found". The platform has no event for a user closing a pane; the next operation refreshes `OpenPaneIds`. That list can contain panes of Microsoft or other solutions, for example `AgentAssistSidePanel`.
+
+Give `PaneId` a fixed value, for example `details`. With a blank `PaneId`, every request opens another pane.
+
+A close button on the page inside a pane needs its own Side Pane Manager, with `Operation` = Close and the same `PaneId`. A button that closed the test page in a dialog did nothing in a pane.
+
+`PaneIcon`, `CanClose`, `HideHeader`, `AlwaysRender` and `KeepBadgeOnSelect` apply only when a pane is created.
+
+## Record Picker
+
+Set `Tables` to one or more logical names, for example `account;contact`. In `OnCompleted`:
 
 ```powerfx
-Set(varDetailsRequest, Text(GUID()))
+If(
+    CustomerPicker.SelectedCount > 0,
+    UpdateContext({ varCustomer: LookUp(Accounts, Account = GUID(CustomerPicker.SelectedId)) })
+)
 ```
 
-4. Configure the control's dialog-closed event with normal Power Fx, for example `Refresh(Orders)` or `Notify("Dialog closed")`. For errors, use a separate event and the ErrorMessage output. No JSON or JavaScript necessary.
+`SelectedCount` is 0 when the user cancels. With `AllowMultiple`, use `Split(CustomerPicker.SelectedIds, ";")`. `SelectedTables` gives the table of each record in the same order.
 
-If the title or selected record changes, bind the value directly using normal Power Fx on that input property. No operation occurs merely because a value or layout changes. A new request ID snapshots the configuration. Validate how custom events and conventional OnChange behave in the actual published host.
+## Busy Overlay
 
-## Page Navigator properties
+This control has no `RequestId`. Bind `IsBusy` to a variable:
 
-Prefer manifest Enum values with meaningful labels (rather than magic numbers), TwoOptions for flags, numeric width/height and string logical names. Use resource labels/descriptions and valid Power Fx defaults for the Studio experience.
+```powerfx
+UpdateContext({ varBusy: true });
+Patch(Orders, varOrder, { Status: varStatus });
+UpdateContext({ varBusy: false })
+```
 
-| Concept | Proposed properties |
-| --- | --- |
-| Trigger | RequestId (text; blank at initialization, change to a fresh GUID per operation) |
-| Target | PageType (choice), OpenAs (Inline / Center dialog / Side dialog), Title |
-| Destination | CustomPageName, GenerativePageId, EntityName, RecordId, FormId, ViewId, ViewType, DashboardId, WebResourceName |
-| Sizing | Width, WidthUnit (Pixels/Percent/Default), Height, HeightUnit |
-| Entity record advanced | ProcessId, ProcessInstanceId, SelectedStageId, TabName, IsCrossEntityNavigate, IsOfflineSyncError, plus typed fields for create-from/relationship where practical |
-| Complex optional input | AdvancedParametersJson (blank by default), narrowly mapped to nested Client API inputs such as entity record data or generative page data; ordinary properties always remain sufficient for normal cases |
-| Output | Status, CompletedRequestId, ErrorCode, ErrorMessage, Result (typed Object output with fixed schema and fields such as SavedRecordId if applicable); optional raw result JSON only for truly variable payloads |
-| Events | OnCompleted, OnDialogClosed, OnError; custom events if supported in target host, otherwise documented OnChange with Status/CompletedRequestId. Exactly one terminal operation outcome. |
+The indicator blocks the whole app. It closes by itself after `MaxSeconds` (60 by default), sets `HasTimedOut` and runs `OnTimeout`. Use one Busy Overlay per page.
 
-Inputs not relevant for a configured page type are ignored or rejected consistently; do not make makers fill every possible property. Defaults must map to lawful combinations (e.g. an entity list is inline, not a dialog). Do not promise dynamically hidden manifest properties, dependent dropdowns populated with existing app custom pages, or PCF imperative action functions unless demonstrated as supported. Keeping independent controls focused reduces the static property list. The docs should contain a short configuration recipe for each page type, with sensible defaults.
+## File Saver
 
-## Side Pane Manager properties
-
-| Concept | Proposed properties |
-| --- | --- |
-| Trigger / operation | RequestId and Operation enum (Create, Navigate, CreateOrNavigate, Select, Close, GetPane, GetSelectedPane, GetAllPanes, Update, Expand, Collapse) |
-| Pane identity | PaneId (text; supplied by maker for repeatable operations; generated ID returned when blank for create) |
-| Target page | Same typed page properties as applicable to side-pane navigation |
-| Appearance | PaneTitle, Width (pixels), Icon, CanClose, HideHeader, IsSelected, Hidden, AlwaysRender, KeepBadgeOnSelect, IsResizable (only after runtime validation) |
-| Badge | BadgeMode (None / Dot / Count / Image), BadgeCount, BadgeImage |
-| Output | Status, CompletedRequestId, ErrorCode, ErrorMessage, ResolvedPaneId, SelectedPaneId, Expanded, Pane (typed descriptor), Panes (typed list if supported by output schema) |
-| Events | OnCompleted, OnPaneClosed (explicit close; observed manual close only if verified), OnError |
-
-A normal maker can set PaneId to "orderDetails", Operation to CreateOrNavigate, and configure page name and title. Their button only changes the RequestId. A different button can choose Close for that ID and submit another unique request. A pane already open is reused only for the explicit CreateOrNavigate operation; never unintentionally replace another app's pane. Configurable updates must distinguish unset values from explicit false/zero. Collection-level commands do not require a PaneId.
-
-## Design rules and acceptance
-
-- Primary requirement: common custom page dialog and side pane operations require no JSON composition, parsing, arbitrary method selectors, or scripts.
-- Every supported method/option has either a labeled typed property or, for truly complex structures, a documented optional advanced input. Use explicit scalar outputs and a fixed typed object for normal response handling; the maker should not have to call ParseJSON to know a request succeeded.
-- Complex input objects cannot be exposed as arbitrary PCF Object input properties: Microsoft documents Object as output-only. Prefer dedicated typed properties; only use the optional JSON input for genuinely dynamic nested metadata. Object output support requires the schema mechanism, to be verified in custom pages.
-- The manifest schema is static. Verify Enum selection UI, descriptions, defaults, binding and event timing in the **actual custom page Studio** and published model-driven runtime, not just the local PCF harness. Avoid a giant all-purpose input object.
-- Validate a maker can configure the two example scenarios without reading Client API documentation. Bring up understandable configuration errors with property names; never open a page on load or due to a changed title.
-- Add a zero-JSON first-run quickstart with screenshots only after actual Studio testing. Document advanced input and callback limits separately, including custom page closure vs data return and side-pane manual close.
-
-Sources: [PCF properties and supported types](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/manifest-schema-reference/property), [manifest events](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/manifest-schema-reference/event), [object output schema example](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/sample-controls/object-output), [custom events](https://learn.microsoft.com/en-us/power-apps/developer/component-framework/events).
-
-The experimental native host capability decision remains open; this maker contract does not authorize or change a central quality exception.
+`Content` accepts base64, a data URI, or the result of `JSON(Image1.Image, JSONFormat.IncludeBinaryData)`. Set `FileName` including the extension. `OnCompleted` means that the browser received the file, not that the user kept it. With `Mode` = Open, the browser decides whether it shows or downloads the file.
