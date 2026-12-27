@@ -1,86 +1,351 @@
 # Maker guide
 
-## How the controls work
+Everything you need to use the five controls in a custom page. You only set properties and write Power Fx.
 
-Page Dialog, Side Pane Manager, Record Picker and File Saver all work the same way:
+- [Install](#install)
+- [Your first control in five minutes](#your-first-control-in-five-minutes)
+- [The pattern behind every control](#the-pattern-behind-every-control)
+- [Record Picker](#record-picker)
+- [Side Pane Manager](#side-pane-manager)
+- [Page Dialog](#page-dialog)
+- [Busy Overlay](#busy-overlay)
+- [File Saver](#file-saver)
+- [Complete example: schedule a service visit](#complete-example-schedule-a-service-visit)
+- [Something does not work](#something-does-not-work)
 
-1. Fill in the properties. Changing them never starts anything.
-2. Give `RequestId` a new value to run the operation once: `UpdateContext({ varRequest: Text(GUID()) })`.
-3. Handle the result in `OnCompleted` or `OnFailed`.
+## Install
 
-The value that `RequestId` has when the page opens is ignored, so a page never opens a dialog by itself. While an operation is running, a new request fails with `BUSY`.
+1. In the [Power Platform admin center](https://admin.powerplatform.microsoft.com), open your environment and go to **Settings** > **Product** > **Features**. Turn on **Power Apps component framework for canvas apps**. An administrator does this once per environment.
+2. Download `ModelDrivenToolkit_managed.zip` from the [latest release](https://github.com/PowerThomas/model-driven-toolkit/releases/latest).
+3. In [Power Apps](https://make.powerapps.com), go to **Solutions** > **Import solution** and select the file.
 
-Every control has these outputs:
+**Upgrading?** Import the new version. Then open each custom page that uses the controls and choose **Update**. Change something small and save before you publish, because Studio does not save the update by itself.
 
-| Output               | Meaning                                                                               |
-| -------------------- | ------------------------------------------------------------------------------------- |
-| `IsAvailable`        | The app offers this operation. Only meaningful in the published app, not in Studio.   |
-| `Status`             | `Idle`, `Completed` or `Failed`                                                       |
-| `CompletedRequestId` | The request that the result belongs to                                                |
-| `ErrorCode`          | `INVALID_REQUEST`, `CAPABILITY_UNAVAILABLE`, `BUSY`, `PANE_NOT_FOUND` or `HOST_ERROR` |
-| `ErrorMessage`       | Explanation, with the name of a wrong property                                        |
+## Your first control in five minutes
 
-Test in the published app. In Studio, Page Dialog, Record Picker and File Saver report `IsAvailable` = true, because Studio offers the methods without a working app behind them.
+You build a button that opens the lookup window for accounts.
 
-Do not set `Visible` to false. The control shows nothing by itself, and a hidden control may not run. A new control is 200 by 200 on the page. Move it to an empty spot or make it smaller. Its own `Width` and `Height` do not affect the dialog or pane.
+1. Open your custom page in Studio. Select **Add (+)** > **Get more components** > **Code**, choose **Record Picker** and import it.
+2. Select **Add (+)** > **Code components** > **Record Picker**. Put it directly on the screen, not in a container that holds your layout. Name it `pcfCustomerPicker`.
+3. Set two properties of the control:
 
-## Page Dialog
+   | Property    | Value       |
+   | ----------- | ----------- |
+   | `Tables`    | `"account"` |
+   | `RequestId` | `ctxPick`   |
 
-`PageType` is Custom page, Table form, Web resource or Generative page.
+4. Add a button and set its `OnSelect`:
 
-| Goal                                | Properties                                                   |
-| ----------------------------------- | ------------------------------------------------------------ |
-| Custom page beside the current page | `PageName`, `OpenAs` = Side dialog, `DialogWidth` = 450      |
-| Custom page with a record           | also `TableName` and `RecordId`                              |
-| New record in a dialog              | `PageType` = Table form, `TableName`; leave `RecordId` blank |
-| Edit a record in a specific form    | also `RecordId` and `FormId`                                 |
+   ```powerfx
+   UpdateContext({ ctxPick: Text(GUID()) })
+   ```
 
-The opened custom page reads its record with `Param("recordId")` and `Param("entityName")`.
+5. Add a text control and set its `Text`:
 
-`OnCompleted` runs when the dialog closes. It also runs when the page does not exist, because the platform reports no error for a wrong `PageName`. **Closing does not mean saving.** Only a new record in a table form returns `SavedRecordId`, `SavedRecordName` and `SavedRecordTable`. A custom page cannot return a value; let it save to Dataverse and refresh the data in `OnCompleted`.
+   ```powerfx
+   pcfCustomerPicker.SelectedName
+   ```
 
-## Side Pane Manager
+6. Save and publish the page. Then publish the model-driven app and open the page **in that app**. Select the button and choose an account. Its name appears on the page.
 
-| Operation        | Effect                                                                        |
-| ---------------- | ----------------------------------------------------------------------------- |
-| Open or reuse    | Opens the page in the pane with this `PaneId`. Creates the pane if needed.    |
-| Update           | Changes title, width or badge. Blank, 0 and Unchanged leave a value as it is. |
-| Select, Close    | Acts on the pane with this `PaneId`.                                          |
-| Expand, Collapse | Acts on the whole pane area.                                                  |
+If you still see the old page, refresh the browser once more.
 
-A pane can also show a table view or dashboard. `OnCompleted` means that the operation is done, not that the pane was closed. With a wrong `PageName`, the pane itself shows "Page not found". The platform has no event for a user closing a pane; the next operation refreshes `OpenPaneIds`. That list can contain panes of Microsoft or other solutions, for example `AgentAssistSidePanel`.
+## The pattern behind every control
 
-Give `PaneId` a fixed value, for example `details`. With a blank `PaneId`, every request opens another pane.
+Record Picker, Side Pane Manager, Page Dialog and File Saver all work like this:
 
-A close button on the page inside a pane needs its own Side Pane Manager, with `Operation` = Close and the same `PaneId`. A button that closed the test page in a dialog did nothing in a pane.
+1. **Set the properties.** Changing them never starts anything.
+2. **Start it** by giving `RequestId` a new value. Each new value runs the operation once.
+3. **Use the result**, either directly from the outputs or in `OnCompleted` and `OnFailed`.
 
-`PaneIcon`, `CanClose`, `HideHeader`, `AlwaysRender` and `KeepBadgeOnSelect` apply only when a pane is created.
+The value that `RequestId` has when the page opens is ignored, so nothing opens by itself. Use a separate variable for each control. Busy Overlay is the exception: it follows `IsBusy`.
+
+### Where to put the control
+
+The controls show nothing on the page themselves. Put them directly on the screen in an empty spot and make them small. Their own `Width` and `Height` do not affect the dialog or pane. Do **not** set `Visible` to false: a hidden control may not run.
+
+### Handle errors
+
+Set `OnFailed` on every control, so a problem is never silent:
+
+```powerfx
+Notify(pcfCustomerPicker.ErrorMessage, NotificationType.Error)
+```
+
+| `ErrorCode`              | What it means                                             | What to do                                        |
+| ------------------------ | --------------------------------------------------------- | ------------------------------------------------- |
+| `INVALID_REQUEST`        | A property is missing or wrong                            | Read `ErrorMessage`; it names the property        |
+| `CAPABILITY_UNAVAILABLE` | This app does not offer the operation                     | Open the page in the model-driven app, not Studio |
+| `BUSY`                   | The previous operation of this control is still running   | Wait until it is finished                         |
+| `PANE_NOT_FOUND`         | No open pane has this `PaneId`                            | Open the pane first, or correct the ID            |
+| `HOST_ERROR`             | The app refused the operation                             | Read `ErrorMessage`                               |
+
+### Outputs of every control with a `RequestId`
+
+| Output               | Meaning                                                    |
+| -------------------- | ---------------------------------------------------------- |
+| `IsAvailable`        | The app offers this operation. Only reliable in the app itself, because Studio can report true without a working app around it |
+| `Status`             | `Idle`, `Completed` or `Failed`                            |
+| `CompletedRequestId` | The request that the result belongs to                     |
+| `ErrorCode`          | See the table above                                        |
+| `ErrorMessage`       | Explanation, with the name of a wrong property             |
+
+### Logical names and IDs
+
+Tables, pages and web resources need their **logical name**, not the name you see on screen: `account` and not `Accounts`.
+
+- **Table:** open the table in your solution and look under **Properties** > **Advanced options**.
+- **Custom page:** the **Name** column in your solution, for example `contoso_orderdetails_1a2b3`.
+- **Record:** `RecordId` is text, so use `Text(ThisItem.Account)` or an ID from another control.
 
 ## Record Picker
 
-Set `Tables` to one or more logical names, for example `account;contact`. In `OnCompleted`:
+Opens the app's own lookup window, for one or more tables.
+
+![The Lookup Records window opened from a custom page](images/record-picker.webp)
+
+| Property        | Fill in                                                                      |
+| --------------- | ---------------------------------------------------------------------------- |
+| `RequestId`     | A variable, for example `ctxPick`                                            |
+| `Tables`        | Required. One or more logical names: `"account"` or `"account;contact"`      |
+| `DefaultTable`  | Optional. The table shown first                                              |
+| `DefaultViewId` | Optional. GUID of the view shown first                                       |
+| `ViewIds`       | Optional. GUIDs of the available views, separated by semicolons              |
+| `AllowMultiple` | `true` to select several records. Default: `false`                           |
+
+| Output                                          | Contains                                                   |
+| ----------------------------------------------- | ---------------------------------------------------------- |
+| `SelectedCount`                                 | Number of selected records, 0 when the user cancels        |
+| `SelectedId`, `SelectedName`, `SelectedTable`   | The first selected record                                  |
+| `SelectedIds`, `SelectedTables`                 | All selected records in the same order, with semicolons    |
+
+**Get the whole record.** Set `OnCompleted`:
 
 ```powerfx
 If(
-    CustomerPicker.SelectedCount > 0,
-    UpdateContext({ varCustomer: LookUp(Accounts, Account = GUID(CustomerPicker.SelectedId)) })
+    pcfCustomerPicker.SelectedCount > 0,
+    UpdateContext({ ctxCustomer: LookUp(Accounts, Account = GUID(pcfCustomerPicker.SelectedId)) })
 )
 ```
 
-`SelectedCount` is 0 when the user cancels. With `AllowMultiple`, use `Split(CustomerPicker.SelectedIds, ";")`. `SelectedTables` gives the table of each record in the same order.
+**Several records.** `Split(pcfCustomerPicker.SelectedIds, ";")` gives a table with one ID per row.
+
+**Watch out:** `OnCompleted` also runs when the user cancels. Always check `SelectedCount`.
+
+## Side Pane Manager
+
+Opens a page in a pane next to your custom page and manages that pane.
+
+![An account form in a side pane next to a custom page](images/side-pane-manager.webp)
+
+Choose the operation first:
+
+| `Operation`                             | Effect                                                                    |
+| --------------------------------------- | ------------------------------------------------------------------------- |
+| Open or reuse (default)                 | Opens the page in the pane with this `PaneId`. Creates the pane if needed |
+| Update                                  | Changes title, width or badge. Blank and 0 leave a value as it is         |
+| Select, Close                           | Acts on the pane with this `PaneId`                                       |
+| Expand pane area, Collapse pane area    | Acts on the whole pane area                                               |
+
+Then choose what to open:
+
+| `PageType`            | Also fill in                                                             |
+| --------------------- | ------------------------------------------------------------------------ |
+| Custom page (default) | `PageName`, and optionally `TableName` and `RecordId`                    |
+| Table form            | `TableName` and `RecordId`; blank `RecordId` is a new record. Optional: `FormId` |
+| Table view            | `TableName`, optionally `ViewId`                                         |
+| Dashboard             | Optionally `DashboardId`                                                 |
+| Web resource          | `PageName`, optionally `WebResourceData`                                 |
+
+**Example: show the selected customer.**
+
+| Property    | Value                                         |
+| ----------- | --------------------------------------------- |
+| `RequestId` | `ctxPane`                                     |
+| `PaneId`    | `"customerDetails"`                           |
+| `PageType`  | `'PowerThomas.SidePaneManager.PageType'.Tableform` |
+| `TableName` | `"account"`                                   |
+| `RecordId`  | `pcfCustomerPicker.SelectedId`                |
+| `Title`     | `pcfCustomerPicker.SelectedName`              |
+| `PaneWidth` | `440`                                         |
+
+`OnSelect` of the button: `UpdateContext({ ctxPane: Text(GUID()) })`
+
+Other properties:
+
+| Property                 | Effect                                                               |
+| ------------------------ | -------------------------------------------------------------------- |
+| `PaneIcon` \*            | Icon of the pane, for example `"WebResources/contoso_icon.svg"`      |
+| `CanClose` \*            | Shows a close button. Default: `true`                                |
+| `HideHeader` \*          | Hides the title and close button. Default: `false`                   |
+| `AlwaysRender` \*        | Keeps the page active behind another pane. Default: `false`          |
+| `KeepBadgeOnSelect` \*   | Keeps the badge when the user opens the pane. Default: `false`       |
+| `SelectOnOpen`           | Brings the pane to the front. Default: `true`                        |
+| `Badge`, `BadgeCount`    | Unchanged, None, Dot or Count, with the number for Count             |
+
+\* Only used when the pane is created. Close the pane first to change it.
+
+| Output           | Contains                                                                       |
+| ---------------- | ------------------------------------------------------------------------------ |
+| `ResultPaneId`   | The pane that was changed                                                      |
+| `OpenPaneIds`    | All open panes with semicolons, including panes of Microsoft or other solutions |
+| `SelectedPaneId` | The pane in front                                                              |
+| `IsExpanded`     | Whether the pane area is expanded                                              |
+
+**Watch out:**
+
+- Always give `PaneId` a fixed value. With a blank `PaneId`, every request opens another pane.
+- `OnCompleted` means that the operation is done, not that the user closed the pane. The platform has no event for that. The next operation refreshes `OpenPaneIds`.
+- A close button **on the page inside the pane** needs its own Side Pane Manager on that page, with `Operation` = Close and the same `PaneId`.
+
+## Page Dialog
+
+Opens a page over your custom page, in the center or at the side.
+
+![A new record form in a side dialog over a custom page](images/page-dialog.webp)
+
+| Goal                               | `PageType`            | Also fill in                                |
+| ---------------------------------- | --------------------- | ------------------------------------------- |
+| Open a custom page                 | Custom page (default) | `PageName`                                  |
+| Open a custom page for a record    | Custom page           | `PageName`, `TableName` and `RecordId`      |
+| Create a record                    | Table form            | `TableName`; leave `RecordId` blank         |
+| Edit a record                      | Table form            | `TableName`, `RecordId`, optionally `FormId` |
+| Open a web resource                | Web resource          | `PageName`, optionally `WebResourceData`    |
+| Open a generative page             | Generative page       | The page ID in `PageName`                   |
+
+| Property                             | Fill in                                                     |
+| ------------------------------------ | ----------------------------------------------------------- |
+| `RequestId`                          | A variable, for example `ctxDialog`                         |
+| `OpenAs`                             | Side dialog (default) or Center dialog                      |
+| `Title`                              | Optional title                                              |
+| `DialogWidth`, `DialogHeight`        | Blank or 0 uses the default size                            |
+| `DialogWidthUnit`, `DialogHeightUnit` | Pixels (default) or Percent                                |
+
+**Example: create a work order.** Set `PageType` to `'PowerThomas.PageDialog.PageType'.Tableform`, `TableName` to `"contoso_workorder"` and `RequestId` to `ctxDialog`. `OnSelect` of the button:
+
+```powerfx
+UpdateContext({ ctxDialog: Text(GUID()) })
+```
+
+`OnCompleted` of the dialog:
+
+```powerfx
+If(
+    !IsBlank(pcfWorkOrderDialog.SavedRecordId),
+    Notify("Created: " & pcfWorkOrderDialog.SavedRecordName, NotificationType.Success)
+);
+Refresh('Work Orders')
+```
+
+**Read the record in the custom page that opens.** Use `Param("recordId")` and `Param("entityName")` there.
+
+**Watch out:**
+
+- **Closing does not mean saving.** `OnCompleted` runs whenever the dialog closes. Only a **new** record in a table form fills `SavedRecordId`, `SavedRecordName` and `SavedRecordTable`.
+- A custom page cannot return a value. Let it save to Dataverse and refresh your data in `OnCompleted`.
+- A wrong `PageName` gives no error. Nothing opens and the control reports `Completed`. If "nothing happens", check the name first.
 
 ## Busy Overlay
 
-This control has no `RequestId`. Bind `IsBusy` to a variable:
+Blocks the whole app and shows a message while something is running.
+
+![The app is blocked by an overlay with a message](images/busy-overlay.webp)
+
+| Property     | Fill in                                                          |
+| ------------ | ---------------------------------------------------------------- |
+| `IsBusy`     | A variable, for example `ctxBusy`. The overlay shows while it is true |
+| `Message`    | Text under the spinner                                           |
+| `MaxSeconds` | Safety limit. Blank or 0 means 60 seconds                        |
+
+`OnSelect` of the button:
 
 ```powerfx
-UpdateContext({ varBusy: true });
-Patch(Orders, varOrder, { Status: varStatus });
-UpdateContext({ varBusy: false })
+UpdateContext({ ctxBusy: true });
+IfError(
+    PlanVisitFlow.Run(pcfWorkOrderDialog.SavedRecordId),
+    Notify(FirstError.Message, NotificationType.Error)
+);
+UpdateContext({ ctxBusy: false })
 ```
 
-The indicator blocks the whole app. It closes by itself after `MaxSeconds` (60 by default), sets `HasTimedOut` and runs `OnTimeout`. Use one Busy Overlay per page.
+`IfError` makes sure that you handle the error, after which the last line switches the overlay off.
+
+After `MaxSeconds` the overlay closes by itself, sets `HasTimedOut` and runs `OnTimeout`. The action itself is not stopped. The overlay comes back only after `IsBusy` has been false. Set `MaxSeconds` higher than the longest time you expect.
+
+**Watch out:** use one Busy Overlay per page.
 
 ## File Saver
 
-`Content` accepts base64, a data URI, or the result of `JSON(Image1.Image, JSONFormat.IncludeBinaryData)`. Set `FileName` including the extension. `OnCompleted` means that the browser received the file, not that the user kept it. With `Mode` = Open, the browser decides whether it shows or downloads the file.
+Saves base64 content as a file, for example a PDF that a flow returns. For a file that already has a URL, use `Download()`.
+
+| Property    | Fill in                                                                    |
+| ----------- | -------------------------------------------------------------------------- |
+| `RequestId` | A variable, for example `ctxFile`                                          |
+| `FileName`  | Name including the extension: `"work-order.pdf"`                           |
+| `Content`   | Base64 text, a data URI, or `JSON(Image1.Image, JSONFormat.IncludeBinaryData)` |
+| `MimeType`  | For example `"application/pdf"`. Not needed when `Content` is a data URI   |
+| `Mode`      | Save (default) or Open                                                     |
+
+**Example: download a PDF from a flow.** The flow returns a text output named `content`. Set `Content` to `ctxContent`. `OnSelect` of the button:
+
+```powerfx
+UpdateContext({ ctxContent: GetWorkOrderPdf.Run(pcfWorkOrderDialog.SavedRecordId).content });
+UpdateContext({ ctxFile: Text(GUID()) })
+```
+
+**Watch out:**
+
+- With `Mode` = Open, always set `MimeType`. Without it the browser downloads the file. The browser also decides whether it can show the file at all.
+- `OnCompleted` means that the browser received the file, not that the user kept it.
+
+## Complete example: schedule a service visit
+
+This page uses all five controls. A service coordinator finds a customer, keeps the details in view, creates a work order, plans the visit and downloads the paperwork.
+
+![The finished demo page with all five steps completed](images/demo-page.webp)
+
+| Control              | Properties                                                                                                                                                                      |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `pcfCustomerPicker`  | `RequestId`: `ctxPick`<br>`Tables`: `"account"`                                                                                                                                 |
+| `pcfCustomerPane`    | `RequestId`: `ctxPane`<br>`PaneId`: `"customerDetails"`<br>`PageType`: Table form<br>`TableName`: `"account"`<br>`RecordId`: `pcfCustomerPicker.SelectedId`<br>`PaneWidth`: `440` |
+| `pcfWorkOrderDialog` | `RequestId`: `ctxDialog`<br>`PageType`: Table form<br>`TableName`: your work order table<br>`Title`: `"New work order"`<br>`DialogWidth`: `640`                                 |
+| `pcfBusy`            | `IsBusy`: `ctxBusy`<br>`Message`: `"Planning the visit..."`<br>`MaxSeconds`: `30`                                                                                               |
+| `pcfPdf`             | `RequestId`: `ctxFile`<br>`FileName`: `"work-order.pdf"`<br>`MimeType`: `"application/pdf"`<br>`Content`: your base64 text                                                      |
+
+| Button          | `OnSelect`                                                                 | `DisplayMode`                                                                          |
+| --------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Choose customer | `UpdateContext({ ctxPick: Text(GUID()) })`                                 | `DisplayMode.Edit`                                                                     |
+| Show details    | `UpdateContext({ ctxPane: Text(GUID()) })`                                 | `If(pcfCustomerPicker.SelectedCount > 0, DisplayMode.Edit, DisplayMode.Disabled)`      |
+| New work order  | `UpdateContext({ ctxDialog: Text(GUID()) })`                               | `If(pcfCustomerPicker.SelectedCount > 0, DisplayMode.Edit, DisplayMode.Disabled)`      |
+| Plan visit      | `UpdateContext({ ctxPlanned: false, ctxBusy: true })`                      | `If(IsBlank(pcfWorkOrderDialog.SavedRecordId), DisplayMode.Disabled, DisplayMode.Edit)` |
+| Download PDF    | `UpdateContext({ ctxFile: Text(GUID()) })`                                 | `If(ctxPlanned, DisplayMode.Edit, DisplayMode.Disabled)`                               |
+
+The demo has no real planning. A timer with `Start` = `ctxBusy` and `Duration` = `6000` stands in for it. Its `OnTimerEnd`:
+
+```powerfx
+UpdateContext({ ctxBusy: false, ctxPlanned: true })
+```
+
+## Something does not work
+
+| What you see                                   | Check                                                                                                   |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Nothing happens in Studio                      | Test in the published model-driven app. Studio has no app around the page                               |
+| Nothing happens in the app                     | Does the button change the same variable that `RequestId` uses? Is `Visible` true? Is `Width` above 0?  |
+| It works once and then stops                   | Use `Text(GUID())` and not a fixed value. The control only reacts to a new value                         |
+| The dialog does not open and there is no error | `PageName` must be the exact logical name of the page                                                   |
+| The pane says "Page not found"                 | Same check of `PageName`                                                                                |
+| Every click opens another pane                 | Give `PaneId` a fixed value                                                                             |
+| My change is not visible in the app            | Publish the page **and** the app, then refresh the browser twice                                        |
+| I see no **Code** tab in Studio                | Turn on code components, see [Install](#install)                                                         |
+| I want to know what went wrong                 | Show `ErrorCode` and `ErrorMessage` in a text control for a moment                                      |
+
+**Plan a fallback.** Microsoft does not support calling the dialog, side pane and progress methods from a code component, so an update can block them. For a page that must always open, use `IsAvailable`:
+
+```powerfx
+If(
+    pcfWorkOrderDialog.IsAvailable,
+    UpdateContext({ ctxDialog: Text(GUID()) }),
+    Navigate('Order Details')
+)
+```
