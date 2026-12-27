@@ -105,9 +105,11 @@ Results for 0.2.1, same environment and date:
 - [x] Side Pane Manager: a page inside a pane closes that pane with its own control. The pane can be opened again afterwards.
 - [x] Page Dialog: web resource and generative page open in a side dialog and complete after closing. The test pages do not show what they receive, so passing `WebResourceData` and the record was not confirmed.
 
-Still open:
+Results for 1.0.0, same environment and date:
 
-- [ ] 1.0.0: `SavedRecordId` without braces and in lower case; `SavedRecordTable`.
+- [x] The solution imports as an upgrade from 0.2.1 and Studio updates all five controls.
+- [x] Page Dialog: a new record returns `SavedRecordId` in lower case without braces, `SavedRecordName` and `SavedRecordTable`.
+- [x] Short check of the other four controls: select a record, open a pane, download a file, show and close the progress indicator.
 
 ### Findings
 
