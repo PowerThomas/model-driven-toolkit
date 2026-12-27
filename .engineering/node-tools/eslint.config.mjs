@@ -24,7 +24,5 @@ export default [
       'no-eval': 'error',
       'no-implied-eval': 'error'
     }
-  },
-  // EXC-0001, expires 2027-06-30
-  { files: ['core/host/platform-access.ts'], rules: { 'no-restricted-syntax': 'off' } }
+  }
 ];

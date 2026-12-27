@@ -2,7 +2,7 @@ name: Engineering
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, master]
     tags: ['v*']
   schedule:
     - cron: '0 7 * * 1'
@@ -11,6 +11,6 @@ permissions:
   contents: read
 jobs:
   quality:
-    uses: PowerThomas/engineering-standards/.github/workflows/quality.yml@1550a9aaa1c6cbabb94607238278ffa42fa762c0
+    uses: PowerThomas/engineering-standards/.github/workflows/quality.yml@89491eadb21939801b4831500f19da1a0d09c581
     with:
       profile: pcf
