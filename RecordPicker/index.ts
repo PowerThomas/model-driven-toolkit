@@ -10,6 +10,7 @@ const NO_SELECTION = {
   SelectedName: '',
   SelectedTable: '',
   SelectedIds: '',
+  SelectedTables: '',
 };
 
 function buildLookup(inputs: IInputs) {
@@ -56,6 +57,7 @@ export class RecordPicker extends RequestControl<IInputs, typeof NO_SELECTION> {
       SelectedName: first?.name ?? '',
       SelectedTable: first?.entityType ?? '',
       SelectedIds: ids.join(';'),
+      SelectedTables: records.map((record) => record.entityType).join(';'),
     };
   }
 }

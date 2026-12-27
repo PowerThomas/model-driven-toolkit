@@ -37,7 +37,7 @@ Do not set `Visible` to false. The control shows nothing by itself, and a hidden
 
 The opened custom page reads its record with `Param("recordId")` and `Param("entityName")`.
 
-`OnCompleted` runs when the dialog closes. **Closing does not mean saving.** Only a new record in a table form returns `SavedRecordId`, `SavedRecordName` and `SavedRecordTable`. A custom page cannot return a value; let it save to Dataverse and refresh the data in `OnCompleted`.
+`OnCompleted` runs when the dialog closes. It also runs when the page does not exist, because the platform reports no error for a wrong `PageName`. **Closing does not mean saving.** Only a new record in a table form returns `SavedRecordId`, `SavedRecordName` and `SavedRecordTable`. A custom page cannot return a value; let it save to Dataverse and refresh the data in `OnCompleted`.
 
 ## Side Pane Manager
 
@@ -48,7 +48,7 @@ The opened custom page reads its record with `Param("recordId")` and `Param("ent
 | Select, Close    | Acts on the pane with this `PaneId`.                                          |
 | Expand, Collapse | Acts on the whole pane area.                                                  |
 
-A pane can also show a table view or dashboard. `OnCompleted` means that the operation is done, not that the pane was closed. The platform has no event for a user closing a pane; the next operation refreshes `OpenPaneIds`.
+A pane can also show a table view or dashboard. `OnCompleted` means that the operation is done, not that the pane was closed. With a wrong `PageName`, the pane itself shows "Page not found". The platform has no event for a user closing a pane; the next operation refreshes `OpenPaneIds`. That list can contain panes of Microsoft or other solutions, for example `AgentAssistSidePanel`.
 
 Give `PaneId` a fixed value, for example `details`. With a blank `PaneId`, every request opens another pane.
 
@@ -67,7 +67,7 @@ If(
 )
 ```
 
-`SelectedCount` is 0 when the user cancels. With `AllowMultiple`, use `Split(CustomerPicker.SelectedIds, ";")`.
+`SelectedCount` is 0 when the user cancels. With `AllowMultiple`, use `Split(CustomerPicker.SelectedIds, ";")`. `SelectedTables` gives the table of each record in the same order.
 
 ## Busy Overlay
 
@@ -83,4 +83,4 @@ The indicator blocks the whole app. It closes by itself after `MaxSeconds` (60 b
 
 ## File Saver
 
-`Content` accepts base64, a data URI, or the result of `JSON(Image1.Image, JSONFormat.IncludeBinaryData)`. Set `FileName` including the extension. `OnCompleted` means that the browser received the file, not that the user kept it.
+`Content` accepts base64, a data URI, or the result of `JSON(Image1.Image, JSONFormat.IncludeBinaryData)`. Set `FileName` including the extension. `OnCompleted` means that the browser received the file, not that the user kept it. With `Mode` = Open, the browser decides whether it shows or downloads the file.

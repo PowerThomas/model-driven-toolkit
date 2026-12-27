@@ -67,6 +67,18 @@ export async function openPane(
   return pane;
 }
 
+const CLOSE_CHECKS = 20;
+const CLOSE_CHECK_MS = 50;
+
+/** The app removes a closed pane a moment later. Waiting keeps it out of the reported panes. */
+export async function closePane(panes: PaneCollection, pane: Pane): Promise<void> {
+  const { paneId } = pane;
+  pane.close();
+  for (let check = 0; check < CLOSE_CHECKS && panes.getPane(paneId); check += 1) {
+    await new Promise((resolve) => setTimeout(resolve, CLOSE_CHECK_MS));
+  }
+}
+
 export function describePanes(panes: PaneCollection) {
   const ids: string[] = [];
   panes.getAllPanes().forEach((pane) => ids.push(pane.paneId));

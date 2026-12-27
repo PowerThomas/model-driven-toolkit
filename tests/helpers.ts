@@ -10,8 +10,8 @@ export function setClientApi(api: unknown): void {
   Object.defineProperty(globalThis, 'Xrm', { value: api, configurable: true, writable: true });
 }
 
-export function tick(): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, 5));
+export function tick(milliseconds = 5): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
 
 interface TestedControl<TContext, TOutputs> {

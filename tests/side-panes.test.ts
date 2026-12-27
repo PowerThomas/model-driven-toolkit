@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { afterEach, test } from 'node:test';
 import { SidePaneManager } from '../SidePaneManager';
-import { mount, setClientApi } from './helpers';
+import { mount, setClientApi, tick } from './helpers';
 
 const INPUTS = {
   RequestId: '',
@@ -47,6 +47,15 @@ class FakePane {
     this.area.selected = this;
   }
   public close() {
+    if (this.area.closesLater) {
+      setTimeout(() => {
+        this.remove();
+      }, 10);
+    } else {
+      this.remove();
+    }
+  }
+  private remove() {
     this.area.panes = this.area.panes.filter((pane) => pane !== this);
     this.area.selected = this.area.panes[0];
   }
@@ -57,6 +66,7 @@ class FakePaneArea {
   public panes: FakePane[] = [];
   public selected: FakePane | undefined;
   public failNavigation = false;
+  public closesLater = false;
   public createPane(options: { paneId?: string; title: string; width: number }) {
     const pane = new FakePane(this, options.paneId ?? 'generated', options.title, options.width);
     this.panes.push(pane);
@@ -100,6 +110,18 @@ test('a blank ID creates a pane and returns the generated ID', async () => {
   const { host } = setup();
   await host.update({ RequestId: '1', PaneId: '' });
   assert.equal(host.outputs().ResultPaneId, 'generated');
+});
+
+test('a closed pane is not reported as open, although the app removes it later', async () => {
+  const { area, host } = setup();
+  await host.update({ RequestId: '1' });
+  await host.update({ RequestId: '2', PaneId: 'other' });
+  area.closesLater = true;
+  await host.update({ RequestId: '3', PaneId: 'other', Operation: 'close' });
+  assert.equal(host.outputs().CompletedRequestId, '2');
+  await tick(100);
+  assert.equal(host.outputs().CompletedRequestId, '3');
+  assert.equal(host.outputs().OpenPaneIds, 'details');
 });
 
 test('update changes only what the maker filled in', async () => {

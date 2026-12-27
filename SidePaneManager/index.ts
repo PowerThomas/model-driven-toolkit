@@ -3,7 +3,14 @@ import { positive, required, text } from '../core/inputs';
 import { unavailable } from '../core/operation-error';
 import { buildPageInput } from '../core/page-target';
 import { RequestControl } from '../core/request-control';
-import { badgeValue, describePanes, getPane, openPane, updatePane } from '../core/side-panes';
+import {
+  badgeValue,
+  closePane,
+  describePanes,
+  getPane,
+  openPane,
+  updatePane,
+} from '../core/side-panes';
 import { IInputs } from './generated/ManifestTypes';
 
 const NO_PANES = { ResultPaneId: '', OpenPaneIds: '', SelectedPaneId: '', IsExpanded: false };
@@ -34,12 +41,12 @@ function open(inputs: IInputs, panes: PaneCollection) {
 }
 
 /** Handles the operations that act on one existing pane. */
-function change(inputs: IInputs, panes: PaneCollection): string {
+async function change(inputs: IInputs, panes: PaneCollection): Promise<string> {
   const pane = getPane(panes, required(inputs.PaneId.raw, 'PaneId'));
   const paneId = pane.paneId;
   switch (inputs.Operation.raw) {
     case 'close':
-      pane.close();
+      await closePane(panes, pane);
       break;
     case 'select':
       pane.select();

@@ -82,30 +82,31 @@ A dialog request uses exactly one route, so a page can never open twice.
 
 Run these in a published model-driven app in a non-production environment. Tests in this repository use a simulated host and do not replace them.
 
-Results for 0.1.0, managed solution, desktop browser, 2026-12-27:
+Results for 0.2.0, managed solution, desktop browser, 2026-12-27:
 
-- [x] The solution imports and all five controls work on one custom page. Nothing opens on page load.
+- [x] The solution imports as an upgrade and Studio updates all five controls. Nothing opens on page load.
 - [x] `IsAvailable` is true for each control in the published app.
-- [x] Page Dialog: custom page as center dialog, with a record; close with the button on the page and with Escape.
-- [x] Side Pane Manager: open; a second request with the same `PaneId` reuses the pane.
-- [x] Record Picker: select one record, and cancel (`SelectedCount` is 0).
-- [x] Record Picker: `OnCompleted` sees the new outputs.
-- [x] Busy Overlay: the indicator closes after `MaxSeconds` and `OnTimeout` runs once.
-- [x] File Saver: a text file is downloaded.
+- [x] Page Dialog: custom page as side dialog (40%) and center dialog (600 by 400), with a record; existing record and empty form of a table; close with X, Escape and the button on the page.
+- [x] Page Dialog: a width above 100% gives `INVALID_REQUEST`.
+- [x] Side Pane Manager: custom page, table view and dashboard; `PaneWidth`, `PaneIcon`, badges, background pane, update, select, collapse, expand, close, and reuse of a pane.
+- [x] Side Pane Manager: an unknown `PaneId` gives `PANE_NOT_FOUND`.
+- [x] Record Picker: one record, several records from two tables, and cancel (0.1.0); empty `Tables` gives `INVALID_REQUEST`.
+- [x] Busy Overlay: closes when `IsBusy` becomes false, after `MaxSeconds`, and when the user leaves the page.
+- [x] File Saver: text (0.1.0), PDF and PNG are downloaded; invalid content gives `INVALID_REQUEST`.
 
 Still open:
 
-- [ ] 0.2.0: `DialogWidth`, `DialogHeight`, `PaneWidth` and `PaneIcon` have the expected effect.
-- [ ] Page Dialog: side dialog; table form in create mode returns the saved record.
-- [ ] Side Pane Manager: badge, update, select, close, expand and collapse.
+- [ ] 0.2.1: `OnTimeout` sees `HasTimedOut`; a closed pane is gone from `OpenPaneIds`; `SelectedTables`.
+- [ ] Page Dialog: a new record in a table form returns the saved record. Not tested, to avoid creating data.
 - [ ] Side Pane Manager: close a pane from the page inside it.
-- [ ] Record Picker: several records and several tables.
-- [ ] Busy Overlay: leave the page while busy.
-- [ ] File Saver: a PDF and an image; open instead of save.
-- [ ] A wrong page name gives a clear `OnFailed`.
+- [ ] File Saver: `Mode` = Open. The test browser downloaded the PDF; repeat with `MimeType` = application/pdf in a normal browser.
+- [ ] Page Dialog: web resource and generative page.
 
 ### Findings
 
 - **Property names.** Canvas merges a PCF property named `Width`, `Height` or `Icon` with its own property. In 0.1.0 the size of the control became the size of the dialog or pane, and `Icon` showed the icon list of Studio. Fixed in 0.2.0; `tests/repository.test.ts` rejects such names.
 - **Studio.** Studio reports the PCF lookup, file and navigation methods as present. `IsAvailable` stays based on the methods themselves: requiring the Client API would switch off the PCF route when it is needed most.
 - **First outputs.** Outputs stay blank until a control notifies the host. Since 0.2.0 every control reports once at the start.
+- **Wrong page name.** `navigateTo` and `navigate` succeed for a custom page that does not exist, so the controls report `Completed`. A pane shows "Page not found"; a dialog shows nothing. The controls cannot detect this from the result.
+- **Event timing.** In 0.2.0 `OnTimeout` ran before `HasTimedOut` was updated. Fixed in 0.2.1 in the same way as the other controls.
+- **Closing a pane.** The app removes a pane shortly after `close()`. Since 0.2.1 the control waits up to one second, so `OpenPaneIds` is correct.

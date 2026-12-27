@@ -136,7 +136,7 @@ test('the record picker returns the selection and handles cancel', async () => {
   const results: unknown[] = [
     [
       { id: `{${ID.toUpperCase()}}`, name: 'Contoso', entityType: 'account' },
-      { id: ID, name: 'Fabrikam', entityType: 'account' },
+      { id: ID, name: 'Fabrikam', entityType: 'contact' },
     ],
     undefined,
   ];
@@ -164,6 +164,7 @@ test('the record picker returns the selection and handles cancel', async () => {
   assert.equal(host.outputs().SelectedCount, 2);
   assert.equal(host.outputs().SelectedId, ID);
   assert.equal(host.outputs().SelectedIds, `${ID};${ID}`);
+  assert.equal(host.outputs().SelectedTables, 'account;contact');
 
   await host.update({ RequestId: 'two' });
   assert.equal(host.outputs().Status, 'Completed');
@@ -230,6 +231,8 @@ test('a forgotten busy overlay closes itself and can be used again', async () =>
   assert.deepEqual(calls, ['show Loading...', 'close']);
   assert.equal(host.outputs().HasTimedOut, true);
   assert.equal(host.log[0].event, 'OnTimeout');
+  // The event handler must see the time-out, not the previous state.
+  assert.equal(host.log[0].outputs.HasTimedOut, true);
   await host.update({ IsBusy: false });
   assert.equal(host.outputs().HasTimedOut, false);
   control.destroy();

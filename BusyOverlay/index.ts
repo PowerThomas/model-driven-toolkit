@@ -17,6 +17,8 @@ export class BusyOverlay {
   private shownMessage: string | undefined;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private hasReported = false;
+  private hasPendingEvent = false;
+  private isDestroyed = false;
   private outputs = { IsAvailable: false, HasTimedOut: false };
 
   public init(context: OverlayContext, notifyOutputChanged: () => void): void {
@@ -40,10 +42,20 @@ export class BusyOverlay {
   }
 
   public getOutputs(): IOutputs {
+    // Raise the event after the host has read the outputs, so OnTimeout sees HasTimedOut.
+    if (this.hasPendingEvent) {
+      this.hasPendingEvent = false;
+      setTimeout(() => {
+        if (!this.isDestroyed) {
+          this.context.events?.OnTimeout?.();
+        }
+      }, 0);
+    }
     return this.outputs;
   }
 
   public destroy(): void {
+    this.isDestroyed = true;
     this.hide();
   }
 
@@ -76,8 +88,8 @@ export class BusyOverlay {
   /** The overlay blocks the whole app, so a formula that never resets IsBusy must not trap users. */
   private expire(): void {
     this.hide();
+    this.hasPendingEvent = true;
     this.publish(this.outputs.IsAvailable, true);
-    this.context.events?.OnTimeout?.();
   }
 
   private publish(IsAvailable: boolean, HasTimedOut: boolean): void {

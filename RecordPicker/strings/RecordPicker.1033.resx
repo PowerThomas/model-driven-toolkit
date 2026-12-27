@@ -114,6 +114,12 @@
   <data name="SelectedIds_Desc" xml:space="preserve">
     <value>All selected GUIDs separated by semicolons.</value>
   </data>
+  <data name="SelectedTables" xml:space="preserve">
+    <value>Selected tables</value>
+  </data>
+  <data name="SelectedTables_Desc" xml:space="preserve">
+    <value>Table of each selected record, in the same order as the selected IDs.</value>
+  </data>
   <data name="OnCompleted" xml:space="preserve">
     <value>Window closed</value>
   </data>
