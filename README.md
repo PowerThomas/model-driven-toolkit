@@ -20,26 +20,13 @@ PCF controls for custom pages that add the model-driven experiences Power Fx can
 
 **Upgrading from 0.1.0:** `Width`, `Height` and their units on Page Dialog are now `DialogWidth`, `DialogHeight`, `DialogWidthUnit` and `DialogHeightUnit`. `Width` and `Icon` on Side Pane Manager are now `PaneWidth` and `PaneIcon`. Set them again after the upgrade. Also set the size of each control on the page: Studio can reset its `Width` to 0.
 
-## Quick start
+## Get started
 
-1. Import the solution and add **Page Dialog** to a custom page. Name it `OrderDialog`.
-2. Set `PageName` to the logical name of your page, for example `contoso_orderdetails`.
-3. Set `RequestId` to `varOrderDialog`.
-4. Set `OnSelect` of a button:
+The **[maker guide](docs/maker-experience.md)** takes you from installation to a working page: your first control in five minutes, every property with examples, a complete example page and a troubleshooting table.
 
-```powerfx
-If(
-    OrderDialog.IsAvailable,
-    UpdateContext({ varOrderDialog: Text(GUID()) }),
-    Navigate('Order Details')
-)
-```
+![A custom page that uses all five controls](docs/images/demo-page.webp)
 
-5. Set `OnCompleted` of the dialog to what must happen after closing, for example `Refresh(Orders)`.
-
-The `Navigate` branch is the supported fallback: if the platform ever blocks the dialog, users still reach the page full screen.
-
-All properties and examples are in the [maker guide](docs/maker-experience.md).
+In short: set the properties of a control, give `RequestId` a new value from a button with `UpdateContext({ ctxPick: Text(GUID()) })`, and use the outputs in Power Fx.
 
 ## Support and early warning
 
@@ -68,3 +55,7 @@ The **Package solution** workflow builds the managed and unmanaged solution.
 1. Set the new version in `package.json`, `package-lock.json`, the control manifests and `Solution.xml`.
 2. Add `docs/releases/v<version>.md` and merge to `main`.
 3. Run the **Package solution** workflow on `main` with **Publish a release** checked. It builds the packages, sets the tag and creates the release.
+
+## License
+
+[MIT](LICENSE)
