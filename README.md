@@ -62,3 +62,9 @@ python .engineering/engineering.py verify
 The [Engineering Standards](https://github.com/PowerThomas/engineering-standards) govern this repository. Access to the global Client API is approved there as `EXC-0001`, for one file and with an expiry date.
 
 The **Package solution** workflow builds the managed and unmanaged solution.
+
+### Release
+
+1. Set the new version in `package.json`, `package-lock.json`, the control manifests and `Solution.xml`.
+2. Add `docs/releases/v<version>.md` and merge to `main`.
+3. Run the **Package solution** workflow on `main` with **Publish a release** checked. It builds the packages, sets the tag and creates the release.

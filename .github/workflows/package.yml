@@ -3,6 +3,11 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      release:
+        description: Publish a release of the version in package.json (main only)
+        type: boolean
+        default: false
   pull_request:
 permissions:
   contents: read
@@ -52,3 +57,38 @@ jobs:
             solution/bin/Release/*.zip
             solution/bin/Release/SHA256SUMS
           if-no-files-found: error
+  release:
+    name: Publish release
+    needs: package
+    if: ${{ !cancelled() && needs.package.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.release && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.0.0
+        with:
+          persist-credentials: false
+      - name: Download the packages of this run
+        run: gh run download "$GITHUB_RUN_ID" --name ModelDrivenToolkit --dir packages
+      - name: Check packages and create the release
+        run: |
+          set -euo pipefail
+          version=$(jq -r .version package.json)
+          notes="docs/releases/v$version.md"
+          test -f "$notes" || { echo "Missing $notes"; exit 1; }
+          cd packages
+          grep '\.zip$' SHA256SUMS | sha256sum --check --strict
+          for package in ModelDrivenToolkit.zip ModelDrivenToolkit_managed.zip; do
+            unzip -p "$package" solution.xml | grep -F "<Version>$version</Version>"
+          done
+          # Fails if the release already exists, so a version is never replaced.
+          gh release create "v$version" \
+            ModelDrivenToolkit_managed.zip ModelDrivenToolkit.zip SHA256SUMS \
+            --target "$GITHUB_SHA" \
+            --title "Model-Driven Toolkit $version" \
+            --notes-file "../$notes"
