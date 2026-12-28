@@ -377,7 +377,7 @@ UpdateContext({ ctxFile: Text(GUID()) })
 
 ## Complete example: schedule a service visit
 
-This page uses five of the controls. A service coordinator finds a customer, keeps the details in view, creates a work order, plans the visit and downloads the paperwork.
+This example uses all six controls. A service coordinator finds a customer, keeps the details in view, creates a work order, chooses a time for the visit and downloads the paperwork. The time is chosen on a second custom page, which opens in a dialog and returns the answer.
 
 ![The finished demo page with all five steps completed](images/demo-page.webp)
 
@@ -386,6 +386,7 @@ This page uses five of the controls. A service coordinator finds a customer, kee
 | `pcfCustomerPicker`  | `RequestId`: `ctxPick`<br>`Tables`: `"account"`                                                                                                                                 |
 | `pcfCustomerPane`    | `RequestId`: `ctxPane`<br>`PaneId`: `"customerDetails"`<br>`PageType`: Table form<br>`TableName`: `"account"`<br>`RecordId`: `pcfCustomerPicker.SelectedId`<br>`PaneWidth`: `440` |
 | `pcfWorkOrderDialog` | `RequestId`: `ctxDialog`<br>`PageType`: Table form<br>`TableName`: your work order table<br>`Title`: `"New work order"`<br>`DialogWidth`: `640`                                 |
+| `pcfTimeDialog` | `RequestId`: `ctxTime`<br>`PageName`: the logical name of the page **Choose a time**<br>`OpenAs`: Center dialog<br>`Title`: `"Choose a time"`<br>`DialogWidth`: `480`<br>`DialogHeight`: `360` |
 | `pcfBusy`            | `IsBusy`: `ctxBusy`<br>`Message`: `"Planning the visit..."`<br>`MaxSeconds`: `30`                                                                                               |
 | `pcfPdf`             | `RequestId`: `ctxFile`<br>`FileName`: `"work-order.pdf"`<br>`MimeType`: `"application/pdf"`<br>`Content`: your base64 text                                                      |
 
@@ -394,8 +395,29 @@ This page uses five of the controls. A service coordinator finds a customer, kee
 | Choose customer | `UpdateContext({ ctxPick: Text(GUID()) })`                                 | `DisplayMode.Edit`                                                                     |
 | Show details    | `UpdateContext({ ctxPane: Text(GUID()) })`                                 | `If(pcfCustomerPicker.SelectedCount > 0, DisplayMode.Edit, DisplayMode.Disabled)`      |
 | New work order  | `UpdateContext({ ctxDialog: Text(GUID()) })`                               | `If(pcfCustomerPicker.SelectedCount > 0, DisplayMode.Edit, DisplayMode.Disabled)`      |
-| Plan visit      | `UpdateContext({ ctxPlanned: false, ctxBusy: true })`                      | `If(IsBlank(pcfWorkOrderDialog.SavedRecordId), DisplayMode.Disabled, DisplayMode.Edit)` |
+| Plan visit      | `UpdateContext({ ctxTime: Text(GUID()) })`                      | `If(IsBlank(pcfWorkOrderDialog.SavedRecordId), DisplayMode.Disabled, DisplayMode.Edit)` |
 | Download PDF    | `UpdateContext({ ctxFile: Text(GUID()) })`                                 | `If(ctxPlanned, DisplayMode.Edit, DisplayMode.Disabled)`                               |
+
+`OnCompleted` of `pcfTimeDialog` starts the planning, but only if there is an answer:
+
+```powerfx
+If(
+    !IsBlank(pcfTimeDialog.ResultText),
+    UpdateContext({ ctxSlot: pcfTimeDialog.ResultText, ctxPlanned: false, ctxBusy: true })
+)
+```
+
+**The page Choose a time** has a radio group `radTimeSlot`, a button and one control:
+
+| Control        | Properties                                              |
+| -------------- | ------------------------------------------------------- |
+| `pcfTimeSlot`  | Dialog Result<br>`RequestId`: `ctxSend`<br>`ResultText`: `ctxAnswer` |
+
+`OnSelect` of its button **Confirm**:
+
+```powerfx
+UpdateContext({ ctxAnswer: radTimeSlot.Selected.Value, ctxSend: Text(GUID()) })
+```
 
 The demo has no real planning. A timer with `Start` = `ctxBusy` and `Duration` = `6000` stands in for it. Its `OnTimerEnd`:
 
