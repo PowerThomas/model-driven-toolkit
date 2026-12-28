@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest>
-  <control namespace="PowerThomas" constructor="SidePaneManager" version="1.0.0" display-name-key="Control" description-key="Control_Desc" control-type="standard">
+  <control namespace="PowerThomas" constructor="SidePaneManager" version="1.1.0" display-name-key="Control" description-key="Control_Desc" control-type="standard">
     <external-service-usage enabled="false" />
     <event name="OnCompleted" display-name-key="OnCompleted" description-key="OnCompleted_Desc" />
     <event name="OnFailed" display-name-key="OnFailed" description-key="OnFailed_Desc" />
@@ -54,7 +54,7 @@
     <property name="IsExpanded" display-name-key="IsExpanded" description-key="IsExpanded_Desc" of-type="TwoOptions" usage="output" required="false" />
     <resources>
       <code path="index.ts" order="1" />
-      <resx path="strings/SidePaneManager.1033.resx" version="1.0.0" />
+      <resx path="strings/SidePaneManager.1033.resx" version="1.1.0" />
     </resources>
   </control>
 </manifest>

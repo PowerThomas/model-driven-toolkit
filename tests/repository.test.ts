@@ -8,6 +8,11 @@ const CONTROLS = {
     manifest: readFileSync('BusyOverlay/ControlManifest.Input.xml', 'utf8'),
     labels: readFileSync('BusyOverlay/strings/BusyOverlay.1033.resx', 'utf8'),
   },
+  DialogResult: {
+    code: readFileSync('DialogResult/index.ts', 'utf8'),
+    manifest: readFileSync('DialogResult/ControlManifest.Input.xml', 'utf8'),
+    labels: readFileSync('DialogResult/strings/DialogResult.1033.resx', 'utf8'),
+  },
   FileSaver: {
     code: readFileSync('FileSaver/index.ts', 'utf8'),
     manifest: readFileSync('FileSaver/ControlManifest.Input.xml', 'utf8'),

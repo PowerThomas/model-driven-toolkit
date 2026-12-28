@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest>
-  <control namespace="PowerThomas" constructor="PageDialog" version="1.0.0" display-name-key="Control" description-key="Control_Desc" control-type="standard">
+  <control namespace="PowerThomas" constructor="PageDialog" version="1.1.0" display-name-key="Control" description-key="Control_Desc" control-type="standard">
     <external-service-usage enabled="false" />
     <event name="OnCompleted" display-name-key="OnCompleted" description-key="OnCompleted_Desc" />
     <event name="OnFailed" display-name-key="OnFailed" description-key="OnFailed_Desc" />
@@ -36,12 +36,13 @@
     <property name="CompletedRequestId" display-name-key="CompletedRequestId" description-key="CompletedRequestId_Desc" of-type="SingleLine.Text" usage="output" required="false" />
     <property name="ErrorCode" display-name-key="ErrorCode" description-key="ErrorCode_Desc" of-type="SingleLine.Text" usage="output" required="false" />
     <property name="ErrorMessage" display-name-key="ErrorMessage" description-key="ErrorMessage_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="ResultText" display-name-key="ResultText" description-key="ResultText_Desc" of-type="Multiple" usage="output" required="false" />
     <property name="SavedRecordId" display-name-key="SavedRecordId" description-key="SavedRecordId_Desc" of-type="SingleLine.Text" usage="output" required="false" />
     <property name="SavedRecordName" display-name-key="SavedRecordName" description-key="SavedRecordName_Desc" of-type="SingleLine.Text" usage="output" required="false" />
     <property name="SavedRecordTable" display-name-key="SavedRecordTable" description-key="SavedRecordTable_Desc" of-type="SingleLine.Text" usage="output" required="false" />
     <resources>
       <code path="index.ts" order="1" />
-      <resx path="strings/PageDialog.1033.resx" version="1.0.0" />
+      <resx path="strings/PageDialog.1033.resx" version="1.1.0" />
     </resources>
   </control>
 </manifest>

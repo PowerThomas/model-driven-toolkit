@@ -1,3 +1,4 @@
+import { openDialogLink } from '../core/dialog-link';
 import { buildDialogOptions } from '../core/dialog-options';
 import { Platform, RecordReference } from '../core/host/platform';
 import { plainId } from '../core/inputs';
@@ -6,17 +7,28 @@ import { buildPageInput } from '../core/page-target';
 import { RequestControl } from '../core/request-control';
 import { IInputs } from './generated/ManifestTypes';
 
-const NO_RECORD = { SavedRecordId: '', SavedRecordName: '', SavedRecordTable: '' };
+const NO_DATA = { ResultText: '', SavedRecordId: '', SavedRecordName: '', SavedRecordTable: '' };
 
-function savedRecord(result: unknown): RecordReference | undefined {
+function savedRecordData(result: unknown) {
   const saved = (result as { savedEntityReference?: RecordReference[] } | null | undefined)
     ?.savedEntityReference;
-  return Array.isArray(saved) ? saved[0] : undefined;
+  const record = Array.isArray(saved) ? saved[0] : undefined;
+  return {
+    SavedRecordId: plainId(record?.id ?? ''),
+    SavedRecordName: record?.name ?? '',
+    SavedRecordTable: record?.entityType ?? '',
+  };
 }
 
-export class PageDialog extends RequestControl<IInputs, typeof NO_RECORD> {
+/** The value of a generative page. Text stays as it is; anything else becomes JSON. */
+function resultText(result: unknown): string {
+  const value = (result as { returnValue?: unknown } | null | undefined)?.returnValue ?? '';
+  return typeof value === 'string' ? value : JSON.stringify(value);
+}
+
+export class PageDialog extends RequestControl<IInputs, typeof NO_DATA> {
   protected emptyData() {
-    return NO_RECORD;
+    return NO_DATA;
   }
 
   protected isAvailable(platform: Platform): boolean {
@@ -43,11 +55,12 @@ export class PageDialog extends RequestControl<IInputs, typeof NO_RECORD> {
     if (!platform.navigateTo) {
       throw unavailable('Opening a page dialog');
     }
-    const record = savedRecord(await platform.navigateTo(page, options));
-    return {
-      SavedRecordId: plainId(record?.id ?? ''),
-      SavedRecordName: record?.name ?? '',
-      SavedRecordTable: record?.entityType ?? '',
-    };
+    const link = inputs.PageType.raw === 'custom' ? openDialogLink() : undefined;
+    try {
+      const result = await platform.navigateTo(page, options);
+      return { ResultText: link?.answer() ?? resultText(result), ...savedRecordData(result) };
+    } finally {
+      link?.close();
+    }
   }
 }

@@ -91,6 +91,40 @@ test('a saved record is returned and cleared by the next result', async () => {
   assert.equal(host.outputs().SavedRecordId, '');
 });
 
+test('a value from a generative page becomes text', async () => {
+  const cases: [unknown, string][] = [
+    [{ returnValue: { action: 'approved', count: 2 } }, '{"action":"approved","count":2}'],
+    [{ returnValue: 'approved' }, 'approved'],
+    [{ returnValue: false }, 'false'],
+    [{ returnValue: 0 }, '0'],
+    [{ returnValue: null }, ''],
+    [{}, ''],
+    [undefined, ''],
+  ];
+  for (const [result, expected] of cases) {
+    const { closers } = dialogHost();
+    const host = mount(new PageDialog(), { ...DIALOG, PageType: 'generative', PageName: ID });
+    await host.update({ RequestId: 'one' });
+    closers[0].resolve(result);
+    await tick();
+    assert.equal(host.log[0].event, 'OnCompleted');
+    assert.equal(host.log[0].outputs.ResultText, expected);
+  }
+});
+
+test('an answer is cleared by the next dialog without an answer', async () => {
+  const { closers } = dialogHost();
+  const host = mount(new PageDialog(), { ...DIALOG, PageType: 'generative', PageName: ID });
+  await host.update({ RequestId: 'one' });
+  closers[0].resolve({ returnValue: 'approved' });
+  await tick();
+  await host.update({ RequestId: 'two' });
+  closers[1].resolve();
+  await tick();
+  assert.equal(host.log[1].outputs.CompletedRequestId, 'two');
+  assert.equal(host.log[1].outputs.ResultText, '');
+});
+
 test('a second request during an open dialog is refused, not queued', async () => {
   const { calls, closers } = dialogHost();
   const host = mount(new PageDialog(), DIALOG);

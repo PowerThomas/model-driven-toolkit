@@ -32,7 +32,7 @@ Based on current Microsoft Client API docs, with gaps explicitly marked. Do not 
 
 Use target 1 for inline and target 2 for dialog. Use position 1/2 for centered/side dialog, title and numeric or unit-based width/height. Validate page-specific target combinations against Learn; in particular entity lists open inline only with navigateTo. Confirm dashboard behavior separately. Maintain a distinct app side-pane navigation path where entity lists are explicitly documented.
 
-Native return semantics: inline -> navigation resolution without data; dialog -> promise resolves on close. A create-mode entity record can return savedEntityReference; a generative page can return returnValue; ordinary custom-page dialogs do not provide arbitrary payloads. Treat a custom-page close without data as closed, not saved or canceled. See [navigateTo reference](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation/navigateto).
+Native return semantics: inline -> navigation resolution without data; dialog -> promise resolves on close. A create-mode entity record can return savedEntityReference; a generative page can return returnValue; ordinary custom-page dialogs do not provide arbitrary payloads, so Dialog Result adds one (see [Answer from a custom page](#answer-from-a-custom-page)). Treat a custom-page close without data as closed, not saved or canceled. See [navigateTo reference](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation/navigateto).
 
 ### Side panes
 
@@ -52,7 +52,7 @@ Approved by Thomas on 2026-12-26.
 1. **Scope.** Only what Power Fx cannot do. Full-page navigation, URLs, URL downloads and confirmation stay in Power Fx.
 2. **Platform access.** Undocumented access from PCF is accepted, confined to `core/host/platform-access.ts` and registered centrally as `EXC-0001`. The central lint rule rejects it in any other file.
 3. **Names.** Controls are named after what the maker gets. The word "Xrm" is not used in control or solution names.
-4. **Five small controls** share one core, so each has a short property list.
+4. **Small controls** share one core, so each has a short property list.
 
 ### Route order
 
@@ -60,7 +60,7 @@ Approved by Thomas on 2026-12-26.
 | -------------------- | ------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Lookup, file         | PCF `context` | Client API    | The PCF methods are documented. The second route is used only if the first says it is not implemented.                                                                                                                     |
 | Page dialog          | Client API    | PCF `context` | The Client API method is documented. The PCF method is not, and is [reported](https://dianabirkelbach.wordpress.com/2021/04/10/issue-with-the-pcf-navigation-api/) as unsupported. It is used only if the first is absent. |
-| Side panes, progress | Client API    | none          | PCF has no equivalent.                                                                                                                                                                                                     |
+| Close, side panes, progress | Client API | none | PCF has no equivalent.                                                                                                                                                                                                     |
 
 A dialog request uses exactly one route, so a page can never open twice.
 
@@ -70,7 +70,20 @@ A dialog request uses exactly one route, so a page can never open twice.
 - Each request gives one result and one event. Results after the control is removed are ignored.
 - Events are raised after the host has read the outputs, so a handler should see the new result. Confirmed with Record Picker in a published app.
 - A new side pane is removed again if its page cannot load.
-- No data is stored, logged or sent elsewhere. There are no runtime dependencies.
+- No business data is stored, logged or sent elsewhere. Only a random link ID stays in the session storage of the tab while a custom page dialog is open. There are no runtime dependencies.
+
+### Answer from a custom page
+
+A custom page in a dialog runs in its own frame, with the same origin as the page that opened it. Tested on 2026-12-28: the two pages do not share a window, but a `BroadcastChannel` reaches from one to the other. It also reaches **every other tab** of the same origin, so one fixed channel name would mix up answers.
+
+`core/dialog-link.ts` therefore gives every dialog its own channel:
+
+1. Page Dialog creates a random ID, listens on a channel with that ID and puts the ID in `sessionStorage`. Frames in the same tab share that storage; other tabs do not.
+2. Dialog Result reads the ID when the page starts, and sends the answer on that channel.
+3. Page Dialog confirms the answer. Only then does Dialog Result close the dialog with `navigateBack`, so the answer cannot get lost.
+4. When the dialog closes or the browser refreshes, Page Dialog closes the channel and removes the ID. A nested dialog restores the ID of the dialog below it.
+
+Only standard browser APIs are used: no DOM access and no `postMessage` to a window. Only closing the dialog uses the Client API, through `platform-access.ts`. Code on the same origin could read the ID, so the answer is input from a user and not proof of a decision.
 
 ### Known limits
 
@@ -111,8 +124,26 @@ Results for 1.0.0, same environment and date:
 - [x] Page Dialog: a new record returns `SavedRecordId` in lower case without braces, `SavedRecordName` and `SavedRecordTable`.
 - [x] Short check of the other four controls: select a record, open a pane, download a file, show and close the progress indicator.
 
+To test for 1.1.0:
+
+- [ ] The solution imports as an upgrade from 1.0.0, including the new control Dialog Result.
+- [ ] Dialog Result: `OnFailed` when the opening page is gone.
+
+Results for 1.1.0, published app, desktop browser, 2026-12-28:
+
+- [x] Studio updates all five existing controls from 1.0.0.
+- [x] Page Dialog: a generative page returns an object and `ResultText` contains it as JSON in `OnCompleted`.
+- [x] Page Dialog: closing the generative page with X without an answer leaves `ResultText` blank, also after an earlier answer.
+- [x] Page Dialog: when the generative page stored a value and the user then closes it with X, the value is still returned.
+- [x] Dialog Result: a custom page returns JSON, the dialog closes and `ResultText` contains it in `OnCompleted` of Page Dialog. With and without a record.
+- [x] Dialog Result: closing the custom page with X without an answer leaves `ResultText` blank, also after an earlier answer.
+- [x] Dialog Result: `IsAvailable` is false when the page is opened directly, also after leaving the app with an open dialog.
+
+Dialog Result and its Page Dialog were tested as a separate test build with the same code, before the release package existed.
+
 ### Findings
 
+- **Closing a dialog with `Back()`.** Found for 1.1.0: Power Fx `Back()` closed a custom page dialog only when it was opened with a `recordId`. Without one it did nothing, five times out of five, whatever the title or width. `Xrm.Navigation.navigateBack()` closed it without a record, so Dialog Result uses that. Microsoft's method list and type definitions do not mention `navigateBack` (checked 2026-12-28), so the daily watch cannot guard it. If it disappears, `IsAvailable` of Dialog Result becomes false.
 - **Property names.** Canvas merges a PCF property named `Width`, `Height` or `Icon` with its own property. In 0.1.0 the size of the control became the size of the dialog or pane, and `Icon` showed the icon list of Studio. Fixed in 0.2.0; `tests/repository.test.ts` rejects such names.
 - **Studio.** Studio reports the PCF lookup, file and navigation methods as present. `IsAvailable` stays based on the methods themselves: requiring the Client API would switch off the PCF route when it is needed most.
 - **First outputs.** Outputs stay blank until a control notifies the host. Since 0.2.0 every control reports once at the start.

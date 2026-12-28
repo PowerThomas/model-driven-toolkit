@@ -40,7 +40,7 @@ jobs:
           set -euo pipefail
           cd solution/bin/Release
           for package in ModelDrivenToolkit.zip ModelDrivenToolkit_managed.zip; do
-            for control in BusyOverlay FileSaver PageDialog RecordPicker SidePaneManager; do
+            for control in BusyOverlay DialogResult FileSaver PageDialog RecordPicker SidePaneManager; do
               unzip -l "$package" | grep -E "PowerThomas\.$control/bundle\.js"
             done
             unzip -p "$package" solution.xml | grep -E '<Managed>|<Version>|<RootComponent '
