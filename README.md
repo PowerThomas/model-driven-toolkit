@@ -54,20 +54,6 @@ Three measures limit the impact:
 
 The controls are tested in a published app. See the [test results](docs/architecture.md#host-tests).
 
-<details>
-<summary>Upgrading from 0.1.0</summary>
-
-Some properties were renamed. Set them again after the upgrade:
-
-| Control           | Old                                              | New                                                                        |
-| ----------------- | ------------------------------------------------ | -------------------------------------------------------------------------- |
-| Page Dialog       | `Width`, `Height`, `WidthUnit`, `HeightUnit`     | `DialogWidth`, `DialogHeight`, `DialogWidthUnit`, `DialogHeightUnit`       |
-| Side Pane Manager | `Width`, `Icon`                                  | `PaneWidth`, `PaneIcon`                                                    |
-
-Also set the size of each control on the page, because Studio can reset its `Width` to 0.
-
-</details>
-
 ## Feedback and contributing
 
 Something not working, or missing a feature? [Open an issue](https://github.com/PowerThomas/model-driven-toolkit/issues). For a bug, include `ErrorCode`, `ErrorMessage` and the properties you set.
