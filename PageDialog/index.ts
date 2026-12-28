@@ -1,3 +1,4 @@
+import { openDialogLink } from '../core/dialog-link';
 import { buildDialogOptions } from '../core/dialog-options';
 import { Platform, RecordReference } from '../core/host/platform';
 import { plainId } from '../core/inputs';
@@ -8,13 +9,18 @@ import { IInputs } from './generated/ManifestTypes';
 
 const NO_DATA = { ResultText: '', SavedRecordId: '', SavedRecordName: '', SavedRecordTable: '' };
 
-function savedRecord(result: unknown): RecordReference | undefined {
+function savedRecordData(result: unknown) {
   const saved = (result as { savedEntityReference?: RecordReference[] } | null | undefined)
     ?.savedEntityReference;
-  return Array.isArray(saved) ? saved[0] : undefined;
+  const record = Array.isArray(saved) ? saved[0] : undefined;
+  return {
+    SavedRecordId: plainId(record?.id ?? ''),
+    SavedRecordName: record?.name ?? '',
+    SavedRecordTable: record?.entityType ?? '',
+  };
 }
 
-/** Only generative pages return a value. Text stays as it is; anything else becomes JSON. */
+/** The value of a generative page. Text stays as it is; anything else becomes JSON. */
 function resultText(result: unknown): string {
   const value = (result as { returnValue?: unknown } | null | undefined)?.returnValue ?? '';
   return typeof value === 'string' ? value : JSON.stringify(value);
@@ -49,13 +55,12 @@ export class PageDialog extends RequestControl<IInputs, typeof NO_DATA> {
     if (!platform.navigateTo) {
       throw unavailable('Opening a page dialog');
     }
-    const result = await platform.navigateTo(page, options);
-    const record = savedRecord(result);
-    return {
-      ResultText: resultText(result),
-      SavedRecordId: plainId(record?.id ?? ''),
-      SavedRecordName: record?.name ?? '',
-      SavedRecordTable: record?.entityType ?? '',
-    };
+    const link = inputs.PageType.raw === 'custom' ? openDialogLink() : undefined;
+    try {
+      const result = await platform.navigateTo(page, options);
+      return { ResultText: link?.answer() ?? resultText(result), ...savedRecordData(result) };
+    } finally {
+      link?.close();
+    }
   }
 }

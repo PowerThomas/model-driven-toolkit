@@ -1,6 +1,6 @@
 # Maker guide
 
-Everything you need to use the five controls in a custom page. You only set properties and write Power Fx.
+Everything you need to use the six controls in a custom page. You only set properties and write Power Fx.
 
 - [Install](#install)
 - [Your first control in five minutes](#your-first-control-in-five-minutes)
@@ -8,6 +8,7 @@ Everything you need to use the five controls in a custom page. You only set prop
 - [Record Picker](#record-picker)
 - [Side Pane Manager](#side-pane-manager)
 - [Page Dialog](#page-dialog)
+- [Dialog Result](#dialog-result)
 - [Busy Overlay](#busy-overlay)
 - [File Saver](#file-saver)
 - [Complete example: schedule a service visit](#complete-example-schedule-a-service-visit)
@@ -52,7 +53,7 @@ If you still see the old page, refresh the browser once more.
 
 ## The pattern behind every control
 
-Record Picker, Side Pane Manager, Page Dialog and File Saver all work like this:
+Record Picker, Side Pane Manager, Page Dialog, Dialog Result and File Saver all work like this:
 
 1. **Set the properties.** Changing them never starts anything.
 2. **Start it** by giving `RequestId` a new value. Each new value runs the operation once.
@@ -233,6 +234,7 @@ Opens a page over your custom page, in the center or at the side.
 | Create a record                    | Table form            | `TableName`; leave `RecordId` blank         |
 | Edit a record                      | Table form            | `TableName`, `RecordId`, optionally `FormId` |
 | Open a web resource                | Web resource          | `PageName`, optionally `WebResourceData`    |
+| Open a custom page and use its answer | Custom page       | `PageName`; put [Dialog Result](#dialog-result) on that page |
 | Open a generative page and use its answer | Generative page | The page ID in `PageName`                  |
 
 | Property                             | Fill in                                                     |
@@ -259,7 +261,7 @@ If(
 Refresh('Work Orders')
 ```
 
-**Example: use the answer of a generative page.** A generative page can return a value when its dialog closes. The control gives it to you as `ResultText`. `OnCompleted` of the dialog:
+**Example: use the answer of a page.** The page in the dialog can return an answer. The control gives it to you as `ResultText`. This works the same for a custom page and a generative page. `OnCompleted` of the dialog:
 
 ```powerfx
 If(
@@ -271,7 +273,10 @@ If(
 )
 ```
 
-Text comes through as it is, so then you don't need `ParseJSON`. A number, yes/no value, object or list becomes JSON. The generative page returns the value like this. You can ask the AI agent for it, or add it to the code yourself:
+Text comes through as it is, so then you don't need `ParseJSON`.
+
+- **Custom page:** send the answer with [Dialog Result](#dialog-result).
+- **Generative page:** return the value in the code, as below. You can ask the AI agent for it. A number, yes/no value, object or list becomes JSON.
 
 ```typescript
 dataApi.setPageOutput?.({ action: "approved", reason });
@@ -284,8 +289,41 @@ await (window as any).Xrm.Navigation.navigateBack();
 
 - **Closing does not mean saving.** `OnCompleted` runs whenever the dialog closes. Only a **new** record in a table form fills `SavedRecordId`, `SavedRecordName` and `SavedRecordTable`.
 - **Check for an answer.** `ResultText` is blank when the page returned nothing. Never treat a closed dialog as a yes.
-- A custom page cannot return a value yet. Follow [issue #10](https://github.com/PowerThomas/model-driven-toolkit/issues/10). Until then, let it save to Dataverse and refresh your data in `OnCompleted`.
+- **An answer counts once the page has sent it.** If the page sends an answer but stays open, and the user then closes it with X, you still get that answer. So send it at the moment the user decides, and close the dialog right after it.
 - A wrong `PageName` gives no error. Nothing opens and the control reports `Completed`. If "nothing happens", check the name first, and whether the page is [part of the app](#open-a-custom-page).
+
+## Dialog Result
+
+Returns an answer from a custom page that is open in a dialog. Put this control on the page **in** the dialog. The page that opens the dialog uses [Page Dialog](#page-dialog) and reads the answer from its `ResultText`.
+
+| Property     | Fill in                                                                    |
+| ------------ | -------------------------------------------------------------------------- |
+| `RequestId`  | A variable, for example `ctxSend`                                          |
+| `ResultText` | The answer. Plain text, or `JSON()` when you return more than one value     |
+
+**Example: approve with a reason.** Set `RequestId` to `ctxSend` and `ResultText` to `ctxAnswer`. `OnSelect` of the Approve button:
+
+```powerfx
+UpdateContext({
+    ctxAnswer: JSON({ action: "approved", reason: txtReason.Value }),
+    ctxSend: Text(GUID())
+})
+```
+
+`OnCompleted` of Dialog Result closes the dialog:
+
+```powerfx
+Back()
+```
+
+The page that opened the dialog now has the answer. See [how to read it](#page-dialog).
+
+**Watch out:**
+
+- **Use `Back()` in `OnCompleted`, not in the button.** The control reports `OnCompleted` when the opening page has received the answer. If you close the dialog earlier, the answer can get lost.
+- `ResultText` cannot be blank, because blank means that the user closed the dialog without an answer.
+- `IsAvailable` is false when the page was not opened by Page Dialog, for example from the navigation. Use it to hide the buttons.
+- The answer goes only to the page that opened this dialog, not to other tabs. It is not stored. Do not use it as proof of an approval: save decisions that matter in Dataverse.
 
 ## Busy Overlay
 
@@ -342,7 +380,7 @@ UpdateContext({ ctxFile: Text(GUID()) })
 
 ## Complete example: schedule a service visit
 
-This page uses all five controls. A service coordinator finds a customer, keeps the details in view, creates a work order, plans the visit and downloads the paperwork.
+This page uses five of the controls. A service coordinator finds a customer, keeps the details in view, creates a work order, plans the visit and downloads the paperwork.
 
 ![The finished demo page with all five steps completed](images/demo-page.webp)
 
@@ -379,6 +417,7 @@ UpdateContext({ ctxBusy: false, ctxPlanned: true })
 | The pane says "Page not found" | The same checks as for the dialog |
 | Every click opens another pane                 | Give `PaneId` a fixed value                                                                             |
 | My change is not visible in the app            | Publish the page **and** the app, then refresh the browser twice                                        |
+| The dialog closes but `ResultText` is blank | Does the page in the dialog have Dialog Result, and is `Back()` in its `OnCompleted`? Are both pages on version 1.1.0? |
 | I see no **Code** tab in Studio                | Turn on code components, see [Install](#install)                                                         |
 | I want to know what went wrong                 | Show `ErrorCode` and `ErrorMessage` in a text control for a moment                                      |
 

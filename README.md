@@ -7,11 +7,11 @@
 [![Platform watch](https://github.com/PowerThomas/model-driven-toolkit/actions/workflows/platform-watch.yml/badge.svg)](https://github.com/PowerThomas/model-driven-toolkit/actions/workflows/platform-watch.yml)
 [![License: MIT](docs/images/badge-license.svg)](LICENSE)
 
-Five PCF controls that give custom pages the lookup window, side panes, dialogs, progress indicator and file downloads that Power Fx cannot provide. You only set properties and write Power Fx: no JSON, no JavaScript.
+Six PCF controls that give custom pages the lookup window, side panes, dialogs, progress indicator and file downloads that Power Fx cannot provide. You only set properties and write Power Fx: no JavaScript.
 
 **[Download](https://github.com/PowerThomas/model-driven-toolkit/releases/latest)** · **[Maker guide](docs/maker-experience.md)** · **[Blog post](https://powerthomas.com/blog/custom-pages-in-the-age-of-ai/)** · **[Report an issue](https://github.com/PowerThomas/model-driven-toolkit/issues)**
 
-![A custom page that uses all five controls, with a customer form open in a side pane](docs/images/demo-page.webp)
+![A custom page that uses five of the controls, with a customer form open in a side pane](docs/images/demo-page.webp)
 
 ## The controls
 
@@ -20,6 +20,7 @@ Five PCF controls that give custom pages the lookup window, side panes, dialogs,
 | [**Record Picker**](docs/maker-experience.md#record-picker)     | Select records in the app's own lookup window               |
 | [**Side Pane Manager**](docs/maker-experience.md#side-pane-manager) | Open, update, select or close a pane next to your page  |
 | [**Page Dialog**](docs/maker-experience.md#page-dialog)         | Open a form or page as a center or side dialog              |
+| [**Dialog Result**](docs/maker-experience.md#dialog-result)     | Return an answer from a custom page in a dialog             |
 | [**Busy Overlay**](docs/maker-experience.md#busy-overlay)       | Block the app with the native progress indicator            |
 | [**File Saver**](docs/maker-experience.md#file-saver)           | Save or open a file from base64 text                        |
 
@@ -51,7 +52,7 @@ Three measures limit the impact:
 - **Daily watch.** A scheduled workflow checks Microsoft's documentation and published type definitions, and opens an issue when something changes. It cannot see an undocumented change in the running platform.
 - **One place to fix.** Only one file in the code touches the platform.
 
-All five controls of version 1.0.0 were tested in a published app. See the [test results](docs/architecture.md#host-tests).
+The controls are tested in a published app. See the [test results](docs/architecture.md#host-tests).
 
 <details>
 <summary>Upgrading from 0.1.0</summary>

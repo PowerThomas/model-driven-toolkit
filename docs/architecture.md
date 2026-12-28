@@ -32,7 +32,7 @@ Based on current Microsoft Client API docs, with gaps explicitly marked. Do not 
 
 Use target 1 for inline and target 2 for dialog. Use position 1/2 for centered/side dialog, title and numeric or unit-based width/height. Validate page-specific target combinations against Learn; in particular entity lists open inline only with navigateTo. Confirm dashboard behavior separately. Maintain a distinct app side-pane navigation path where entity lists are explicitly documented.
 
-Native return semantics: inline -> navigation resolution without data; dialog -> promise resolves on close. A create-mode entity record can return savedEntityReference; a generative page can return returnValue; ordinary custom-page dialogs do not provide arbitrary payloads. Treat a custom-page close without data as closed, not saved or canceled. See [navigateTo reference](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation/navigateto).
+Native return semantics: inline -> navigation resolution without data; dialog -> promise resolves on close. A create-mode entity record can return savedEntityReference; a generative page can return returnValue; ordinary custom-page dialogs do not provide arbitrary payloads, so Dialog Result adds one (see [Answer from a custom page](#answer-from-a-custom-page)). Treat a custom-page close without data as closed, not saved or canceled. See [navigateTo reference](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation/navigateto).
 
 ### Side panes
 
@@ -52,7 +52,7 @@ Approved by Thomas on 2026-12-26.
 1. **Scope.** Only what Power Fx cannot do. Full-page navigation, URLs, URL downloads and confirmation stay in Power Fx.
 2. **Platform access.** Undocumented access from PCF is accepted, confined to `core/host/platform-access.ts` and registered centrally as `EXC-0001`. The central lint rule rejects it in any other file.
 3. **Names.** Controls are named after what the maker gets. The word "Xrm" is not used in control or solution names.
-4. **Five small controls** share one core, so each has a short property list.
+4. **Small controls** share one core, so each has a short property list.
 
 ### Route order
 
@@ -70,7 +70,20 @@ A dialog request uses exactly one route, so a page can never open twice.
 - Each request gives one result and one event. Results after the control is removed are ignored.
 - Events are raised after the host has read the outputs, so a handler should see the new result. Confirmed with Record Picker in a published app.
 - A new side pane is removed again if its page cannot load.
-- No data is stored, logged or sent elsewhere. There are no runtime dependencies.
+- No business data is stored, logged or sent elsewhere. Only a random link ID stays in the session storage of the tab while a custom page dialog is open. There are no runtime dependencies.
+
+### Answer from a custom page
+
+A custom page in a dialog runs in its own frame, with the same origin as the page that opened it. Tested on 2026-12-28: the two pages do not share a window, but a `BroadcastChannel` reaches from one to the other. It also reaches **every other tab** of the same origin, so one fixed channel name would mix up answers.
+
+`core/dialog-link.ts` therefore gives every dialog its own channel:
+
+1. Page Dialog creates a random ID, listens on a channel with that ID and puts the ID in `sessionStorage`. Frames in the same tab share that storage; other tabs do not.
+2. Dialog Result reads the ID when the page starts, and sends the answer on that channel.
+3. Page Dialog confirms the answer. Only then does Dialog Result raise `OnCompleted`, so `Back()` cannot close the page too early.
+4. When the dialog closes, Page Dialog closes the channel and removes the ID. A nested dialog restores the ID of the dialog below it.
+
+Only standard browser APIs are used: no DOM access, no `postMessage` to a window and no `Xrm`. Code on the same origin could read the ID, so the answer is input from a user and not proof of a decision.
 
 ### Known limits
 
@@ -113,9 +126,16 @@ Results for 1.0.0, same environment and date:
 
 To test for 1.1.0:
 
-- [ ] Page Dialog: a generative page returns an object and `ResultText` contains it as JSON in `OnCompleted`.
-- [ ] Page Dialog: closing the generative page with X without an answer leaves `ResultText` blank.
-- [ ] Page Dialog: closing with X after the page stored a value.
+- [ ] Dialog Result: a custom page returns text and JSON, and `ResultText` contains it in `OnCompleted` of Page Dialog.
+- [ ] Dialog Result: closing the custom page with X without an answer leaves `ResultText` blank, also after an earlier answer.
+- [ ] Dialog Result: `IsAvailable` is false when the page is opened from the navigation.
+
+Results for 1.1.0, published app, desktop browser, 2026-12-28:
+
+- [x] Studio updates all five existing controls from 1.0.0.
+- [x] Page Dialog: a generative page returns an object and `ResultText` contains it as JSON in `OnCompleted`.
+- [x] Page Dialog: closing the generative page with X without an answer leaves `ResultText` blank, also after an earlier answer.
+- [x] Page Dialog: when the generative page stored a value and the user then closes it with X, the value is still returned.
 
 ### Findings
 
