@@ -297,6 +297,8 @@ await (window as any).Xrm.Navigation.navigateBack();
 
 Returns an answer from a custom page that is open in a dialog, and closes that dialog. Put this control on the page **in** the dialog. The page that opens the dialog uses [Page Dialog](#page-dialog) and reads the answer from its `ResultText`.
 
+![A custom page with time slots in a dialog over another custom page](images/dialog-result.webp)
+
 | Property     | Fill in                                                                    |
 | ------------ | -------------------------------------------------------------------------- |
 | `RequestId`  | A variable, for example `ctxSend`                                          |
@@ -316,6 +318,7 @@ That is all. The control delivers the answer and then closes the dialog. The pag
 **Watch out:**
 
 - **Do not use `Back()` in the same button.** It can close the page before the answer has left. Dialog Result closes the dialog itself, after the opening page has confirmed the answer.
+- Make a center dialog at least 380 pixels high. A custom page is at least 320 pixels high, so a lower dialog gets a scroll bar.
 - Do your follow-up work on the opening page. The page in the dialog is gone once the answer is delivered, so its own `OnCompleted` may not run.
 - Set `OnFailed`. When the answer cannot be delivered, the dialog stays open.
 - `ResultText` cannot be blank, because blank means that the user closed the dialog without an answer.
@@ -379,14 +382,14 @@ UpdateContext({ ctxFile: Text(GUID()) })
 
 This example uses all six controls. A service coordinator finds a customer, keeps the details in view, creates a work order, chooses a time for the visit and downloads the paperwork. The time is chosen on a second custom page, which opens in a dialog and returns the answer.
 
-![The finished demo page with all five steps completed](images/demo-page.webp)
+![The demo page after planning: the chosen time is shown and the customer is open in a side pane](images/demo-page.webp)
 
 | Control              | Properties                                                                                                                                                                      |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `pcfCustomerPicker`  | `RequestId`: `ctxPick`<br>`Tables`: `"account"`                                                                                                                                 |
 | `pcfCustomerPane`    | `RequestId`: `ctxPane`<br>`PaneId`: `"customerDetails"`<br>`PageType`: Table form<br>`TableName`: `"account"`<br>`RecordId`: `pcfCustomerPicker.SelectedId`<br>`PaneWidth`: `440` |
 | `pcfWorkOrderDialog` | `RequestId`: `ctxDialog`<br>`PageType`: Table form<br>`TableName`: your work order table<br>`Title`: `"New work order"`<br>`DialogWidth`: `640`                                 |
-| `pcfTimeDialog` | `RequestId`: `ctxTime`<br>`PageName`: the logical name of the page **Choose a time**<br>`OpenAs`: Center dialog<br>`Title`: `"Choose a time"`<br>`DialogWidth`: `480`<br>`DialogHeight`: `360` |
+| `pcfTimeDialog` | `RequestId`: `ctxTime`<br>`PageName`: the logical name of the page **Choose a time**<br>`OpenAs`: Center dialog<br>`Title`: `"Choose a time"`<br>`DialogWidth`: `460`<br>`DialogHeight`: `380` |
 | `pcfBusy`            | `IsBusy`: `ctxBusy`<br>`Message`: `"Planning the visit..."`<br>`MaxSeconds`: `30`                                                                                               |
 | `pcfPdf`             | `RequestId`: `ctxFile`<br>`FileName`: `"work-order.pdf"`<br>`MimeType`: `"application/pdf"`<br>`Content`: your base64 text                                                      |
 
