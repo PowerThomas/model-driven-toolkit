@@ -289,12 +289,13 @@ await (window as any).Xrm.Navigation.navigateBack();
 
 - **Closing does not mean saving.** `OnCompleted` runs whenever the dialog closes. Only a **new** record in a table form fills `SavedRecordId`, `SavedRecordName` and `SavedRecordTable`.
 - **Check for an answer.** `ResultText` is blank when the page returned nothing. Never treat a closed dialog as a yes.
-- **An answer counts once the page has sent it.** If the page sends an answer but stays open, and the user then closes it with X, you still get that answer. So send it at the moment the user decides, and close the dialog right after it.
+- **An answer counts once the page has sent it.** A generative page that stores an answer but stays open still returns it when the user closes it with X. So store it at the moment the user decides, and close the dialog right after it.
+- **A Cancel button on the custom page:** in our tests `Back()` closed the dialog only when it was opened with a `RecordId`. Without a record nothing happened. Let the user close it with X, or give Page Dialog a `RecordId`.
 - A wrong `PageName` gives no error. Nothing opens and the control reports `Completed`. If "nothing happens", check the name first, and whether the page is [part of the app](#open-a-custom-page).
 
 ## Dialog Result
 
-Returns an answer from a custom page that is open in a dialog. Put this control on the page **in** the dialog. The page that opens the dialog uses [Page Dialog](#page-dialog) and reads the answer from its `ResultText`.
+Returns an answer from a custom page that is open in a dialog, and closes that dialog. Put this control on the page **in** the dialog. The page that opens the dialog uses [Page Dialog](#page-dialog) and reads the answer from its `ResultText`.
 
 | Property     | Fill in                                                                    |
 | ------------ | -------------------------------------------------------------------------- |
@@ -310,17 +311,13 @@ UpdateContext({
 })
 ```
 
-`OnCompleted` of Dialog Result closes the dialog:
-
-```powerfx
-Back()
-```
-
-The page that opened the dialog now has the answer. See [how to read it](#page-dialog).
+That is all. The control delivers the answer and then closes the dialog. The page that opened it reads the answer in `OnCompleted` of **its** Page Dialog. See [how to read it](#page-dialog).
 
 **Watch out:**
 
-- **Use `Back()` in `OnCompleted`, not in the button.** The control reports `OnCompleted` when the opening page has received the answer. If you close the dialog earlier, the answer can get lost.
+- **Do not use `Back()` in the same button.** It can close the page before the answer has left. Dialog Result closes the dialog itself, after the opening page has confirmed the answer.
+- Do your follow-up work on the opening page. The page in the dialog is gone once the answer is delivered, so its own `OnCompleted` may not run.
+- Set `OnFailed`. When the answer cannot be delivered, the dialog stays open.
 - `ResultText` cannot be blank, because blank means that the user closed the dialog without an answer.
 - `IsAvailable` is false when the page was not opened by Page Dialog, for example from the navigation. Use it to hide the buttons.
 - The answer goes only to the page that opened this dialog, not to other tabs. It is not stored. Do not use it as proof of an approval: save decisions that matter in Dataverse.
@@ -417,7 +414,7 @@ UpdateContext({ ctxBusy: false, ctxPlanned: true })
 | The pane says "Page not found" | The same checks as for the dialog |
 | Every click opens another pane                 | Give `PaneId` a fixed value                                                                             |
 | My change is not visible in the app            | Publish the page **and** the app, then refresh the browser twice                                        |
-| The dialog closes but `ResultText` is blank | Does the page in the dialog have Dialog Result, and is `Back()` in its `OnCompleted`? Are both pages on version 1.1.0? |
+| The dialog closes but `ResultText` is blank | Does the button in the dialog start Dialog Result, without `Back()`? Are both pages on version 1.1.0? |
 | I see no **Code** tab in Studio                | Turn on code components, see [Install](#install)                                                         |
 | I want to know what went wrong                 | Show `ErrorCode` and `ErrorMessage` in a text control for a moment                                      |
 

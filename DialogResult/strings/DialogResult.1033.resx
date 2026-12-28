@@ -16,7 +16,7 @@
     <value>Dialog Result</value>
   </data>
   <data name="Control_Desc" xml:space="preserve">
-    <value>Sends an answer from a custom page in a dialog to the Page Dialog that opened it.</value>
+    <value>Sends an answer to the Page Dialog that opened this page and closes the dialog.</value>
   </data>
   <data name="RequestId" xml:space="preserve">
     <value>Request ID</value>
@@ -64,12 +64,12 @@
     <value>Completed</value>
   </data>
   <data name="OnCompleted_Desc" xml:space="preserve">
-    <value>Runs when the opening page has received the answer. Use Back() here to close the dialog.</value>
+    <value>Runs when the answer was received and the dialog closes. The page may already be gone.</value>
   </data>
   <data name="OnFailed" xml:space="preserve">
     <value>Failed</value>
   </data>
   <data name="OnFailed_Desc" xml:space="preserve">
-    <value>Runs when nobody received the answer.</value>
+    <value>Runs when the answer could not be delivered. The dialog stays open.</value>
   </data>
 </root>

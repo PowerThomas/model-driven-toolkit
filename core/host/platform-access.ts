@@ -10,10 +10,10 @@ import { PaneCollection, Platform } from './platform';
  * Route order:
  * - Lookup and file: documented PCF API first, Client API only if PCF does not implement it.
  * - Dialogs: Client API first. The PCF method is undocumented and used only if it is absent.
- * - Side panes and progress: Client API, because no PCF equivalent exists.
+ * - Closing a dialog, side panes and progress: Client API, because no PCF equivalent exists.
  */
 interface ClientApi {
-  Navigation?: Pick<Platform, 'navigateTo' | 'openFile'>;
+  Navigation?: Pick<Platform, 'navigateTo' | 'navigateBack' | 'openFile'>;
   Utility?: Pick<Platform, 'lookupObjects'> & {
     showProgressIndicator?(message: string): void;
     closeProgressIndicator?(): void;
@@ -72,6 +72,7 @@ export function resolvePlatform({ navigation, utils }: HostContext): Platform {
   return {
     navigateTo:
       bind(Navigation, (api) => api.navigateTo) ?? bind(navigation, (api) => api.navigateTo),
+    navigateBack: bind(Navigation, (api) => api.navigateBack),
     openFile: preferFirst(
       bind(navigation, (api) => api.openFile),
       bind(Navigation, (api) => api.openFile),

@@ -22,6 +22,13 @@ const DIALOG = {
 };
 const ANSWER = { RequestId: '', ResultText: '' };
 
+// Node has no window, so give the page the one window event that the link listens to.
+const pageEvents = new EventTarget();
+Object.assign(globalThis, {
+  addEventListener: pageEvents.addEventListener.bind(pageEvents),
+  removeEventListener: pageEvents.removeEventListener.bind(pageEvents),
+});
+
 /** Session storage of one browser tab. */
 function setTab(values = new Map<string, string>()): Map<string, string> {
   const storage = {
@@ -39,7 +46,13 @@ function setTab(values = new Map<string, string>()): Map<string, string> {
 function openDialogHost(): ((value?: unknown) => void)[] {
   const closers: ((value?: unknown) => void)[] = [];
   setClientApi({
-    Navigation: { navigateTo: () => new Promise((resolve) => closers.push(resolve)) },
+    Navigation: {
+      navigateTo: () => new Promise((resolve) => closers.push(resolve)),
+      navigateBack: () => {
+        closers[closers.length - 1]();
+        return Promise.resolve();
+      },
+    },
   });
   return closers;
 }
@@ -62,11 +75,8 @@ test('a custom page returns an answer to the page that opened it', async () => {
 
   await page.update({ RequestId: 'send', ResultText: ' {"action":"approved"} ' });
   await tick(50);
+  assert.equal(closers.length, 1);
   assert.equal(page.log[0].event, 'OnCompleted');
-  assert.equal(opener.log.length, 0);
-
-  closers[0]();
-  await tick();
   assert.equal(opener.log[0].event, 'OnCompleted');
   assert.equal(opener.log[0].outputs.ResultText, ' {"action":"approved"} ');
 });
@@ -77,8 +87,6 @@ test('closing the next dialog without an answer leaves the result blank', async 
   await opener.update({ RequestId: 'one' });
   await mount(new DialogResult(), ANSWER).update({ RequestId: 'send', ResultText: 'yes' });
   await tick(50);
-  closers[0]();
-  await tick();
   await opener.update({ RequestId: 'two' });
   closers[1]();
   await tick();
@@ -142,7 +150,33 @@ test('an answer that nobody receives is reported', async () => {
   assert.equal(page.log[0].outputs.ErrorCode, 'CAPABILITY_UNAVAILABLE');
 });
 
+test('the dialog stays open when nobody received the answer', async () => {
+  let closed = 0;
+  setClientApi({
+    Navigation: {
+      navigateBack: () => {
+        closed += 1;
+        return Promise.resolve();
+      },
+    },
+  });
+  setTab(new Map([['powerthomas.dialog-link', 'unknown']]));
+  const page = mount(new DialogResult(), ANSWER);
+  await page.update({ RequestId: 'send', ResultText: 'yes' });
+  await tick(2100);
+  assert.equal(page.log[0].outputs.ErrorCode, 'CAPABILITY_UNAVAILABLE');
+  assert.equal(closed, 0);
+});
+
+test('a browser refresh removes the link', () => {
+  const link = openDialogLink();
+  pageEvents.dispatchEvent(new Event('pagehide'));
+  assert.equal(currentLinkId(), undefined);
+  link.close();
+});
+
 test('a blank answer is refused, because it looks like a closed dialog', async () => {
+  openDialogHost();
   const page = mount(new DialogResult(), ANSWER);
   await page.update({ RequestId: 'send', ResultText: ' ' });
   assert.equal(page.log[0].outputs.ErrorCode, 'INVALID_REQUEST');

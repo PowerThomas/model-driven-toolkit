@@ -50,6 +50,8 @@ export interface PaneCollection {
 /** Everything the controls need from the app. A missing member means: not available here. */
 export interface Platform {
   navigateTo?(page: PageInput, options: DialogOptions): PromiseLike<unknown>;
+  /** Closes the dialog that the page is in. */
+  navigateBack?(): PromiseLike<unknown>;
   lookupObjects?(options: LookupOptions): PromiseLike<RecordReference[] | null | undefined>;
   openFile?(file: FilePayload, options: { openMode: 1 | 2 }): PromiseLike<unknown>;
   showProgress?(message: string): void;

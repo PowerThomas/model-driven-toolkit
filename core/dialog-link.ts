@@ -41,18 +41,19 @@ export function openDialogLink(): DialogLink {
       channel.postMessage('received' satisfies LinkMessage);
     }
   };
-  storage.setItem(STORAGE_KEY, id);
-  return {
-    answer: () => latest,
-    close: () => {
-      channel.close();
-      if (previousId === null) {
-        storage.removeItem(STORAGE_KEY);
-      } else {
-        storage.setItem(STORAGE_KEY, previousId);
-      }
-    },
+  const close = () => {
+    globalThis.removeEventListener('pagehide', close);
+    channel.close();
+    if (previousId === null) {
+      storage.removeItem(STORAGE_KEY);
+    } else {
+      storage.setItem(STORAGE_KEY, previousId);
+    }
   };
+  storage.setItem(STORAGE_KEY, id);
+  // A refresh of the browser ends the dialog without a result, and storage survives it.
+  globalThis.addEventListener('pagehide', close);
+  return { answer: () => latest, close };
 }
 
 /** For the page in the dialog. Read it at the start: a nested dialog replaces it for a while. */
