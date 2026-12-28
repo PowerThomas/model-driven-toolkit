@@ -1,4 +1,4 @@
-![Model-Driven Toolkit: Record Picker, Side Pane Manager, Page Dialog, Busy Overlay and File Saver](docs/images/banner.png)
+![Model-Driven Toolkit: Record Picker, Side Pane Manager, Page Dialog, Dialog Result, Busy Overlay and File Saver](docs/images/banner.png)
 
 # Model-Driven Toolkit
 
@@ -11,7 +11,7 @@ Six PCF controls that give custom pages the lookup window, side panes, dialogs, 
 
 **[Download](https://github.com/PowerThomas/model-driven-toolkit/releases/latest)** · **[Maker guide](docs/maker-experience.md)** · **[Blog post](https://powerthomas.com/blog/custom-pages-in-the-age-of-ai/)** · **[Report an issue](https://github.com/PowerThomas/model-driven-toolkit/issues)**
 
-![A custom page that uses five of the controls, with a customer form open in a side pane](docs/images/demo-page.webp)
+![A custom page that uses the controls, with a customer form open in a side pane](docs/images/demo-page.webp)
 
 ## The controls
 
