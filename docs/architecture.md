@@ -111,6 +111,12 @@ Results for 1.0.0, same environment and date:
 - [x] Page Dialog: a new record returns `SavedRecordId` in lower case without braces, `SavedRecordName` and `SavedRecordTable`.
 - [x] Short check of the other four controls: select a record, open a pane, download a file, show and close the progress indicator.
 
+To test for 1.1.0:
+
+- [ ] Page Dialog: a generative page returns an object and `ResultText` contains it as JSON in `OnCompleted`.
+- [ ] Page Dialog: closing the generative page with X without an answer leaves `ResultText` blank.
+- [ ] Page Dialog: closing with X after the page stored a value.
+
 ### Findings
 
 - **Property names.** Canvas merges a PCF property named `Width`, `Height` or `Icon` with its own property. In 0.1.0 the size of the control became the size of the dialog or pane, and `Icon` showed the icon list of Studio. Fixed in 0.2.0; `tests/repository.test.ts` rejects such names.

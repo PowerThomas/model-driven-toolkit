@@ -156,6 +156,12 @@
   <data name="ErrorMessage_Desc" xml:space="preserve">
     <value>Explanation of the last failure.</value>
   </data>
+  <data name="ResultText" xml:space="preserve">
+    <value>Result text</value>
+  </data>
+  <data name="ResultText_Desc" xml:space="preserve">
+    <value>Value that a generative page returned. Text as it is, anything else as JSON. Blank when nothing was returned.</value>
+  </data>
   <data name="SavedRecordId" xml:space="preserve">
     <value>Saved record ID</value>
   </data>

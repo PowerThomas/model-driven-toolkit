@@ -233,7 +233,7 @@ Opens a page over your custom page, in the center or at the side.
 | Create a record                    | Table form            | `TableName`; leave `RecordId` blank         |
 | Edit a record                      | Table form            | `TableName`, `RecordId`, optionally `FormId` |
 | Open a web resource                | Web resource          | `PageName`, optionally `WebResourceData`    |
-| Open a generative page             | Generative page       | The page ID in `PageName`                   |
+| Open a generative page and use its answer | Generative page | The page ID in `PageName`                  |
 
 | Property                             | Fill in                                                     |
 | ------------------------------------ | ----------------------------------------------------------- |
@@ -259,12 +259,32 @@ If(
 Refresh('Work Orders')
 ```
 
+**Example: use the answer of a generative page.** A generative page can return a value when its dialog closes. The control gives it to you as `ResultText`. `OnCompleted` of the dialog:
+
+```powerfx
+If(
+    !IsBlank(pcfApproval.ResultText),
+    With(
+        { result: ParseJSON(pcfApproval.ResultText) },
+        Notify(Text(result.action) & ": " & Text(result.reason), NotificationType.Success)
+    )
+)
+```
+
+Text comes through as it is, so then you don't need `ParseJSON`. A number, yes/no value, object or list becomes JSON. The generative page returns the value like this. You can ask the AI agent for it, or add it to the code yourself:
+
+```typescript
+dataApi.setPageOutput?.({ action: "approved", reason });
+await (window as any).Xrm.Navigation.navigateBack();
+```
+
 **Read the record in the custom page that opens.** Use `Param("recordId")` and `Param("entityName")` there.
 
 **Watch out:**
 
 - **Closing does not mean saving.** `OnCompleted` runs whenever the dialog closes. Only a **new** record in a table form fills `SavedRecordId`, `SavedRecordName` and `SavedRecordTable`.
-- A custom page cannot return a value. Let it save to Dataverse and refresh your data in `OnCompleted`.
+- **Check for an answer.** `ResultText` is blank when the page returned nothing. Never treat a closed dialog as a yes.
+- A custom page cannot return a value yet. Follow [issue #10](https://github.com/PowerThomas/model-driven-toolkit/issues/10). Until then, let it save to Dataverse and refresh your data in `OnCompleted`.
 - A wrong `PageName` gives no error. Nothing opens and the control reports `Completed`. If "nothing happens", check the name first, and whether the page is [part of the app](#open-a-custom-page).
 
 ## Busy Overlay
