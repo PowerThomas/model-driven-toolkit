@@ -1,4 +1,4 @@
-![Model-Driven Toolkit: Record Picker, Side Pane Manager, Page Dialog, Busy Overlay and File Saver](docs/images/banner.png)
+![Model-Driven Toolkit: Record Picker, Side Pane Manager, Page Dialog, Dialog Result, Busy Overlay and File Saver](docs/images/banner.png)
 
 # Model-Driven Toolkit
 
