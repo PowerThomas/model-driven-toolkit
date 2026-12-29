@@ -83,4 +83,4 @@ Tested on 2026-12-29 in a published model-driven app, on a main form with two ta
 | Empty column that a script made required, only on the hidden tab       | The record is saved, the column stays empty                   |
 | Rule changed and published in the form designer                        | The new rule runs                                             |
 
-Not tested in an app yet: yes/no columns, quick create forms and the mobile app. Yes/no is covered by automated tests only.
+Not tested in an app yet: yes/no and status columns, quick create forms and the mobile app. Yes/no is covered by automated tests.
