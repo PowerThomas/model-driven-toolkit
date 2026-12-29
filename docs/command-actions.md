@@ -1,0 +1,123 @@
+# Command Actions
+
+Command Actions are ready-made JavaScript functions for buttons on a command bar. You choose a function and fill in the parameters. You do not write code.
+
+> [!NOTE]
+> This is a preview. Try it in a development environment first, and tell us what you miss in an [issue](https://github.com/PowerThomas/model-driven-toolkit/issues).
+
+| Function           | What it does                                                             |
+| ------------------ | ------------------------------------------------------------------------ |
+| `openSideDialog`   | Opens a custom page or generative page in a dialog on the right side     |
+| `openCenterDialog` | Opens a custom page or generative page in a dialog in the middle         |
+
+Do you want to open a custom page full screen? Then you do not need this. Use [`Navigate`](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/commanding-use-powerfx) in a Power Fx command.
+
+## Install
+
+1. Download `ModelDrivenToolkitCommandActions_managed.zip` from the newest **Command Actions** pre-release on the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases).
+2. Import it in Power Apps under **Solutions**. It adds one script, `mdt_/commandactions.js`.
+
+## Add a button
+
+The example is a button on a form that opens a page to approve the record.
+
+1. Open the app in the app designer. Check that the page is in the app. It does not have to be in the navigation.
+2. Select the table, open the menu with the three dots and choose **Edit command bar** > **Main form**.
+3. Choose **New** > **Command** and give it a label.
+4. For **Action**, choose **Run JavaScript**.
+5. Choose **Add library** and select `mdt_/commandactions.js`.
+6. Enter the function: `ModelDrivenToolkit.CommandActions.openSideDialog`
+7. Add the parameters, in this order:
+
+   |     | Type           | Value                  |
+   | --- | -------------- | ---------------------- |
+   | 1   | PrimaryControl |                        |
+   | 2   | String         | `contoso_approve_ab12c // page` |
+   | 3   | String         | `Approve // title`              |
+
+8. Save and publish.
+
+![The parameters of a button in the command designer](images/command-actions-parameters.png)
+
+Only the first two parameters are required.
+
+## The parameters
+
+|     | Parameter     | Type                              | What to fill in                                                                                                       |
+| --- | ------------- | --------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| 1   | Control       | PrimaryControl or SelectedControl | **PrimaryControl** for a button on a form, **SelectedControl** for a button on a view or subgrid                      |
+| 2   | Page          | String                            | The logical name of a custom page, or the ID of a generative page                                                     |
+| 3   | Title         | String                            | The title of the dialog                                                                                               |
+| 4   | Size          | String                            | The width, such as `600px` or `50%`, or the width and height, such as `600px x 400px`                                 |
+| 5   | After closing | String                            | `refresh` refreshes the form, view or subgrid, `list` goes to the list of the table, `nothing` does nothing. Without a value it refreshes |
+
+Do you want to skip one in the middle? Add it as String and leave the value empty. 
+
+### Say what each value is
+
+Power Apps only shows **Parameter 1**, **Parameter 2** and so on. After a year nobody knows what they mean. So add a note to every value: everything after a space and `//` is ignored.
+
+```text
+contoso_approve_ab12c // page
+Approve // title
+600px x 400px // size
+refresh // after closing
+```
+
+Notes are optional. The button works the same without them.
+
+## Button on a view or subgrid
+
+1. Choose **SelectedControl** for the first parameter.
+2. Set **Visibility** to **Show on condition from formula**, and use this formula:
+
+   ```powerfx
+   CountRows(Self.Selected.AllItems) = 1
+   ```
+
+Without this formula the button disappears as soon as the user selects a row. That is how Power Apps works. Select **Create component library to enable Power Fx** in the formula bar first, if you see that text there. Create the button after that: a button from before may not get the option.
+
+## Use the record on your page
+
+The page gets the record of the form, or the selected row:
+
+```powerfx
+LookUp(Orders, Order = GUID(Param("recordId")))
+```
+
+The name of the table is in `Param("entityName")`. Without a selected row, `Param("recordId")` is blank.
+
+## Good to know
+
+- **The form is saved first.** Is something still missing? Then the form shows it and the dialog does not open.
+- **Closing is not the same as approving.** The button also refreshes when the user cancels. Let your page save the result in Dataverse.
+- **Opening the dialog is supported.** Microsoft documents [this method](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation/navigateto) for scripts in model-driven apps.
+
+## Something does not work
+
+| What you see                                            | What to do                                                                             |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| An error that starts with **Command Actions** | The message tells you what to change. |
+| An error that the page **did not open** | The logical name is wrong, or the page is not in the app. Power Apps itself says nothing about this, so the function checks it for you. |
+| The button disappears when you select a row             | Set the visibility formula, see [above](#button-on-a-view-or-subgrid).                 |
+| The old button is still there after publishing          | Refresh the app with Ctrl+F5. You may have to do it twice.                             |
+
+## Move from PowerAppsCustomPagesLib
+
+`PowerThomas.OpenPage` had 14 parameters. This is where they went:
+
+| `PowerThomas.OpenPage`            | Command Actions                                                      |
+| --------------------------------- | -------------------------------------------------------------------- |
+| 1. executionContext               | Parameter 1                                                          |
+| 2. sourceType                     | Not needed, the function sees where the button is                    |
+| 3. pageTitle                      | Parameter 3                                                          |
+| 4. pageType                       | Not needed: a name is a custom page, an ID is a generative page      |
+| 5. pageLogicalName                | Parameter 2                                                          |
+| 6. entityLogicalName              | Not needed, comes from the form or view                              |
+| 7. target                         | Dialogs only. For full screen, use `Navigate` in Power Fx            |
+| 8. position                       | `openCenterDialog` for 1, `openSideDialog` for 2                     |
+| 9 to 12. width, height and units  | Parameter 4, for example `300px x 100%`                              |
+| 13. refreshOnClose                | Parameter 5: `refresh`                                               |
+| 14. navigateToOverviewOnClose     | Parameter 5: `list`                                                  |
+
+Your old buttons keep working. Move them one at a time.

@@ -1,6 +1,6 @@
 ---
 name: model-driven-toolkit
-description: Sets up the Model-Driven Toolkit in Power Apps. Use it to show or hide a tab on a model-driven form based on a choice, or to give a custom page the native lookup window, side panes, dialogs, an answer from a dialog, a progress indicator or a file download.
+description: Sets up the Model-Driven Toolkit in Power Apps. Use it to show or hide a tab on a model-driven form based on a choice, to open a custom page or generative page as a dialog from a command bar button, or to give a custom page the native lookup window, side panes, dialogs, an answer from a dialog, a progress indicator or a file download.
 ---
 
 # Model-Driven Toolkit
@@ -16,9 +16,10 @@ The toolkit replaces custom code with settings. Your job is to fill in those set
 | The maker wants                                            | Use                                             |
 | ---------------------------------------------------------- | ----------------------------------------------- |
 | Show a tab on a form when a choice has a value             | Form Action `showTabWhen`                       |
+| Open a page as a dialog from a button on the command bar | Command Action `openSideDialog` or `openCenterDialog` |
 | Select records in the native lookup window                 | Record Picker                                   |
 | Open a pane next to the page                               | Side Pane Manager                               |
-| Open a form or page as a dialog                            | Page Dialog                                     |
+| Open a form or page as a dialog from a custom page         | Page Dialog                                     |
 | Return an answer from a custom page in a dialog            | Dialog Result, together with Page Dialog        |
 | Block the app while something runs                         | Busy Overlay                                    |
 | Save or open a file from base64 text                       | File Saver                                      |
@@ -26,6 +27,7 @@ The toolkit replaces custom code with settings. Your job is to fill in those set
 The toolkit consists of modules, each in its own solution. Check which ones are in the environment before you use them:
 
 - `ModelDrivenToolkitFormActions`: Form Actions, for model-driven forms.
+- `ModelDrivenToolkitCommandActions`: Command Actions, for buttons on a command bar.
 - `ModelDrivenToolkitCustomPageControls`: the controls, for custom pages. An older version is in the solution `ModelDrivenToolkit`, and its control names start with `PowerThomas`.
 
 If a module is missing, say which package the maker has to import.
@@ -87,6 +89,23 @@ Tell the maker:
 - the rule in one sentence, and where to change it: the event handler on **On Load**;
 - that a hidden tab is not security;
 - that a required column that is only on the hidden tab does not stop saving.
+
+## Command Actions
+
+Read [references/command-actions.md](references/command-actions.md) for the functions and their parameters. This module is a preview too. Check that the web resource `mdt_/commandactions.js` is in the environment.
+
+First check if you need it: to open a custom page full screen, use `Navigate` in a Power Fx command.
+
+- Look up the logical name of the custom page, such as `contoso_approve_ab12c`. For a generative page, look up its ID. Do not guess them.
+- Make sure that the page is in the same app as the button. If it is not, the button shows an error that the page did not open.
+- One command has one action: **Run JavaScript**, the library, the function, and one row per parameter.
+- Choose **PrimaryControl** on a form and **SelectedControl** on a view or subgrid. All other parameters are **String**.
+- Always add a note that says what the value is, such as `Approve // title` or `600px // width`. The designer only shows "Parameter 3", so without a note the maker cannot see what it means.
+- Leave out the last parameters that the maker does not need. A shorter command is easier to change.
+- On a view or subgrid, set **Visibility** to the formula `CountRows(Self.Selected.AllItems) = 1`. With only **Show**, the button disappears as soon as the user selects a row.
+- The page must handle a missing record: `If(IsBlank(Param("recordId")), ...)`.
+
+Test in the published app: click the button with a changed form, with one selected row, and close the dialog.
 
 ## Controls for custom pages
 

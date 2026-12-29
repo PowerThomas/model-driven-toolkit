@@ -1,0 +1,54 @@
+{
+  "library": "mdt_/commandactions.js",
+  "namespace": "ModelDrivenToolkit.CommandActions",
+  "notes": "Everything after a space and // is a note. Notes are optional and the action does not use them. Power Apps only shows Parameter 1, 2 and 3, so use a note to say what each value is.",
+  "actions": [
+    {
+      "name": "openSideDialog",
+      "summary": "Opens a custom page or generative page in a dialog on the right side. The page gets the record of the form, or the selected row."
+    },
+    {
+      "name": "openCenterDialog",
+      "summary": "Opens a custom page or generative page in a dialog in the middle. The page gets the record of the form, or the selected row."
+    }
+  ],
+  "parameters": [
+    {
+      "name": "control",
+      "type": "PrimaryControl or SelectedControl",
+      "required": true,
+      "description": "Choose **PrimaryControl** for a button on a form. Choose **SelectedControl** for a button on a view or subgrid."
+    },
+    {
+      "name": "page",
+      "type": "String",
+      "required": true,
+      "description": "The logical name of a custom page, or the ID of a generative page.",
+      "example": "contoso_approve_ab12c // page"
+    },
+    {
+      "name": "title",
+      "type": "String",
+      "description": "The title of the dialog. Leave it out for no title.",
+      "example": "Approve // title"
+    },
+    {
+      "name": "size",
+      "type": "String",
+      "description": "The width, or the width and height, in px or %. Leave it out for the default size.",
+      "example": "600px x 400px // size"
+    },
+    {
+      "name": "after closing",
+      "type": "String",
+      "description": "What happens when the dialog closes, also when the user cancels. **refresh** refreshes the form, view or subgrid. **list** goes to the list of the table. **nothing** does nothing. Leave it out for refresh.",
+      "example": "refresh // after closing"
+    }
+  ],
+  "rules": [
+    "The order is fixed. To skip a parameter in the middle, add it as String and leave the value empty.",
+    "On a form, the record is saved first. If the user still has to fill in something, the form shows it and the dialog does not open.",
+    "On a view or subgrid, the dialog opens for one selected row. With more rows, the user is asked to select one. Without a row, the page opens without a record.",
+    "A custom page reads the record with Param(\"recordId\") and the table with Param(\"entityName\")."
+  ]
+}

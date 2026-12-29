@@ -82,6 +82,9 @@ export const readControls = () => [
 
 export const readCatalog = () => JSON.parse(readFileSync('form-actions/catalog.json', 'utf8'));
 
+export const readCommandCatalog = () =>
+  JSON.parse(readFileSync('command-actions/catalog.json', 'utf8'));
+
 export function formActionsReference(catalog) {
   return `${[
     NOTE,
@@ -89,6 +92,41 @@ export function formActionsReference(catalog) {
     '',
     `**Notes.** ${catalog.notes}`,
     ...catalog.actions.flatMap((action) => ['', ...actionSection(catalog, action)]),
+  ].join('\n')}\n`;
+}
+
+/** All commands have the same parameters, so the table is there once. */
+export function commandActionsReference(catalog) {
+  return `${[
+    NOTE,
+    '# Command Actions reference',
+    '',
+    `**Library:** ${code(catalog.library)}`,
+    '',
+    ...table(
+      ['Function', 'What it does'],
+      catalog.actions.map((action) => [
+        code(`${catalog.namespace}.${action.name}`),
+        action.summary,
+      ]),
+    ),
+    '',
+    'Both functions have the same parameters, in this order:',
+    '',
+    ...table(
+      ['', 'Parameter', 'Type', 'Required', 'What to fill in', 'Example'],
+      catalog.parameters.map((parameter, index) => [
+        String(index + 1),
+        parameter.name,
+        parameter.type,
+        parameter.required ? 'yes' : 'no',
+        parameter.description,
+        parameter.example ? code(parameter.example) : '',
+      ]),
+    ),
+    '',
+    ...catalog.rules.map((rule) => `- ${rule}`),
+    `- ${catalog.notes}`,
   ].join('\n')}\n`;
 }
 

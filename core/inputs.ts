@@ -14,9 +14,12 @@ export function required(value: TextInput, property: string): string {
   return result;
 }
 
+export const isGuid = (value: string): boolean =>
+  /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(value);
+
 export function guid(value: TextInput, property: string): string | undefined {
   const result = text(value)?.replace(/^\{|\}$/g, '');
-  if (result && !/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(result)) {
+  if (result && !isGuid(result)) {
     throw invalid(`${property} must be a GUID.`);
   }
   return result;
