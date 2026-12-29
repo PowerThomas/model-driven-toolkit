@@ -1,0 +1,52 @@
+// ============ 1. YOUR DATA ============
+// The record of the page. This is an example. Replace it with your own table:
+// CurrentRecord = LookUp(Orders, Order = RecordId);
+CurrentRecord = {
+    Name: "Purchase order 1042",
+    Supplier: "Contoso Ltd.",
+    Amount: 12500,
+    RequestedBy: "Megan Bowen"
+};
+
+// What the user sees. Add, remove or change a line. Value is always a text.
+RecordTitle = CurrentRecord.Name;
+RecordDetails = Table(
+    { Label: "Supplier", Value: CurrentRecord.Supplier },
+    { Label: "Amount", Value: Text(CurrentRecord.Amount, "€ #,##0.00") },
+    { Label: "Requested by", Value: CurrentRecord.RequestedBy }
+);
+
+// ============ 2. YOUR LOGIC ============
+// When must the user give a reason?
+ReasonIsRequired(Outcome: Text): Boolean = Outcome = "reject";
+
+// What happens after the click. This is an example. Replace Notify with your own table:
+// Patch(Orders, CurrentRecord, {
+//     Status: If(Outcome = "approve", 'Status (Orders)'.Approved, 'Status (Orders)'.Rejected),
+//     'Status note': Reason
+// });
+SaveDecision(Outcome: Text, Reason: Text): Boolean = {
+    Notify("Example only, nothing is saved: " & Outcome, NotificationType.Information);
+    true
+};
+
+// ============ 3. HOW IT WORKS ============
+// You do not have to change this part.
+// The button sends the ID of the record, and "approve" or "reject" behind a comma.
+RecordId = IfError(GUID(First(Split(Param("recordId"), ",")).Value), Blank());
+Decision = Lower(Trim(IfError(Index(Split(Param("recordId"), ","), 2).Value, "")));
+
+// Checks the reason, saves, and closes the dialog. After an error the dialog stays open.
+Submit(Outcome: Text, Reason: Text): Void = {
+    Set(varReasonMissing, ReasonIsRequired(Outcome) && IsBlank(Trim(Reason)));
+    If(
+        !varReasonMissing,
+        Set(varIsSaving, true);
+        IfError(
+            SaveDecision(Outcome, Reason),
+            Set(varIsSaving, false);
+            Notify("Not saved. " & FirstError.Message, NotificationType.Error),
+            Back()
+        )
+    )
+};

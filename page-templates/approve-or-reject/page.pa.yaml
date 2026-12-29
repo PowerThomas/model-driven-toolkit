@@ -1,0 +1,191 @@
+- conPage:
+    Control: GroupContainer@1.5.0
+    Variant: AutoLayout
+    Properties:
+      DropShadow: =DropShadow.None
+      Height: =Parent.Height
+      LayoutAlignItems: =LayoutAlignItems.Stretch
+      LayoutDirection: =LayoutDirection.Vertical
+      LayoutGap: =16
+      PaddingBottom: =16
+      PaddingLeft: =24
+      PaddingRight: =24
+      PaddingTop: =8
+      RadiusBottomLeft: =0
+      RadiusBottomRight: =0
+      RadiusTopLeft: =0
+      RadiusTopRight: =0
+      Width: =Parent.Width
+    Children:
+      - conBody:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            FillPortions: =1
+            LayoutAlignItems: =LayoutAlignItems.Stretch
+            LayoutDirection: =LayoutDirection.Vertical
+            LayoutGap: =8
+            LayoutMinHeight: =16
+            LayoutMinWidth: =16
+            LayoutOverflowY: =LayoutOverflow.Scroll
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+          Children:
+            - txtRecordTitle:
+                Control: ModernText@1.0.0
+                Properties:
+                  FontWeight: =FontWeight.Semibold
+                  Height: =28
+                  LayoutMinHeight: =28
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =16
+                  Text: =RecordTitle
+            - galDetails:
+                Control: Gallery@2.15.0
+                Variant: Vertical
+                Properties:
+                  FillPortions: =0
+                  Height: =CountRows(RecordDetails) * Self.TemplateHeight
+                  Items: =RecordDetails
+                  LayoutMinHeight: =16
+                  ShowScrollbar: =false
+                  TemplatePadding: =0
+                  TemplateSize: =28
+                Children:
+                  - txtLabel:
+                      Control: ModernText@1.0.0
+                      Properties:
+                        Height: =Parent.TemplateHeight
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Text: =ThisItem.Label
+                        VerticalAlign: =VerticalAlign.Middle
+                        Width: =140
+                  - txtValue:
+                      Control: ModernText@1.0.0
+                      Properties:
+                        FontWeight: =FontWeight.Semibold
+                        Height: =Parent.TemplateHeight
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Text: =ThisItem.Value
+                        VerticalAlign: =VerticalAlign.Middle
+                        Width: =Parent.TemplateWidth - Self.X
+                        X: =148
+            - conReasonLabel:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =28
+                  LayoutAlignItems: =LayoutAlignItems.End
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =4
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                Children:
+                  - txtReasonLabel:
+                      Control: ModernText@1.0.0
+                      Properties:
+                        AutoHeight: =true
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Text: ="Reason"
+                        Width: =50
+                  - txtReasonRequired:
+                      Control: ModernText@1.0.0
+                      Properties:
+                        AutoHeight: =true
+                        Color: =ColorValue("#b10e1c")
+                        PaddingBottom: =0
+                        PaddingLeft: =0
+                        PaddingRight: =0
+                        PaddingTop: =0
+                        Text: ="*"
+                        Visible: =ReasonIsRequired(Decision)
+                        Width: =16
+            - inpReason:
+                Control: ModernTextInput@1.1.2
+                Properties:
+                  AccessibleLabel: ="Reason"
+                  FillPortions: =1
+                  LayoutMaxHeight: =160
+                  LayoutMinHeight: =64
+                  MaxLength: =2000
+                  Placeholder: =""
+                  Type: =TextInputType.Multiline
+                  ValidationState: =If(varReasonMissing && IsBlank(Trim(Self.Text)), ValidationState.Error, ValidationState.None)
+            - txtReasonMissing:
+                Control: ModernText@1.0.0
+                Properties:
+                  Color: =ColorValue("#b10e1c")
+                  Height: =20
+                  LayoutMinHeight: =20
+                  PaddingBottom: =0
+                  PaddingLeft: =0
+                  PaddingRight: =0
+                  PaddingTop: =0
+                  Size: =12
+                  Text: ="Give a reason to reject."
+                  Visible: =varReasonMissing && IsBlank(Trim(inpReason.Text))
+      - conButtons:
+          Control: GroupContainer@1.5.0
+          Variant: AutoLayout
+          Properties:
+            DropShadow: =DropShadow.None
+            FillPortions: =0
+            Height: =32
+            LayoutAlignItems: =LayoutAlignItems.Center
+            LayoutDirection: =LayoutDirection.Horizontal
+            LayoutGap: =8
+            LayoutJustifyContent: =LayoutJustifyContent.End
+            LayoutMinHeight: =32
+            LayoutMinWidth: =16
+            RadiusBottomLeft: =0
+            RadiusBottomRight: =0
+            RadiusTopLeft: =0
+            RadiusTopRight: =0
+          Children:
+            - btnApprove:
+                Control: ModernButton@1.0.0
+                Properties:
+                  Appearance: =ButtonAppearance.Primary
+                  DisplayMode: =If(varIsSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                  OnSelect: =Submit("approve", inpReason.Text)
+                  Text: ="Approve"
+                  Visible: =Decision <> "reject"
+                  Width: =96
+            - btnReject:
+                Control: ModernButton@1.0.0
+                Properties:
+                  Appearance: =If(Decision = "reject", ButtonAppearance.Primary, ButtonAppearance.Secondary)
+                  DisplayMode: =If(varIsSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                  OnSelect: =Submit("reject", inpReason.Text)
+                  Text: ="Reject"
+                  Visible: =Decision <> "approve"
+                  Width: =96
+            - btnCancel:
+                Control: ModernButton@1.0.0
+                Properties:
+                  Appearance: =ButtonAppearance.Secondary
+                  DisplayMode: =If(varIsSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                  OnSelect: =Back()
+                  Text: ="Cancel"
+                  Width: =96
