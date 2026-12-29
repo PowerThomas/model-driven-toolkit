@@ -29,7 +29,7 @@ Form Actions are for model-driven forms. The controls are for custom pages. Neve
 
 Read [references/form-actions.md](references/form-actions.md) for the functions and their parameters.
 
-Form Actions are a preview and not in a release yet. Check that the script is in the environment as a web resource. If it is not, stop and say that the maker has to add it first.
+Form Actions are a preview in their own solution, `ModelDrivenToolkitFormActions`. Check that the web resource `mdt_/formactions.js` is in the environment. If it is not, stop and say that the maker has to import `ModelDrivenToolkitFormActions_managed.zip` from the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases) first.
 
 ### Collect the facts
 
@@ -38,13 +38,13 @@ Look these up. Do not guess them.
 - The **name** of the tab, not the label. A tab can have no name; then give it one, such as `tab_financial`.
 - The **logical name** and the type of the column. The column must be on the form. It may be hidden.
 - The **number and label** of every choice.
-- The name of the web resource with the script.
 - The event handlers that are already on the form. If one already changes the same tab, change that one or ask.
 
 ### Write the rule
 
 - One rule is one event handler on **On Load** of the form. Do not add a handler to the column: the rule follows its changes.
 - Pass the execution context as first parameter.
+- Add the column of the rule to **Table Column Dependencies** of On Load. This locks the column, so nobody removes it from the form by accident. When a rule changes to another column, update the dependency too. Keep columns that other rules or scripts use.
 - Put every value in straight quotes, with a comma between the values. A value without quotes also stops other rules on the form.
 - Write a choice as its number, with the label as a note: `"100000001 // Corporate"`. Everything after a space and `//` is a note that the rule does not use. Notes are optional for a maker, but always add them for choices.
 - Write notes in the base language of the environment. When you change a rule, check that its notes are still right.
@@ -53,20 +53,23 @@ If you can edit the form XML, this is one rule. Every ID is a new GUID. Keep all
 
 ```xml
 <formLibraries>
-  <Library name="contoso_/formactions.js" libraryUniqueId="{GUID}" />
+  <Library name="mdt_/formactions.js" libraryUniqueId="{GUID}" />
 </formLibraries>
 <events>
   <event name="onload" application="false" active="false">
     <Handlers>
-      <Handler functionName="PowerThomas.FormActions.showTabWhen" libraryName="contoso_/formactions.js" handlerUniqueId="{GUID}" enabled="true" passExecutionContext="true" parameters="&quot;tab_financial&quot;, &quot;contoso_type&quot;, &quot;100000001 // Corporate&quot;" />
+      <Handler functionName="ModelDrivenToolkit.FormActions.showTabWhen" libraryName="mdt_/formactions.js" handlerUniqueId="{GUID}" enabled="true" passExecutionContext="true" parameters="&quot;tab_financial&quot;, &quot;contoso_type&quot;, &quot;100000001 // Corporate&quot;" />
     </Handlers>
+    <dependencies>
+      <dependency id="contoso_type" />
+    </dependencies>
   </event>
 </events>
 ```
 
 `formLibraries` and `events` are children of `form`, after `tabs` and `header`. Work in an unmanaged solution, keep a copy of the form XML, and publish the table after the change.
 
-If you cannot edit the form, give the maker the steps: **Events** > **On Load** > **Event Handler**, then the library, the function, the check box for the execution context and the line with parameters.
+If you cannot edit the form, give the maker the steps: **Events** > **On Load** > **Event Handler**, then the library, the function, the check box for the execution context and the line with parameters. After that, **Table Column Dependencies** with the column.
 
 ### Check the rule
 

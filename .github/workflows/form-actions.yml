@@ -1,0 +1,98 @@
+name: Package Form Actions
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Publish a pre-release of the version in the Form Actions solution (main only)
+        type: boolean
+        default: false
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  quality:
+    # Pull requests already run this gate in the Engineering workflow.
+    if: github.event_name != 'pull_request'
+    uses: PowerThomas/engineering-standards/.github/workflows/quality.yml@89491eadb21939801b4831500f19da1a0d09c581
+    with:
+      profile: pcf
+  package:
+    name: Build Form Actions packages
+    needs: quality
+    if: ${{ !cancelled() && (needs.quality.result == 'success' || github.event_name == 'pull_request') }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '24.24.0'
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm run build:form-actions
+      - name: Put the script in the solution
+        run: cp out/form-actions/formactions.js form-actions/solution/src/WebResources/mdt_/
+      - name: Build managed and unmanaged solutions
+        run: dotnet build form-actions/solution --configuration Release
+      - name: Collect and check the packages
+        run: |
+          set -euo pipefail
+          mkdir packages
+          cp form-actions/solution/bin/Release/ModelDrivenToolkitFormActions*.zip packages/
+          (cd skills && zip -qr ../packages/model-driven-toolkit-skill.zip model-driven-toolkit)
+          cd packages
+          for package in ModelDrivenToolkitFormActions.zip ModelDrivenToolkitFormActions_managed.zip; do
+            # The script in the package is exactly the script that was built.
+            unzip -p "$package" 'WebResources/*' |
+              cmp - ../out/form-actions/formactions.js
+            unzip -p "$package" solution.xml | grep -E '<Managed>|<Version>|<RootComponent '
+          done
+          unzip -p ModelDrivenToolkitFormActions_managed.zip solution.xml | grep -F '<Managed>1</Managed>'
+          unzip -l model-driven-toolkit-skill.zip | grep -F model-driven-toolkit/SKILL.md
+          sha256sum *.zip | tee SHA256SUMS
+          echo "commit $GITHUB_SHA" >> SHA256SUMS
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: ModelDrivenToolkitFormActions
+          path: packages/
+          if-no-files-found: error
+  release:
+    name: Publish pre-release
+    needs: package
+    if: ${{ !cancelled() && needs.package.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.release && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Download the packages of this run
+        run: gh run download "$GITHUB_RUN_ID" --name ModelDrivenToolkitFormActions --dir packages
+      - name: Check packages and create the pre-release
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' form-actions/solution/src/Other/Solution.xml)
+          notes="docs/releases/form-actions-v$version.md"
+          test -f "$notes" || { echo "Missing $notes"; exit 1; }
+          cd packages
+          grep '\.zip$' SHA256SUMS | sha256sum --check --strict
+          for package in ModelDrivenToolkitFormActions.zip ModelDrivenToolkitFormActions_managed.zip; do
+            unzip -p "$package" solution.xml | grep -F "<Version>$version</Version>"
+          done
+          # Fails if the release already exists, so a version is never replaced.
+          # The toolkit stays the latest release.
+          gh release create "form-actions-v$version" \
+            ModelDrivenToolkitFormActions_managed.zip ModelDrivenToolkitFormActions.zip model-driven-toolkit-skill.zip SHA256SUMS \
+            --target "$GITHUB_SHA" \
+            --title "Form Actions $version (preview)" \
+            --notes-file "../$notes" \
+            --prerelease \
+            --latest=false

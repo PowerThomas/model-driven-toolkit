@@ -3,7 +3,7 @@
 Form Actions are ready-made JavaScript functions for model-driven forms. You choose a function in an event handler and fill in the parameters. You do not write code.
 
 > [!NOTE]
-> This is a preview. The script is not in a release yet. Follow the [roadmap](https://github.com/PowerThomas/model-driven-toolkit/issues/35).
+> This is a preview. Try it in a development environment first, and tell us what you miss in the [roadmap](https://github.com/PowerThomas/model-driven-toolkit/issues/35).
 
 First look at a [business rule](https://learn.microsoft.com/power-apps/maker/data-platform/data-platform-create-business-rule). Use a Form Action for what a business rule cannot do, such as showing a tab.
 
@@ -13,12 +13,12 @@ First look at a [business rule](https://learn.microsoft.com/power-apps/maker/dat
 
 The [reference](../skills/model-driven-toolkit/references/form-actions.md) has every parameter with examples.
 
-## Add the script
+## Install
 
-Until the first release you build the script yourself:
+1. Download `ModelDrivenToolkitFormActions_managed.zip` from the newest **Form Actions** pre-release on the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases).
+2. Import it in Power Apps under **Solutions**. It adds one script, `mdt_/formactions.js`.
 
-1. Run `npm ci` and `npm run build:form-actions`.
-2. Add `out/form-actions/formactions.js` to your solution as a web resource of the type JavaScript.
+You do not need the controls of the toolkit for this.
 
 ## Show a tab when a choice has a value
 
@@ -28,8 +28,8 @@ The example shows the tab Financial when the type is Corporate or Government.
 2. Select the tab and note its **Name**, for example `tab_financial`. This is not the label.
 3. Check that the column is on the form. It may be hidden.
 4. Select the form itself, open **Events** and add an event handler to **On Load**.
-5. Choose the script as the library.
-6. Enter the function: `PowerThomas.FormActions.showTabWhen`
+5. Choose `mdt_/formactions.js` as the library. If it is not in the list, select **Add library** first.
+6. Enter the function: `ModelDrivenToolkit.FormActions.showTabWhen`
 7. Select **Pass execution context as first parameter**.
 8. Enter the parameters:
 
@@ -37,13 +37,15 @@ The example shows the tab Financial when the type is Corporate or Government.
    "tab_financial", "contoso_type", "100000001 // Corporate", "100000002 // Government"
    ```
 
-9. Select **Done**, then **Save and publish**.
+9. Select **Done**.
+10. Under **On Load**, open **Table Column Dependencies** and check the column of the rule, here **Type**. This locks the column, so nobody removes it from the form by accident.
+11. Select **Save and publish**.
 
 ![The event handler in the form designer](images/form-actions-event-handler.png)
 
 One event handler is enough. The rule also runs when the column changes, after saving and after a refresh.
 
-To change the rule later, open the same event handler and change the parameters.
+To change the rule later, open the same event handler and change the parameters. Does the rule use another column now? Then also update **Table Column Dependencies**.
 
 ## How to write the parameters
 
@@ -95,5 +97,6 @@ Tested on 2026-12-29 in a published model-driven app, on a main form with two ta
 | Value without quotes                                                   | Script error from the platform, a second rule stopped as well |
 | Empty column that a script made required, only on the hidden tab       | The record is saved, the column stays empty                   |
 | Rule changed and published in the form designer                        | The new rule runs                                             |
+| Column checked under **Table Column Dependencies** | The designer locks the column and offers no **Delete** for it, the rule keeps working |
 
 Not tested in an app yet: yes/no and status columns, quick create forms and the mobile app. Yes/no is covered by automated tests.

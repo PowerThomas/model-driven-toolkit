@@ -7,7 +7,7 @@ await build({
   bundle: true,
   minify: true,
   format: 'iife',
-  globalName: 'PowerThomas.FormActions',
+  globalName: 'ModelDrivenToolkit.FormActions',
   target: 'es2020',
   legalComments: 'none',
   banner: {
