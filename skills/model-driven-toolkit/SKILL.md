@@ -23,7 +23,14 @@ The toolkit replaces custom code with settings. Your job is to fill in those set
 | Block the app while something runs                         | Busy Overlay                                    |
 | Save or open a file from base64 text                       | File Saver                                      |
 
-Form Actions are for model-driven forms. The controls are for custom pages. Never invent a function, parameter or property. Only what is in the references exists.
+The toolkit consists of modules, each in its own solution. Check which ones are in the environment before you use them:
+
+- `ModelDrivenToolkitFormActions`: Form Actions, for model-driven forms.
+- `ModelDrivenToolkitCustomPageControls`: the controls, for custom pages. An older version is in the solution `ModelDrivenToolkit`, and its control names start with `PowerThomas`.
+
+If a module is missing, say which package the maker has to import.
+
+Never invent a function, parameter or property. Only what is in the references exists.
 
 ## Form Actions
 

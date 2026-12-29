@@ -1,8 +1,9 @@
-# Maker guide
+# Maker guide: Custom Page Controls
 
 Everything you need to use the six controls in a custom page. You only set properties and write Power Fx.
 
 - [Install](#install)
+- [Move from 1.x](#move-from-1x)
 - [Your first control in five minutes](#your-first-control-in-five-minutes)
 - [The pattern behind every control](#the-pattern-behind-every-control)
 - [Record Picker](#record-picker)
@@ -17,10 +18,28 @@ Everything you need to use the six controls in a custom page. You only set prope
 ## Install
 
 1. In the [Power Platform admin center](https://admin.powerplatform.microsoft.com), open your environment and go to **Settings** > **Product** > **Features**. Turn on **Power Apps component framework for canvas apps**. An administrator does this once per environment.
-2. Download `ModelDrivenToolkit_managed.zip` from the [latest release](https://github.com/PowerThomas/model-driven-toolkit/releases/latest).
+2. Download `ModelDrivenToolkitCustomPageControls_managed.zip` from the [latest release](https://github.com/PowerThomas/model-driven-toolkit/releases/latest).
 3. In [Power Apps](https://make.powerapps.com), go to **Solutions** > **Import solution** and select the file.
 
 **Upgrading?** Import the new version. Then open each custom page that uses the controls and choose **Update**. Change something small and save before you publish, because Studio does not save the update by itself.
+
+## Move from 1.x
+
+Version 2.0.0 has new names for the solution and the controls, so your pages do not switch by themselves. The properties, outputs and events are the same. Pages with the old controls keep working until you remove the old solution.
+
+1. Import the new solution. Keep the old one for now.
+2. Open a custom page. In **Insert**, choose **Get more components** > **Code** and import the new controls that the page needs, one at a time. Old and new have the same names in this list. The newest are at the top.
+3. In the tree view, select all old controls with Ctrl and choose **Copy**.
+4. Paste the text in a text editor and replace, in this order:
+   - every `powtho_PowerThomas.` with `mdt_ModelDrivenToolkit.`
+   - every `PowerThomas.` with `ModelDrivenToolkit.`
+
+   Then copy the result.
+5. Delete the old controls. The page shows errors now, that is normal.
+6. Select the screen and paste with Ctrl+V. The controls keep their names and settings, so the errors disappear. Does Studio say that something is wrong with the pasted code? Then a new control is not imported yet, see step 2.
+7. Is there still an error? Look for `'PowerThomas.` in the other formulas on the page and change it the same way.
+8. Save, publish and test the page in the app.
+9. When no page uses the old controls anymore, delete the old solution **Model-Driven Toolkit**.
 
 ## Your first control in five minutes
 
@@ -186,7 +205,7 @@ Then choose what to open:
 | ----------- | --------------------------------------------- |
 | `RequestId` | `ctxPane`                                     |
 | `PaneId`    | `"customerDetails"`                           |
-| `PageType`  | `'PowerThomas.SidePaneManager.PageType'.Tableform` |
+| `PageType`  | `'ModelDrivenToolkit.SidePaneManager.PageType'.Tableform` |
 | `TableName` | `"account"`                                   |
 | `RecordId`  | `pcfCustomerPicker.SelectedId`                |
 | `Title`     | `pcfCustomerPicker.SelectedName`              |
@@ -245,7 +264,7 @@ Opens a page over your custom page, in the center or at the side.
 | `DialogWidth`, `DialogHeight`        | Blank or 0 uses the default size                            |
 | `DialogWidthUnit`, `DialogHeightUnit` | Pixels (default) or Percent                                |
 
-**Example: create a work order.** Set `PageType` to `'PowerThomas.PageDialog.PageType'.Tableform`, `TableName` to `"contoso_workorder"` and `RequestId` to `ctxDialog`. `OnSelect` of the button:
+**Example: create a work order.** Set `PageType` to `'ModelDrivenToolkit.PageDialog.PageType'.Tableform`, `TableName` to `"contoso_workorder"` and `RequestId` to `ctxDialog`. `OnSelect` of the button:
 
 ```powerfx
 UpdateContext({ ctxDialog: Text(GUID()) })

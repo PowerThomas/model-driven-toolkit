@@ -33,12 +33,11 @@ The tests fail when these files are out of date, or when an action is missing in
 
 ## Release
 
-1. Set the new version in `package.json`, `package-lock.json`, the control manifests and `Solution.xml`.
-2. Add `docs/releases/v<version>.md` and merge to `main`.
-3. Run the **Package solution** workflow on `main` with **Publish a release** checked. It builds the managed and unmanaged packages, sets the tag and creates the release.
+Every module has its own version, workflow and release. Run the workflow on `main` with the release option checked. It builds the packages, sets the tag and creates the release.
 
-Form Actions have their own version and release:
+| Module               | Set the version in                                                                                                       | Release notes                                      | Workflow                         |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- | -------------------------------- |
+| Custom Page Controls | `package.json`, `package-lock.json`, the control manifests and `solution/src/Other/Solution.xml`                         | `docs/releases/custom-page-controls-v<version>.md` | **Package Custom Page Controls** |
+| Form Actions         | `form-actions/solution/src/Other/Solution.xml`                                                                           | `docs/releases/form-actions-v<version>.md`         | **Package Form Actions**         |
 
-1. Set the new version in `form-actions/solution/src/Other/Solution.xml`.
-2. Add `docs/releases/form-actions-v<version>.md` and merge to `main`.
-3. Run the **Package Form Actions** workflow on `main` with the release option checked. It publishes a pre-release with both packages and the skill. The toolkit stays the latest release.
+Form Actions is published as a pre-release, so Custom Page Controls stays the latest release.

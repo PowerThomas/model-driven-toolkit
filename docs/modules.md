@@ -4,7 +4,7 @@ Decided on 2026-12-29. Model-Driven Toolkit is the name of the whole. It consist
 
 | Module                                      | You use it on             | Solution                                | Status                                                                        |
 | ------------------------------------------- | ------------------------- | --------------------------------------- | ----------------------------------------------------------------------------- |
-| [Custom Page Controls](maker-experience.md) | Custom pages              | `ModelDrivenToolkitCustomPageControls`  | Released as `ModelDrivenToolkit` 1.1.0, gets the new name in 2.0.0            |
+| [Custom Page Controls](maker-experience.md) | Custom pages              | `ModelDrivenToolkitCustomPageControls`  | Released. Versions before 2.0.0 are in the solution `ModelDrivenToolkit`            |
 | [Form Actions](form-actions.md)             | Forms                     | `ModelDrivenToolkitFormActions`         | Preview                                                                       |
 | Command Actions                             | Buttons on a command bar  | `ModelDrivenToolkitCommandActions`      | Planned                                                                       |
 | Form Controls                               | Fields on a form          | `ModelDrivenToolkitFormControls`        | [Planned](https://github.com/PowerThomas/model-driven-toolkit/issues/34)      |

@@ -13,7 +13,18 @@ Six PCF controls that give custom pages the lookup window, side panes, dialogs, 
 
 ![A custom page that uses the controls, with a customer form open in a side pane](docs/images/demo-page.webp)
 
-## The controls
+## Modules
+
+You install only the modules that you need. Each one is its own solution.
+
+| Module                                                | Use it for                                          | Download                                                                                    |
+| ----------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| [**Custom Page Controls**](docs/maker-experience.md)  | Dialogs, side panes and more on custom pages        | [Latest release](https://github.com/PowerThomas/model-driven-toolkit/releases/latest)       |
+| [**Form Actions**](docs/form-actions.md) (preview)    | Form logic without code                             | [Pre-release](https://github.com/PowerThomas/model-driven-toolkit/releases)                 |
+
+Buttons for the command bar and controls for forms are [planned](docs/modules.md).
+
+## Custom Page Controls
 
 | Control                                                         | What it adds to your custom page                            |
 | --------------------------------------------------------------- | ----------------------------------------------------------- |
@@ -28,7 +39,7 @@ Six PCF controls that give custom pages the lookup window, side panes, dialogs, 
 
 ## Quick start
 
-1. Import `ModelDrivenToolkit_managed.zip` from the [latest release](https://github.com/PowerThomas/model-driven-toolkit/releases/latest). The environment needs [code components for canvas apps](docs/maker-experience.md#install) turned on.
+1. Import `ModelDrivenToolkitCustomPageControls_managed.zip` from the [latest release](https://github.com/PowerThomas/model-driven-toolkit/releases/latest). The environment needs [code components for canvas apps](docs/maker-experience.md#install) turned on.
 2. Add the **Record Picker** to a custom page. Set `Tables` to `"account"` and `RequestId` to `ctxPick`.
 3. Give `RequestId` a new value from a button:
 
