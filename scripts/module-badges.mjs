@@ -4,6 +4,7 @@ import {
   readCatalog,
   readCommandCatalog,
   readControls,
+  readFormControls,
 } from './skill-references.mjs';
 
 const FONT = 'Verdana,Geneva,DejaVu Sans,sans-serif';
@@ -42,3 +43,6 @@ export const commandActionsBadge = () =>
 
 export const formBlocksBadge = () =>
   badge('Form Blocks', countOf(readBlockCatalog().blocks.length, 'block'));
+
+export const formControlsBadge = () =>
+  badge('Form Controls', countOf(readFormControls().length, 'control'));

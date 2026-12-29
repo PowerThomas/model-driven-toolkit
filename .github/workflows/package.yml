@@ -43,6 +43,8 @@ jobs:
             for control in BusyOverlay DialogResult FileSaver PageDialog RecordPicker SidePaneManager; do
               unzip -l "$package" | grep -E "ModelDrivenToolkit\.$control/bundle\.js"
             done
+            # The controls for forms have their own solution.
+            if unzip -l "$package" | grep -F ChoiceButtons; then exit 1; fi
             unzip -p "$package" solution.xml | grep -E '<Managed>|<Version>|<RootComponent '
           done
       - name: Record digests

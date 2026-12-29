@@ -101,7 +101,7 @@ contoso_phase | 100000000, 100000001, 100000002 // Draft, In review, Approved
 
 When the value is not one of the steps, such as Rejected, it is shown at the end in another color.
 
-The names and the order come from the column. The block follows every change, also before saving. It only shows the process and does not stop a user from choosing a later step. Do you need rules per step? Use a [business process flow](https://learn.microsoft.com/en-us/power-automate/business-process-flows-overview).
+The names and the order come from the column. The block follows every change by a user, also before saving. Does a script change the column? Then it must also call [`fireOnChange`](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/attributes/fireonchange). It only shows the process and does not stop a user from choosing a later step. Do you need rules per step? Use a [business process flow](https://learn.microsoft.com/en-us/power-automate/business-process-flows-overview).
 
 ## Good to know
 

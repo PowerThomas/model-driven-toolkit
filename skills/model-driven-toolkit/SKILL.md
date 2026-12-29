@@ -1,6 +1,6 @@
 ---
 name: model-driven-toolkit
-description: Sets up the Model-Driven Toolkit in Power Apps. Use it to show or hide a tab on a model-driven form based on a choice, to show a message, an empty state or process steps on a model-driven form, to start with a ready-made custom page for an approval, to open a custom page or generative page as a dialog from a command bar button, or to give a custom page the native lookup window, side panes, dialogs, an answer from a dialog, a progress indicator or a file download.
+description: Sets up the Model-Driven Toolkit in Power Apps. Use it to show or hide a tab on a model-driven form based on a choice, to show a message, an empty state or process steps on a model-driven form, to show the options of a choice column as buttons, to start with a ready-made custom page for an approval, to open a custom page or generative page as a dialog from a command bar button, or to give a custom page the native lookup window, side panes, dialogs, an answer from a dialog, a progress indicator or a file download.
 ---
 
 # Model-Driven Toolkit
@@ -18,6 +18,7 @@ The toolkit replaces custom code with settings. Your job is to fill in those set
 | Show a tab on a form when a choice has a value             | Form Action `showTabWhen`                       |
 | Show a message, an explanation or an empty state on a form | Form Block Message Bar or Empty State |
 | Show where a record is in a process, on a form             | Form Block Stepper |
+| Show the options of a choice column as buttons | Form Control Choice Buttons |
 | Open a page as a dialog from a button on the command bar | Command Action `openSideDialog` or `openCenterDialog` |
 | A custom page to approve or reject a record              | Page Template Approval |
 | Select records in the native lookup window                 | Record Picker                                   |
@@ -32,6 +33,7 @@ The toolkit consists of modules, each in its own solution. Check which ones are 
 - `ModelDrivenToolkitFormActions`: Form Actions, for model-driven forms.
 - `ModelDrivenToolkitCommandActions`: Command Actions, for buttons on a command bar.
 - `ModelDrivenToolkitFormBlocks`: Form Blocks, for messages and steps on a model-driven form.
+- `ModelDrivenToolkitFormControls`: Form Controls, for columns on a model-driven form.
 - `ModelDrivenToolkitCustomPageControls`: the controls, for custom pages. An older version is in the solution `ModelDrivenToolkit`, and its control names start with `PowerThomas`.
 
 If a module is missing, say which package the maker has to import.
@@ -128,6 +130,36 @@ In the form XML, a block is one cell. Every ID is a new GUID, and the name after
 ```
 
 Check it in the published app: a new record, the first save, and a change of the column. A text that starts with "Message Bar:" or "Stepper:" tells what to fix.
+
+## Form Controls
+
+Read [references/form-controls.md](references/form-controls.md) for the controls and their settings. This module is a preview too. Check that the control, such as `mdt_ModelDrivenToolkit.ChoiceButtons`, is in the environment.
+
+- Choice Buttons is for choice and choices columns with a few options. Keep the standard field for more than about seven options.
+- The names, the order and the colors of the options come from the column. Do not put them anywhere else.
+- Use **Colors of the options** when the color means something, such as a priority. Use **Color of the theme** in all other cases.
+- In the form designer: select the column, then **Components** > **+ Component** > **Choice Buttons**.
+
+In the form XML, give the `control` of the column a `uniqueid`, and add one `controlDescription` with the same ID to `controlDescriptions`, a child of `form`. `classid` is the one that the column already has. Form factors 0, 1 and 2 are web, phone and tablet.
+
+```xml
+<controlDescription forControl="{GUID}">
+  <customControl id="{classid of the column}">
+    <parameters><datafieldname>contoso_priority</datafieldname></parameters>
+  </customControl>
+  <customControl formFactor="0" name="mdt_ModelDrivenToolkit.ChoiceButtons">
+    <parameters>
+      <Choice>contoso_priority</Choice>
+      <Layout type="Enum" static="true">horizontal</Layout>
+      <ButtonWidth type="Enum" static="true">fit</ButtonWidth>
+      <Colors type="Enum" static="true">choice</Colors>
+    </parameters>
+  </customControl>
+  <!-- Repeat the last customControl with formFactor="1" and formFactor="2". -->
+</controlDescription>
+```
+
+The values are `horizontal` or `vertical`, `fit` or `full`, and `choice` or `theme`.
 
 ## Page Templates
 

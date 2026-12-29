@@ -5,7 +5,7 @@ on:
       release:
         description: Publish a pre-release of this module (main only)
         type: choice
-        options: [none, form-actions, command-actions, form-blocks, page-templates]
+        options: [none, form-actions, command-actions, form-blocks, page-templates, form-controls]
         default: none
   pull_request:
 permissions:
@@ -34,6 +34,8 @@ jobs:
             solution: ModelDrivenToolkitFormBlocks
           - module: page-templates
             solution: ModelDrivenToolkitPageTemplates
+          - module: form-controls
+            solution: ModelDrivenToolkitFormControls
     env:
       MODULE: ${{ matrix.module }}
       SOLUTION: ${{ matrix.solution }}
@@ -47,9 +49,9 @@ jobs:
           package-manager-cache: false
       - run: npm ci
       - run: npm run build:scripts
-      # Page Templates are exported pages, so there is nothing to build.
+      # Page Templates are exported pages, and dotnet builds the Form Controls.
       - name: Put the web resources in the solution
-        if: matrix.module != 'page-templates'
+        if: matrix.module != 'page-templates' && matrix.module != 'form-controls'
         run: cp "out/$MODULE/"* "$MODULE/solution/src/WebResources/mdt_/"
       - name: Build managed and unmanaged solutions
         run: dotnet build "$MODULE/solution" --configuration Release
@@ -71,6 +73,10 @@ jobs:
             for file in $(find "../$MODULE/solution/src/CanvasApps" -name '*.msapp' 2>/dev/null); do
               unzip -p "$package" "CanvasApps/$(basename "$file")" | cmp - "$file"
             done
+            # The package has all controls of this module, and no others.
+            expected=$(find "../$MODULE" -name ControlManifest.Input.xml -not -path '*/solution/*' -printf '%h\n' | xargs -r -n1 basename | sort)
+            actual=$(unzip -Z1 "$package" | sed -n 's:^Controls/.*ModelDrivenToolkit\.\([A-Za-z]*\)/bundle\.js$:\1:p' | sort)
+            test "$expected" = "$actual" || { echo "Controls in $package: $actual"; exit 1; }
             unzip -p "$package" solution.xml | grep -E '<Managed>|<Version>|<RootComponent '
           done
           unzip -p "${SOLUTION}_managed.zip" solution.xml | grep -F '<Managed>1</Managed>'

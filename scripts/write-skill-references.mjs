@@ -4,16 +4,19 @@ import {
   customPageControlsBadge,
   formActionsBadge,
   formBlocksBadge,
+  formControlsBadge,
 } from './module-badges.mjs';
 import {
   commandActionsReference,
   controlsReference,
   formActionsReference,
   formBlocksReference,
+  formControlsReference,
   readBlockCatalog,
   readCatalog,
   readCommandCatalog,
   readControls,
+  readFormControls,
 } from './skill-references.mjs';
 
 writeFileSync(
@@ -36,3 +39,8 @@ writeFileSync(
   'skills/model-driven-toolkit/references/form-blocks.md',
   formBlocksReference(readBlockCatalog()),
 );
+writeFileSync(
+  'skills/model-driven-toolkit/references/form-controls.md',
+  formControlsReference(readFormControls()),
+);
+writeFileSync('docs/images/badge-form-controls.svg', formControlsBadge());

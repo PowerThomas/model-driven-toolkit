@@ -29,7 +29,13 @@ npm run write:skill
 
 The tests fail when these files are out of date, or when an action is missing in the catalog. Never change how an existing action behaves: makers have rules that depend on it. Add a new action instead.
 
+An action that sets the value of a column also calls `fireOnChange` on it, but only when the value really changed. A script that sets a value does not start On Change by itself, so other rules and the Stepper would miss it. The maker should not have to know this.
+
 `npm run build:scripts` writes the scripts to `out`. The **Package modules** workflow puts them in their solutions. Never rename the script or the solution: every rule on a form points to them.
+
+### Form Controls
+
+`form-controls` has the controls for columns on a form. They are virtual controls, so React and Fluent come from Power Apps and are not in the package. `npm run build` builds every control in the repository. `Controls.pcfproj` and `FormControls.pcfproj` each keep only the controls of their own solution. Add a new control to both files, to the check in `package.yml` and to `readFormControls` in `scripts/skill-references.mjs`.
 
 ## Release
 
@@ -42,8 +48,9 @@ Every module has its own version, workflow and release. Run the workflow on `mai
 | Command Actions         | `command-actions/solution/src/Other/Solution.xml`                                                                           | `docs/releases/command-actions-v<version>.md`         | **Package modules**         |
 | Form Blocks         | `form-blocks/solution/src/Other/Solution.xml`                                                                           | `docs/releases/form-blocks-v<version>.md`         | **Package modules**         |
 | Page Templates         | `page-templates/solution/src/Other/Solution.xml`                                                                           | `docs/releases/page-templates-v<version>.md`         | **Package modules**         |
+| Form Controls | `form-controls/solution/src/Other/Solution.xml` and the control manifests | `docs/releases/form-controls-v<version>.md` | **Package modules** |
 
-The script modules are published as pre-releases, so Custom Page Controls stays the latest release.
+The other modules are published as pre-releases, so Custom Page Controls stays the latest release.
 
 ## Change a page template
 

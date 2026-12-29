@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest>
+  <control namespace="ModelDrivenToolkit" constructor="ChoiceButtons" version="0.1.0" display-name-key="Control" description-key="Control_Desc" control-type="virtual">
+    <external-service-usage enabled="false" />
+    <type-group name="ChoiceTypes">
+      <type>OptionSet</type>
+      <type>MultiSelectOptionSet</type>
+    </type-group>
+    <property name="Choice" display-name-key="Choice" description-key="Choice_Desc" of-type-group="ChoiceTypes" usage="bound" required="true" />
+    <property name="Layout" display-name-key="Layout" description-key="Layout_Desc" of-type="Enum" usage="input" required="false" default-value="horizontal">
+      <value name="Horizontal" display-name-key="Layout_Horizontal">horizontal</value>
+      <value name="Vertical" display-name-key="Layout_Vertical">vertical</value>
+    </property>
+    <property name="ButtonWidth" display-name-key="ButtonWidth" description-key="ButtonWidth_Desc" of-type="Enum" usage="input" required="false" default-value="fit">
+      <value name="Fit" display-name-key="ButtonWidth_Fit">fit</value>
+      <value name="Full" display-name-key="ButtonWidth_Full">full</value>
+    </property>
+    <property name="Colors" display-name-key="Colors" description-key="Colors_Desc" of-type="Enum" usage="input" required="false" default-value="choice">
+      <value name="Choice" display-name-key="Colors_Choice">choice</value>
+      <value name="Theme" display-name-key="Colors_Theme">theme</value>
+    </property>
+    <resources>
+      <code path="index.ts" order="1" />
+      <platform-library name="React" version="16.14.0" />
+      <platform-library name="Fluent" version="9.46.2" />
+      <resx path="strings/ChoiceButtons.1033.resx" version="1.0.0" />
+    </resources>
+  </control>
+</manifest>
