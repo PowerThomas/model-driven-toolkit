@@ -37,13 +37,15 @@ The example shows the tab Financial when the type is Corporate or Government.
    "tab_financial", "contoso_type", "100000001 // Corporate", "100000002 // Government"
    ```
 
-9. Select **Done**, then **Save and publish**.
+9. Select **Done**.
+10. Under **On Load**, open **Table Column Dependencies** and check the column of the rule, here **Type**. This locks the column, so nobody removes it from the form by accident.
+11. Select **Save and publish**.
 
 ![The event handler in the form designer](images/form-actions-event-handler.png)
 
 One event handler is enough. The rule also runs when the column changes, after saving and after a refresh.
 
-To change the rule later, open the same event handler and change the parameters.
+To change the rule later, open the same event handler and change the parameters. Does the rule use another column now? Then also update **Table Column Dependencies**.
 
 ## How to write the parameters
 
@@ -95,5 +97,6 @@ Tested on 2026-12-29 in a published model-driven app, on a main form with two ta
 | Value without quotes                                                   | Script error from the platform, a second rule stopped as well |
 | Empty column that a script made required, only on the hidden tab       | The record is saved, the column stays empty                   |
 | Rule changed and published in the form designer                        | The new rule runs                                             |
+| Column checked under **Table Column Dependencies** | The designer locks the column and offers no **Delete** for it, the rule keeps working |
 
 Not tested in an app yet: yes/no and status columns, quick create forms and the mobile app. Yes/no is covered by automated tests.
