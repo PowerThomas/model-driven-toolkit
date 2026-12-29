@@ -1,12 +1,19 @@
 import * as React from 'react';
 import { Buttons } from './Buttons';
 import { IInputs, IOutputs } from './generated/ManifestTypes';
-import { ChoiceProperty, isMultipleChoice, readOptions, readSelection } from './selection';
+import {
+  ChoiceProperty,
+  isMultipleChoice,
+  readOptions,
+  readSelection,
+  withKnownColors,
+} from './selection';
 
 /** Shows all options of a choice or choices column as buttons. */
 export class ChoiceButtons implements ComponentFramework.ReactControl<IInputs, IOutputs> {
   private selection: number[] = [];
   private isMultiple = false;
+  private readonly colors = new Map<number, string>();
   private notifyOutputChanged: () => void = () => undefined;
 
   public init(_context: ComponentFramework.Context<IInputs>, notifyOutputChanged: () => void) {
@@ -23,7 +30,10 @@ export class ChoiceButtons implements ComponentFramework.ReactControl<IInputs, I
     this.isMultiple = isMultipleChoice(choice);
     return React.createElement(Buttons, {
       label: mode.label,
-      options: readOptions(choice, Colors.raw !== 'theme'),
+      options:
+        Colors.raw === 'theme'
+          ? readOptions(choice, false)
+          : withKnownColors(readOptions(choice, true), this.colors),
       selection: this.selection,
       isMultiple: this.isMultiple,
       isRequired: (choice.attributes?.RequiredLevel ?? 0) > 0,

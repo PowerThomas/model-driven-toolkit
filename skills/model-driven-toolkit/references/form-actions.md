@@ -11,6 +11,9 @@
 | `showSectionWhen` | Shows a section when a column has one of the values you list. Otherwise the section is hidden. |
 | `lockFieldWhen` | Makes a field read-only when a column has one of the values you list. Otherwise the user can change it. |
 | `lockSectionWhen` | Makes every field of a section read-only when a column has one of the values you list. Otherwise the user can change them. |
+| `filterOptionsWhen` | Offers only some options of a choice or choices column, when another column has one of the values you list. Otherwise it offers all options. |
+| `filterLookupBy` | Offers only rows in a lookup that have the same value as a column on the form. |
+| `filterLookupWhen` | Offers only rows with some values in a lookup, when a column on the form has one of the values you list. Otherwise the lookup is not filtered. |
 
 **Actions at one moment.** The event you choose is the trigger: **On Change** of a column, **On Save**, or **On Load** for a new record.
 
@@ -161,6 +164,98 @@ Lock the section Order when the phase is Approved or Rejected.
 - Do not put the column of the rule in the same section, unless the user may not undo the choice.
 - Two rules may lock the same field. It opens again when no rule locks it.
 - A field that is read-only in the form designer stays read-only.
+
+## filterOptionsWhen
+
+Offers only some options of a choice or choices column, when another column has one of the values you list. Otherwise it offers all options.
+
+- **Event:** On Load
+- **Library:** `mdt_/formactions.js`
+- **Function:** `ModelDrivenToolkit.FormActions.filterOptionsWhen`
+- **Pass execution context as first parameter:** yes
+- **Table column dependencies:** the columns in `field` and `when`
+
+| Parameter | What to fill in | Example |
+| --- | --- | --- |
+| `field` | The logical name of the choice or choices column. This filters all fields of that column. For only one field, put the name of the section and a slash in front, as in `lockFieldWhen`. | `"contoso_subtype"` |
+| `options` | The numbers of the options to offer, with a comma between them, in one pair of quotes. | `"100000000, 100000001 // Laptop, Phone"` |
+| `when` | The condition: the logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden. | `"contoso_type"` |
+| `values` (one or more) | One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. | `"100000001 // Corporate"` |
+
+Offer only Laptop and Phone when the category is Hardware.
+
+```text
+"contoso_subtype", "100000000, 100000001 // Laptop, Phone", "contoso_category", "100000000 // Hardware"
+```
+
+- Use one event handler per category. When two rules apply at the same time, an option must be in both.
+- The current choice always stays in the list, also when it does not fit anymore. Otherwise the field would look empty while it still has a value.
+- It never changes a value. Must the field become empty when the user changes the other column? Add `clearValue` to **On Change** of that column.
+- It works with the standard field and with Choice Buttons.
+
+## filterLookupBy
+
+Offers only rows in a lookup that have the same value as a column on the form.
+
+- **Event:** On Load
+- **Library:** `mdt_/formactions.js`
+- **Function:** `ModelDrivenToolkit.FormActions.filterLookupBy`
+- **Pass execution context as first parameter:** yes
+- **Table column dependencies:** the columns in `field` and `column`
+
+| Parameter | What to fill in | Example |
+| --- | --- | --- |
+| `field` | The logical name of the lookup column. This filters all fields of that column. For only one field, put the name of the section and a slash in front, as in `lockFieldWhen`. | `"contoso_contact"` |
+| `lookupColumn` | The logical name of a column **in the table of the lookup**. Does the lookup have more than one table? Then write the table in front: `contact.contoso_role`. The other tables are not filtered. | `"contoso_role"` |
+| `column` | The logical name of the column on the form to compare with: a choice, yes/no, lookup, text or number column. It may be hidden. | `"contoso_role"` |
+
+Offer only contacts with the same role as the role on the form.
+
+```text
+"contoso_contact", "contoso_role", "contoso_role"
+```
+
+- Is it about a relationship, such as contacts of the chosen account? Then first look at **Filter by related rows** in the properties of the lookup. That needs no Form Action.
+- When the column on the form is empty, the lookup is not filtered.
+- With a choice, both columns must use the same numbers, for example because they use the same global choice.
+- The filter comes on top of the filter of the view.
+- It never changes a value. Must the field become empty when the user changes the other column? Add `clearValue` to **On Change** of that column.
+
+## filterLookupWhen
+
+Offers only rows with some values in a lookup, when a column on the form has one of the values you list. Otherwise the lookup is not filtered.
+
+- **Event:** On Load
+- **Library:** `mdt_/formactions.js`
+- **Function:** `ModelDrivenToolkit.FormActions.filterLookupWhen`
+- **Pass execution context as first parameter:** yes
+- **Table column dependencies:** the columns in `field` and `when`
+
+| Parameter | What to fill in | Example |
+| --- | --- | --- |
+| `field` | The logical name of the lookup column. This filters all fields of that column. For only one field, put the name of the section and a slash in front, as in `lockFieldWhen`. | `"contoso_contact"` |
+| `lookupColumn` | The logical name of a column **in the table of the lookup**. Does the lookup have more than one table? Then write the table in front: `contact.contoso_role`. The other tables are not filtered. | `"contoso_role"` |
+| `lookupValues` | One or more values of that column, with a comma between them, in one pair of quotes. Use the number of a choice, 1 or 0 for yes/no, or a text. `me` is the current user. | `"100000001, 100000002 // Lawyer, Notary"` |
+| `when` | The condition: the logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden. | `"contoso_type"` |
+| `values` (one or more) | One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. | `"100000001 // Corporate"` |
+
+Offer only lawyers and notaries when the type is Contract.
+
+```text
+"contoso_contact", "contoso_role", "100000001, 100000002 // Lawyer, Notary", "contoso_type", "100000001 // Contract"
+```
+
+Offer only the projects of the current user when the type is Internal.
+
+```text
+"contoso_project", "ownerid", "me", "contoso_type", "100000002 // Internal"
+```
+
+- Must the filter always apply? Then do not use a rule: choose a view with that filter in the properties of the lookup.
+- When two rules apply at the same time, a row must fit both.
+- The filter comes on top of the filter of the view.
+- A choices column (multi-select) in the table of the lookup does not work.
+- It never changes a value. Must the field become empty when the user changes the other column? Add `clearValue` to **On Change** of that column.
 
 ## setValue
 

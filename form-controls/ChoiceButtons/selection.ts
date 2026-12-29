@@ -47,6 +47,17 @@ export const readOptions = ({ raw, attributes }: ChoiceProperty, withColors: boo
       ...(withColors && isHexColor(Color) && { color: Color }),
     }));
 
+/** A form loses the color of an option that a script removes and adds again, so it is remembered. */
+export const withKnownColors = (options: readonly Option[], known: Map<number, string>): Option[] =>
+  options.map((option) => {
+    const color = option.color ?? known.get(option.value);
+    if (color === undefined) {
+      return option;
+    }
+    known.set(option.value, color);
+    return { ...option, color };
+  });
+
 /** The selection after a click. A single choice can only be emptied when the column is optional. */
 export function select(
   selection: readonly number[],
