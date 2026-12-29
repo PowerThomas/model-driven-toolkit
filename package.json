@@ -6,7 +6,7 @@
   "scripts": {
     "prepare": "pcf-scripts refreshTypes",
     "build": "pcf-scripts build",
-    "build:form-actions": "node scripts/build-form-actions.mjs",
+    "build:scripts": "node scripts/build-scripts.mjs",
     "write:skill": "node scripts/write-skill-references.mjs",
     "clean": "pcf-scripts clean",
     "start": "pcf-scripts start watch",

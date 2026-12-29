@@ -21,8 +21,9 @@ You install only the modules that you need. Each one is its own solution.
 | ----------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | [**Custom Page Controls**](docs/maker-experience.md)  | Dialogs, side panes and more on custom pages        | [Latest release](https://github.com/PowerThomas/model-driven-toolkit/releases/latest)       |
 | [**Form Actions**](docs/form-actions.md) (preview)    | Form logic without code                             | [Pre-release](https://github.com/PowerThomas/model-driven-toolkit/releases)                 |
+| [**Command Actions**](docs/command-actions.md) (preview) | Open a page as a dialog from a button on the command bar | [Pre-release](https://github.com/PowerThomas/model-driven-toolkit/releases) |
 
-Buttons for the command bar and controls for forms are [planned](docs/modules.md).
+Controls for forms are [planned](docs/modules.md).
 
 ## Custom Page Controls
 

@@ -19,9 +19,9 @@ The [Engineering Standards](https://github.com/PowerThomas/engineering-standards
 
 A green check does not prove that a control works in the app. Test changes in a published model-driven app and describe what you tested in the pull request.
 
-### Form Actions and the skill
+### Form Actions, Command Actions and the skill
 
-`form-actions/catalog.json` describes every action. The reference files of the skill are generated from it and from the control manifests. After a change, run:
+`form-actions/catalog.json` and `command-actions/catalog.json` describe every action. The reference files of the skill are generated from it and from the control manifests. After a change, run:
 
 ```sh
 npm run write:skill
@@ -29,15 +29,16 @@ npm run write:skill
 
 The tests fail when these files are out of date, or when an action is missing in the catalog. Never change how an existing action behaves: makers have rules that depend on it. Add a new action instead.
 
-`npm run build:form-actions` writes the script to `out/form-actions/formactions.js`. The **Package Form Actions** workflow puts it in the solution. Never rename the script or the solution: every rule on a form points to them.
+`npm run build:scripts` writes the scripts to `out`. The **Package script modules** workflow puts them in their solutions. Never rename the script or the solution: every rule on a form points to them.
 
 ## Release
 
-Every module has its own version, workflow and release. Run the workflow on `main` with the release option checked. It builds the packages, sets the tag and creates the release.
+Every module has its own version, workflow and release. Run the workflow on `main` with the release option. It builds the packages, sets the tag and creates the release.
 
 | Module               | Set the version in                                                                                                       | Release notes                                      | Workflow                         |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- | -------------------------------- |
 | Custom Page Controls | `package.json`, `package-lock.json`, the control manifests and `solution/src/Other/Solution.xml`                         | `docs/releases/custom-page-controls-v<version>.md` | **Package Custom Page Controls** |
-| Form Actions         | `form-actions/solution/src/Other/Solution.xml`                                                                           | `docs/releases/form-actions-v<version>.md`         | **Package Form Actions**         |
+| Form Actions         | `form-actions/solution/src/Other/Solution.xml`                                                                           | `docs/releases/form-actions-v<version>.md`         | **Package script modules**         |
+| Command Actions         | `command-actions/solution/src/Other/Solution.xml`                                                                           | `docs/releases/command-actions-v<version>.md`         | **Package script modules**         |
 
-Form Actions is published as a pre-release, so Custom Page Controls stays the latest release.
+The script modules are published as pre-releases, so Custom Page Controls stays the latest release.

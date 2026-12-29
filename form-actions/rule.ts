@@ -1,12 +1,10 @@
+import { SettingError } from '../core/parameters';
 import { FormContext, FormEvent } from './form';
-
-/** A mistake in the settings of a rule. The message tells the maker how to fix it. */
-export class RuleError extends Error {}
 
 function formOf(event: FormEvent | undefined, action: string): FormContext {
   // Without the execution context there is no form to show a message on, so this one is thrown.
   if (typeof event?.getFormContext !== 'function') {
-    throw new RuleError(
+    throw new SettingError(
       `Form Actions, ${action}: select "Pass execution context as first parameter" in the event handler.`,
     );
   }
@@ -29,7 +27,7 @@ export function startRule(
     form.data.addOnLoad(apply);
     apply();
   } catch (error) {
-    if (!(error instanceof RuleError)) {
+    if (!(error instanceof SettingError)) {
       throw error;
     }
     const message = `Form Actions, ${action}: ${error.message}`;

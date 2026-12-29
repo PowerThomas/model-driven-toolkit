@@ -1,14 +1,14 @@
+import { SettingError, withoutNote } from '../core/parameters';
 import { choiceColumn, choiceNumbers, selectedNumbers } from './choice-column';
 import { FormContext, FormEvent, FormTab } from './form';
-import { withoutNote } from './parameters';
-import { RuleError, startRule } from './rule';
+import { startRule } from './rule';
 
 function findTab(form: FormContext, name: string | undefined): FormTab {
   const tabs = form.ui.tabs.get();
   const tab = tabs.find((candidate) => candidate.getName() === name);
   if (!tab) {
     const names = tabs.map((candidate) => `"${candidate.getName()}"`).join(', ');
-    throw new RuleError(
+    throw new SettingError(
       `there is no tab with the name "${name ?? ''}". The tabs on this form are ${names}.`,
     );
   }

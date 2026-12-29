@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import * as actions from '../form-actions';
 import type { FormColumn, FormEvent } from '../form-actions/form';
-import { withoutNote } from '../form-actions/parameters';
+import { withoutNote } from '../core/parameters';
 
 const TYPE_OPTIONS = [
   { text: '', value: -1 },

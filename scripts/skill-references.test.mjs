@@ -2,10 +2,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
+  commandActionsReference,
   controlsReference,
   formActionsReference,
   parameterText,
   readCatalog,
+  readCommandCatalog,
   readControls,
 } from './skill-references.mjs';
 
@@ -15,6 +17,11 @@ test('the skill references match the catalog and the manifests', () => {
   assert.equal(
     readFileSync('skills/model-driven-toolkit/references/form-actions.md', 'utf8'),
     formActionsReference(readCatalog()),
+    OUTDATED,
+  );
+  assert.equal(
+    readFileSync('skills/model-driven-toolkit/references/command-actions.md', 'utf8'),
+    commandActionsReference(readCommandCatalog()),
     OUTDATED,
   );
   assert.equal(
@@ -40,13 +47,27 @@ test('parameters are written in straight quotes', () => {
   assert.equal(parameterText(['tab_a', '1 Yes']), '"tab_a", "1 Yes"');
 });
 
-test('the solution contains the script that the catalog names', () => {
-  const { library } = readCatalog();
-  const solution = readFileSync('form-actions/solution/src/Other/Solution.xml', 'utf8');
-  const resource = readFileSync(
-    'form-actions/solution/src/WebResources/mdt_/formactions.js.data.xml',
-    'utf8',
-  );
-  assert.ok(solution.includes(`schemaName="${library}"`));
-  assert.ok(resource.includes(`<Name>${library}</Name>`));
+test('each solution contains the script that its catalog names', () => {
+  const modules = [
+    {
+      library: readCatalog().library,
+      solution: readFileSync('form-actions/solution/src/Other/Solution.xml', 'utf8'),
+      resource: readFileSync(
+        'form-actions/solution/src/WebResources/mdt_/formactions.js.data.xml',
+        'utf8',
+      ),
+    },
+    {
+      library: readCommandCatalog().library,
+      solution: readFileSync('command-actions/solution/src/Other/Solution.xml', 'utf8'),
+      resource: readFileSync(
+        'command-actions/solution/src/WebResources/mdt_/commandactions.js.data.xml',
+        'utf8',
+      ),
+    },
+  ];
+  for (const { library, solution, resource } of modules) {
+    assert.ok(solution.includes(`schemaName="${library}"`));
+    assert.ok(resource.includes(`<Name>${library}</Name>`));
+  }
 });
