@@ -8,6 +8,7 @@ Decided on 2026-12-29. Model-Driven Toolkit is the name of the whole. It consist
 | [Form Actions](form-actions.md)             | Forms                     | `ModelDrivenToolkitFormActions`         | Preview                                                                       |
 | [Command Actions](command-actions.md)       | Buttons on a command bar  | `ModelDrivenToolkitCommandActions`      | Preview                                                                       |
 | [Form Blocks](form-blocks.md)               | Forms, without a column   | `ModelDrivenToolkitFormBlocks`          | Preview                                                                       |
+| [Page Templates](page-templates.md)         | Custom pages              | None, you copy a template               | Preview                                                                       |
 | Form Controls                               | Fields on a form          | `ModelDrivenToolkitFormControls`        | [Planned](https://github.com/PowerThomas/model-driven-toolkit/issues/34)      |
 
 ## Rules
