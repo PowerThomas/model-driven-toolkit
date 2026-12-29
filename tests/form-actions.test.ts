@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import * as actions from '../form-actions';
-import type { FormColumn, FormEvent } from '../core/form/form';
+import type { EditableColumn, FormContext, FormEvent, FormField } from '../core/form/form';
 import { withoutNote } from '../core/parameters';
 
 const TYPE_OPTIONS = [
@@ -12,61 +12,127 @@ const TYPE_OPTIONS = [
   { text: 'Government', value: 100000002 },
 ];
 
-function column(type: string, value: unknown, options?: { text: string; value: number }[]) {
-  const handlers: (() => void)[] = [];
-  const fake: FormColumn = {
+type Handler = (event: FormEvent) => void;
+
+function field(name: string, place: string, disabled = false, tables?: string[]) {
+  let isDisabled = disabled;
+  const fake: FormField & { getAttribute(): unknown } = {
+    getName: () => name,
+    getDisabled: () => isDisabled,
+    setDisabled: (value) => {
+      isDisabled = value;
+    },
+    getParent: () => ({ getName: () => place }),
+    getAttribute: () => null,
+    ...(tables && { getEntityTypes: () => tables }),
+  };
+  return fake;
+}
+
+function column(
+  type: string,
+  value: unknown,
+  options?: { text: string; value: number }[],
+  fields: FormField[] = [],
+  name = '',
+) {
+  const handlers: Handler[] = [];
+  const event = { getEventSource: () => fake } as unknown as FormEvent;
+  const fake: EditableColumn = {
+    getName: () => name,
     getAttributeType: () => type,
     getValue: () => value,
-    addOnChange: (handler) => {
-      handlers.push(handler);
+    setValue: (next) => {
+      value = next;
     },
+    fireOnChange: () => {
+      handlers.forEach((handler) => {
+        handler(event);
+      });
+    },
+    addOnChange: (handler) => {
+      handlers.push(handler as Handler);
+    },
+    controls: { get: () => fields },
     ...(options && { getOptions: () => options }),
   };
   return {
     fake,
     change(next: unknown) {
       value = next;
-      handlers.forEach((handler) => {
-        handler();
-      });
+      fake.fireOnChange();
     },
   };
 }
 
-function form(columns: Record<string, FormColumn>) {
+const LOAD = {};
+const SAVE = { getSaveMode: () => 1 };
+
+function form(
+  columns: Record<string, EditableColumn>,
+  formType = 2,
+  sections: Record<string, FormField[]> = {},
+) {
   const known = new Map(Object.entries(columns));
   const visible = new Map<string, boolean>([
     ['tab_general', true],
     ['tab_financial', true],
   ]);
+  const visibleSections = new Map<string, boolean>();
   const notifications: string[] = [];
   const onLoad: (() => void)[] = [];
-  const event: FormEvent = {
-    getFormContext: () => ({
-      getAttribute: (name) => known.get(name) ?? null,
-      data: {
-        addOnLoad: (handler) => {
-          onLoad.push(handler);
-        },
+  const context: FormContext = {
+    getAttribute: (name) => known.get(name) ?? null,
+    data: {
+      addOnLoad: (handler) => {
+        onLoad.push(handler);
       },
-      ui: {
-        tabs: {
-          get: () =>
-            [...visible.keys()].map((name) => ({
-              getName: () => name,
-              setVisible: (isVisible: boolean) => {
-                visible.set(name, isVisible);
-              },
-            })),
-        },
-        setFormNotification: (message, level) => {
-          notifications.push(`${level} ${message}`);
-          return true;
-        },
+    },
+    ui: {
+      getFormType: () => formType,
+      tabs: {
+        get: () =>
+          [...visible.keys()].map((name) => ({
+            getName: () => name,
+            setVisible: (isVisible: boolean) => {
+              visible.set(name, isVisible);
+            },
+            sections: {
+              get: () =>
+                (name === 'tab_general' ? Object.entries(sections) : []).map(
+                  ([section, fields]) => ({
+                    getName: () => section.trim(),
+                    setVisible: (isVisible: boolean) => {
+                      visibleSections.set(section, isVisible);
+                    },
+                    controls: { get: () => [...fields, { getName: () => 'WebResource_help' }] },
+                  }),
+                ),
+            },
+          })),
       },
-    }),
+      setFormNotification: (message, level) => {
+        notifications.push(`${level} ${message}`);
+        return true;
+      },
+    },
   };
-  return { event, visible, notifications, onLoad };
+  const on = (source: unknown, args: unknown) =>
+    ({
+      getFormContext: () => context,
+      getEventSource: () => source,
+      getEventArgs: () => args,
+      getContext: () => ({ userSettings: { userId: '{ABC}', userName: 'Kim' } }),
+    }) as FormEvent;
+  return {
+    event: on({}, LOAD),
+    save: on({}, SAVE),
+    changeOf: (source: EditableColumn) => on(source, null),
+    visible,
+    visibleSections,
+    notifications,
+    onLoad,
+  };
 }
 
 const showTabWhen = (event: FormEvent, ...parameters: unknown[]) => {
@@ -194,6 +260,196 @@ test('an error that is not a mistake of the maker is not hidden', () => {
   assert.throws(() => {
     showTabWhen(page.event, 'tab_financial', 'contoso_type', '1');
   }, TypeError);
+});
+
+type Rule = (event: FormEvent, ...rest: unknown[]) => void;
+const run = (rule: Rule, event: FormEvent, ...parameters: unknown[]) => {
+  rule(event, ...parameters);
+};
+
+test('a section follows the choice', () => {
+  const type = column('optionset', 100000000, TYPE_OPTIONS);
+  const page = form({ contoso_type: type.fake }, 2, { sec_a: [], sec_b: [] });
+  run(actions.showSectionWhen, page.event, 'sec_a', 'contoso_type', '100000001');
+  assert.equal(page.visibleSections.get('sec_a'), false);
+  type.change(100000001);
+  assert.equal(page.visibleSections.get('sec_a'), true);
+  assert.equal(page.visibleSections.has('sec_b'), false);
+});
+
+test('a column that is on the form three times can be locked everywhere or in one place', () => {
+  const fields = [
+    field('contoso_note', 'sec_a'),
+    field('contoso_note1', 'sec_b'),
+    field('header_contoso_note', 'other'),
+  ];
+  const locked = () => fields.map((item) => item.getDisabled());
+  const note = column('string', 'x', undefined, fields, 'contoso_note');
+  const type = column('optionset', 100000001, TYPE_OPTIONS);
+  const page = form({ contoso_note: note.fake, contoso_type: type.fake }, 2, {
+    sec_a: [fields[0]],
+    sec_b: [fields[1]],
+  });
+  run(actions.lockFieldWhen, page.event, 'sec_b/contoso_note', 'contoso_type', '100000001');
+  assert.deepEqual(locked(), [false, true, false]);
+  run(actions.lockFieldWhen, page.event, 'header/contoso_note', 'contoso_type', '100000002');
+  assert.deepEqual(locked(), [false, true, false]);
+  type.change(100000002);
+  assert.deepEqual(locked(), [false, false, true]);
+  run(actions.lockFieldWhen, page.event, 'contoso_note', 'contoso_type', '100000002');
+  assert.deepEqual(locked(), [true, true, true]);
+  type.change(null);
+  assert.deepEqual(locked(), [false, false, false]);
+});
+
+test('a field opens only when no rule locks it, and never when it was read-only already', () => {
+  const open = field('contoso_note', 'sec_a');
+  const readOnly = field('contoso_total', 'sec_a', true);
+  const type = column('optionset', 100000001, TYPE_OPTIONS);
+  const done = column('boolean', true);
+  const page = form({ contoso_type: type.fake, contoso_done: done.fake }, 2, {
+    sec_a: [open, readOnly],
+  });
+  run(actions.lockSectionWhen, page.event, 'sec_a', 'contoso_type', '100000001');
+  run(actions.lockSectionWhen, page.event, 'sec_a', 'contoso_done', '1 // Yes');
+  type.change(100000000);
+  assert.equal(open.getDisabled(), true);
+  done.change(false);
+  assert.equal(open.getDisabled(), false);
+  assert.equal(readOnly.getDisabled(), true);
+  assert.deepEqual(page.notifications, []);
+});
+
+function filled(type: string, text: string, options?: typeof TYPE_OPTIONS, fields?: FormField[]) {
+  const target = column(type, null, options, fields, 'contoso_target');
+  const page = form({ contoso_target: target.fake });
+  run(actions.setValue, page.save, 'contoso_target', text);
+  assert.deepEqual(page.notifications, []);
+  return target.fake.getValue();
+}
+
+test('a value gets the type of the column', () => {
+  assert.equal(filled('optionset', '100000001 // Corporate', TYPE_OPTIONS), 100000001);
+  assert.deepEqual(
+    filled('multiselectoptionset', '100000001, 100000002 // Corporate, Government', TYPE_OPTIONS),
+    [100000001, 100000002],
+  );
+  assert.equal(filled('boolean', '1 // Yes'), true);
+  assert.equal(filled('string', 'See https://contoso.com'), 'See https://contoso.com');
+  assert.equal(filled('money', '1250.50'), 1250.5);
+  assert.deepEqual(filled('datetime', '2027-01-31'), new Date(2027, 0, 31));
+  const today = new Date();
+  assert.deepEqual(
+    filled('datetime', 'today + 14 // two weeks'),
+    new Date(today.getFullYear(), today.getMonth(), today.getDate() + 14),
+  );
+  assert.ok(Number(filled('datetime', 'now')) - Number(today) < 1000);
+  assert.deepEqual(
+    filled('lookup', 'me', undefined, [field('ownerid', 'a', false, ['systemuser', 'team'])]),
+    [{ id: '{ABC}', name: 'Kim', entityType: 'systemuser' }],
+  );
+});
+
+test('opening an existing or closed record changes nothing', () => {
+  for (const [formType, expected] of [
+    [1, 'New'],
+    [2, 'Old'],
+    [3, 'Old'],
+    [4, 'Old'],
+  ] as const) {
+    const target = column('string', 'Old', undefined, [], 'contoso_target');
+    const page = form({ contoso_target: target.fake }, formType);
+    run(actions.setValue, page.event, 'contoso_target', 'New');
+    assert.equal(target.fake.getValue(), expected);
+  }
+});
+
+test('an action runs at its own moment, and only when its condition is true', () => {
+  const type = column('optionset', 100000000, TYPE_OPTIONS, [], 'contoso_type');
+  const note = column('string', 'Old', undefined, [], 'contoso_note');
+  const other = column('string', 'Old', undefined, [], 'contoso_other');
+  const page = form({
+    contoso_type: type.fake,
+    contoso_note: note.fake,
+    contoso_other: other.fake,
+  });
+  const event = page.changeOf(type.fake);
+  type.fake.addOnChange(() => {
+    run(actions.setValueWhen, event, 'contoso_note', 'New', 'contoso_type', '100000001');
+    run(actions.clearValueWhen, event, 'contoso_note', 'contoso_type', '100000002');
+  });
+  assert.equal(note.fake.getValue(), 'Old');
+  type.change(100000001);
+  assert.equal(note.fake.getValue(), 'New');
+  type.change(100000000);
+  assert.equal(note.fake.getValue(), 'New');
+  type.change(100000002);
+  assert.equal(note.fake.getValue(), null);
+  run(actions.clearValue, page.save, 'contoso_type', 'contoso_other');
+  assert.deepEqual([type.fake.getValue(), other.fake.getValue()], [null, null]);
+});
+
+test('rules that start each other stop, and an equal value starts nothing', () => {
+  const left = column('integer', 0, undefined, [], 'contoso_left');
+  const right = column('integer', 0, undefined, [], 'contoso_right');
+  const page = form({ contoso_left: left.fake, contoso_right: right.fake });
+  let count = 0;
+  left.fake.addOnChange(() => {
+    count += 1;
+    run(actions.setValue, page.changeOf(left.fake), 'contoso_right', String(count));
+  });
+  right.fake.addOnChange(() => {
+    count += 1;
+    run(actions.setValue, page.changeOf(right.fake), 'contoso_left', String(count));
+  });
+  run(actions.setValue, page.save, 'contoso_left', '50');
+  assert.equal(count, 2);
+  run(actions.setValue, page.save, 'contoso_left', '50');
+  assert.equal(count, 2);
+});
+
+const newMistakes: [Rule, 'event' | 'save', unknown[], RegExp][] = [
+  [actions.showSectionWhen, 'save', ['sec_a'], /move this event handler to On Load/],
+  [actions.showSectionWhen, 'event', ['sec_x'], /The sections on this form are "sec_a", "sec_b"/],
+  [actions.showSectionWhen, 'event', ['sec_b'], /more than one section/],
+  [actions.lockFieldWhen, 'event', ['sec_x/contoso_note'], /no section with the name "sec_x"/],
+  [actions.lockFieldWhen, 'event', ['header/contoso_note'], /has no field in "header"/],
+  [actions.setValue, 'save', ['contoso_note'], /second value must be the new value/],
+  [actions.setValue, 'save', ['contoso_note', 'x', 'contoso_type'], /Use setValueWhen/],
+  [actions.setValue, 'save', ['contoso_note', 'x'.repeat(11)], /allows 10 characters/],
+  [actions.setValue, 'save', ['contoso_total', '1,250'], /must be a number/],
+  [actions.setValue, 'save', ['contoso_total', '1.5'], /whole number/],
+  [actions.setValue, 'save', ['contoso_total', '500'], /allows 0 to 100/],
+  [actions.setValue, 'save', ['contoso_date', '2027-02-31'], /must be "today"/],
+  [actions.setValue, 'save', ['contoso_date', 'tomorrow'], /must be "today"/],
+  [actions.setValue, 'save', ['contoso_account', 'me'], /can only get "me"/],
+  [actions.setValue, 'save', ['statecode', '1'], /cannot fill in the column "statecode"/],
+  [actions.setValueWhen, 'save', ['contoso_note', 'x'], /third value must be the logical name/],
+  [actions.clearValue, 'save', ['contoso_done'], /cannot be empty\. Use setValue/],
+  [actions.clearValue, 'save', [], /first value must be the logical name/],
+];
+
+test('a mistake changes nothing and tells how to fix it', (context) => {
+  context.mock.method(console, 'error', () => undefined);
+  for (const [rule, moment, parameters, expected] of newMistakes) {
+    const columns = {
+      contoso_note: column('string', 'Old', undefined, [field('contoso_note', 'sec_a')]).fake,
+      contoso_total: column('integer', 1).fake,
+      contoso_date: column('datetime', null).fake,
+      contoso_account: column('lookup', null, undefined, [field('a', 'b', false, ['account'])])
+        .fake,
+      contoso_done: column('boolean', false, undefined, [], 'contoso_done').fake,
+      statecode: column('optionset', 0, undefined, [], 'statecode').fake,
+    };
+    columns.contoso_note.getMaxLength = () => 10;
+    columns.contoso_total.getMin = () => 0;
+    columns.contoso_total.getMax = () => 100;
+    const page = form(columns, 2, { sec_a: [], sec_b: [], 'sec_b ': [] });
+    run(rule, moment === 'save' ? page.save : page.event, ...parameters);
+    assert.equal(page.notifications.length, 1, String(expected));
+    assert.match(page.notifications[0], expected);
+    assert.equal(columns.contoso_note.getValue(), 'Old');
+  }
 });
 
 test('the catalog describes exactly the functions that exist', () => {

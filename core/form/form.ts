@@ -7,15 +7,43 @@ export interface FormColumn {
   getOptions?(): { text: string; value: number }[];
 }
 
+/** A column that a rule can fill in. A column can be on the form more than once. */
+export interface EditableColumn extends FormColumn {
+  getName(): string;
+  setValue(value: unknown): void;
+  fireOnChange(): void;
+  controls: { get(): FormField[] };
+  getMaxLength?(): number;
+  getMin?(): number;
+  getMax?(): number;
+}
+
+export interface FormField {
+  getName(): string;
+  getDisabled(): boolean;
+  setDisabled(isDisabled: boolean): void;
+  getParent(): { getName(): string } | null;
+  /** Only the field of a lookup column has tables. */
+  getEntityTypes?(): string[];
+}
+
+export interface FormSection {
+  getName(): string;
+  setVisible(isVisible: boolean): void;
+  controls: { get(): Partial<FormField & { getAttribute(): unknown }>[] };
+}
+
 export interface FormTab {
   getName(): string;
   setVisible(isVisible: boolean): void;
+  sections: { get(): FormSection[] };
 }
 
 export interface FormContext {
-  getAttribute(name: string): FormColumn | null;
+  getAttribute(name: string): EditableColumn | null;
   data: { addOnLoad(handler: () => void): void };
   ui: {
+    getFormType(): number;
     tabs: { get(): FormTab[] };
     setFormNotification(message: string, level: string, id: string): boolean;
   };
@@ -23,4 +51,9 @@ export interface FormContext {
 
 export interface FormEvent {
   getFormContext(): FormContext;
+  /** On Change: the column. */
+  getEventSource(): { getAttributeType?: unknown } | null;
+  /** On Save: an object with the way of saving. */
+  getEventArgs(): { getSaveMode?: unknown } | null;
+  getContext(): { userSettings: { userId: string; userName: string } };
 }

@@ -1,6 +1,6 @@
 ---
 name: model-driven-toolkit
-description: Sets up the Model-Driven Toolkit in Power Apps. Use it to show or hide a tab on a model-driven form based on a choice, to show a message, an empty state or process steps on a model-driven form, to show the options of a choice column as buttons, to start with a ready-made custom page for an approval, to open a custom page or generative page as a dialog from a command bar button, or to give a custom page the native lookup window, side panes, dialogs, an answer from a dialog, a progress indicator or a file download.
+description: Sets up the Model-Driven Toolkit in Power Apps. Use it to show, hide or lock a tab, section or field on a model-driven form, to fill in or empty a column when a form opens, a column changes or the user saves, to show a message, an empty state or process steps on a model-driven form, to show the options of a choice column as buttons, to start with a ready-made custom page for an approval, to open a custom page or generative page as a dialog from a command bar button, or to give a custom page the native lookup window, side panes, dialogs, an answer from a dialog, a progress indicator or a file download.
 ---
 
 # Model-Driven Toolkit
@@ -9,14 +9,17 @@ The toolkit replaces custom code with settings. Your job is to fill in those set
 
 ## Choose the right part
 
-1. Can the platform do it? Use that: a business rule on a form, Power Fx on a custom page.
-2. Is there a part of the toolkit for it? Use that.
-3. Does one wish need both, such as a tab that only shows for contracts and a contract number that is then required? Use the toolkit for the tab, and give the maker the steps for the business rule.
-4. Is there nothing? Say so. Offer custom code as a separate choice, and do not present it as part of the toolkit.
+1. Must it also apply outside the form, for an import, a flow or another app? Then the form is the wrong place. See [Where the logic runs](#where-the-logic-runs).
+2. On a custom page: can Power Fx do it? Use that.
+3. On a form: choose between a business rule and a Form Action with the [table below](#business-rule-or-form-action). Do not choose a business rule only because it is possible.
+4. Does one wish need both, such as a tab that only shows for contracts and a contract number that is then required? Use the toolkit for the tab, and give the maker the steps for the business rule.
+5. Is there nothing? Say so. Offer custom code as a separate choice, and do not present it as part of the toolkit.
 
 | The maker wants                                            | Use                                             |
 | ---------------------------------------------------------- | ----------------------------------------------- |
-| Show a tab on a form when a choice has a value             | Form Action `showTabWhen`                       |
+| Show a tab or section on a form when a choice has a value  | Form Action `showTabWhen` or `showSectionWhen`  |
+| Lock a field or section when a choice has a value          | Form Action `lockFieldWhen` or `lockSectionWhen` |
+| Fill in or empty a column when something happens on a form | Form Action `setValue`, `setValueWhen`, `clearValue` or `clearValueWhen` |
 | Show a message, an explanation or an empty state on a form | Form Block Message Bar or Empty State |
 | Show where a record is in a process, on a form             | Form Block Stepper |
 | Show the options of a choice column as buttons | Form Control Choice Buttons |
@@ -43,6 +46,27 @@ If a module is missing, say which package the maker has to import.
 
 Never invent a function, parameter or property. Only what is in the references exists.
 
+### Where the logic runs
+
+Form Actions and business rules for a form run in the browser of the user. They help the user, but they do not protect the data. Ask the maker when it is not clear.
+
+| It must apply | Use |
+| --- | --- |
+| Only for the user on the form | A business rule or a Form Action |
+| Always, before the record is saved | A business rule with the scope Entity, a real-time workflow or a plug-in |
+| Always, and a moment later is fine | A Power Automate flow. Microsoft advises it instead of a classic background workflow |
+
+The toolkit has nothing for the server. Say so, and explain which of these fits.
+
+### Business rule or Form Action
+
+A business rule has no trigger: it runs when the form opens and after a change. A Form Action runs at the event that the maker chooses.
+
+- **Business rule:** make a column required, show an error and stop saving, use several conditions or a formula, or show and lock a few separate columns based on their current values.
+- **Form Action:** show a tab or section, lock a whole section, lock one of several fields of the same column, use a choices column, do something only on change or on save, or fill in today, now or the current user.
+- Does a business rule need extra conditions only to stop it from running at the wrong moment, or does it become long? Use Form Actions, one event handler for each step.
+- Is there already a business rule for the same column, tab or section? Change that one, or replace it. Do not let both change the same thing.
+
 ## Form Actions
 
 Read [references/form-actions.md](references/form-actions.md) for the functions and their parameters.
@@ -53,16 +77,21 @@ Form Actions are a preview in their own solution, `ModelDrivenToolkitFormActions
 
 Look these up. Do not guess them.
 
-- The **name** of the tab, not the label. A tab can have no name; then give it one, such as `tab_financial`. In the form XML this is the attribute `name` of `tab`.
+- The **name** of the tab or section, not the label. It can have no name; then give it one, such as `tab_financial`. In the form XML this is the attribute `name` of `tab` or `section`.
 - The **logical name** and the type of the column. The column must be on the form. It may be hidden.
 - The **number and label** of every choice.
-- The event handlers that are already on the form. If one already changes the same tab, change that one or ask.
+- The event handlers that are already on the form. If one already changes the same thing, change that one or ask.
+- The **moment**, for an action: when the user changes a column, saves, or starts a new record.
 
 ### Write the rule
 
-- One rule is one event handler on **On Load** of the form. Do not add a handler to the column: the rule follows its changes.
+- `showTabWhen`, `showSectionWhen`, `lockFieldWhen` and `lockSectionWhen` are rules. One rule is one event handler on **On Load** of the form. Do not add a handler to the column: the rule follows its changes.
+- `setValue`, `setValueWhen`, `clearValue` and `clearValueWhen` are actions. Put one on the event that must start it: **On Change** of a column, **On Save**, or **On Load**. On Load only runs for a new record.
+- Do not use On Load to correct existing records. That is a job for the server or a one-time update.
+- One event handler does one thing. For more steps at the same moment, add more event handlers.
+- Is the column on the form more than once, and must only one field be locked? Use `section/column`, or `header/column`.
 - Pass the execution context as first parameter.
-- Add the column of the rule to **Table Column Dependencies** of On Load. This locks the column, so nobody removes it from the form by accident. When a rule changes to another column, update the dependency too. Keep columns that other rules or scripts use.
+- Add every column that the rule uses to **Table Column Dependencies** of the event. This locks the column, so nobody removes it from the form by accident. When a rule changes to another column, update the dependency too. Keep columns that other rules or scripts use.
 - Put every value in straight quotes, with a comma between the values. A value without quotes also stops other rules on the form.
 - Write a choice as its number, with the label as a note: `"100000001 // Corporate"`. Everything after a space and `//` is a note that the rule does not use. Notes are optional for a maker, but always add them for choices.
 - Write notes in the base language of the environment. When you change a rule, check that its notes are still right.
@@ -85,19 +114,21 @@ If you can edit the form XML, this is one rule. Every ID is a new GUID. Keep all
 </events>
 ```
 
+For a column, the event is `<event name="onchange" application="false" active="false" attribute="contoso_phase">`. For saving, it is `<event name="onsave" application="false" active="false">`. The handlers are the same.
+
 `formLibraries` and `events` are children of `form`, after `tabs` and `header`. Work in an unmanaged solution, keep a copy of the form XML, and publish the table after the change.
 
-If you cannot edit the form, give the maker the steps: **Events** > **On Load** > **Event Handler**, then the library, the function, the check box for the execution context and the line with parameters. After that, **Table Column Dependencies** with the column.
+If you cannot edit the form, give the maker the steps: select the form or the column, then **Events** > the event > **Event Handler**, then the library, the function, the check box for the execution context and the line with parameters. After that, **Table Column Dependencies** with the column.
 
 ### Check the rule
 
-Open a record in the published app, not only in the form designer. Try a matching value, another value and an empty value. A yellow message that starts with "Form Actions" tells what to fix.
+Open a record in the published app, not only in the form designer. Try a matching value, another value and an empty value. For an action, also check that opening an existing record changes nothing. A yellow message that starts with "Form Actions" tells what to fix.
 
 Tell the maker:
 
-- the rule in one sentence, and where to change it: the event handler on **On Load**;
-- that a hidden tab is not security;
-- that a required column that is only on the hidden tab does not stop saving.
+- the rule in one sentence, and where to change it: the event and the event handler;
+- that it only works on this form: a hidden tab or a locked field is not security, and imports and flows do not run it;
+- that a required column that is only on a hidden tab or section does not stop saving.
 
 ## Form Blocks
 

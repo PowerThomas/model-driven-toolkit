@@ -3,6 +3,37 @@
 
 **Notes.** Everything after a space and // is a note. Notes are optional and the action does not use them. Use them for the label of a choice.
 
+**Rules that are always right.** Put them on **On Load** of the form. They follow every change of their column by themselves.
+
+| Function | What it does |
+| --- | --- |
+| `showTabWhen` | Shows a tab when a column has one of the values you list. Otherwise the tab is hidden. |
+| `showSectionWhen` | Shows a section when a column has one of the values you list. Otherwise the section is hidden. |
+| `lockFieldWhen` | Makes a field read-only when a column has one of the values you list. Otherwise the user can change it. |
+| `lockSectionWhen` | Makes every field of a section read-only when a column has one of the values you list. Otherwise the user can change them. |
+
+**Actions at one moment.** The event you choose is the trigger: **On Change** of a column, **On Save**, or **On Load** for a new record.
+
+| Function | What it does |
+| --- | --- |
+| `setValue` | Fills in a column, at the moment you choose. |
+| `setValueWhen` | Fills in a column at the moment you choose, but only when another column has one of the values you list. |
+| `clearValue` | Empties one or more columns, at the moment you choose. |
+| `clearValueWhen` | Empties a column at the moment you choose, but only when another column has one of the values you list. |
+
+## Values
+
+| Column | What to fill in | Example |
+| --- | --- | --- |
+| Choice, status reason | The number | `"100000001 // Corporate"` |
+| Choices | One or more numbers with a comma. They replace the current options | `"100000001, 100000002 // Corporate, Government"` |
+| Yes/no | 1 or 0 | `"1 // Yes"` |
+| Text | The text | `"Sent to the customer"` |
+| Number, currency | A number with a point, without thousand separators | `"1250.50"` |
+| Date | `today`, a number of days from today, or a fixed date | `"today + 14 // two weeks"` |
+| Date and time | The same, or `now` | `"now"` |
+| Lookup to a user, owner | Only `me`, the current user | `"me"` |
+
 ## showTabWhen
 
 Shows a tab when a column has one of the values you list. Otherwise the tab is hidden.
@@ -11,7 +42,7 @@ Shows a tab when a column has one of the values you list. Otherwise the tab is h
 - **Library:** `mdt_/formactions.js`
 - **Function:** `ModelDrivenToolkit.FormActions.showTabWhen`
 - **Pass execution context as first parameter:** yes
-- **Table column dependencies:** the column in `column`
+- **Table column dependencies:** the columns in `column`
 
 | Parameter | What to fill in | Example |
 | --- | --- | --- |
@@ -42,3 +73,207 @@ Show the tab Delivery when Needs delivery is yes.
 - Use one rule per tab. Two rules for the same tab overrule each other.
 - Do not combine it with a script or business rule that changes the same tab.
 - A required column that is only on a hidden tab does not stop the user from saving. The column stays empty.
+
+## showSectionWhen
+
+Shows a section when a column has one of the values you list. Otherwise the section is hidden.
+
+- **Event:** On Load
+- **Library:** `mdt_/formactions.js`
+- **Function:** `ModelDrivenToolkit.FormActions.showSectionWhen`
+- **Pass execution context as first parameter:** yes
+- **Table column dependencies:** the columns in `column`
+
+| Parameter | What to fill in | Example |
+| --- | --- | --- |
+| `section` | The name of the section. This is **Name** in the properties of the section, not the label. | `"sec_delivery"` |
+| `column` | The logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden. | `"contoso_type"` |
+| `values` (one or more) | One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. | `"100000001 // Corporate"` |
+
+Show the section Delivery when Needs delivery is yes.
+
+```text
+"sec_delivery", "contoso_needsdelivery", "1 // Yes"
+```
+
+- An empty column hides the section.
+- With a choices column, one matching option is enough.
+- Use one rule per section. Two rules for the same section overrule each other.
+- Is the tab of the section hidden? Then the section stays hidden too.
+- A required column that is only on a hidden section does not stop the user from saving. The column stays empty.
+
+## lockFieldWhen
+
+Makes a field read-only when a column has one of the values you list. Otherwise the user can change it.
+
+- **Event:** On Load
+- **Library:** `mdt_/formactions.js`
+- **Function:** `ModelDrivenToolkit.FormActions.lockFieldWhen`
+- **Pass execution context as first parameter:** yes
+- **Table column dependencies:** the columns in `field` and `column`
+
+| Parameter | What to fill in | Example |
+| --- | --- | --- |
+| `field` | The logical name of the column to lock. This locks all fields of that column. Is the column on the form more than once? Put the name of the section and a slash in front to lock only that field: `sec_delivery/contoso_address`. Use `header/` for the field in the header. | `"contoso_address"` |
+| `column` | The logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden. | `"contoso_type"` |
+| `values` (one or more) | One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. | `"100000001 // Corporate"` |
+
+Lock the address when the phase is Sent.
+
+```text
+"contoso_address", "contoso_phase", "100000002 // Sent"
+```
+
+Lock only the address in the section Delivery. The other address fields stay open.
+
+```text
+"sec_delivery/contoso_address", "contoso_phase", "100000002 // Sent"
+```
+
+- Two rules may lock the same field. It opens again when no rule locks it.
+- A field that is read-only in the form designer stays read-only.
+- It is not security. Use column security to protect data.
+- A rule can still fill in a locked field, and the value is saved.
+
+## lockSectionWhen
+
+Makes every field of a section read-only when a column has one of the values you list. Otherwise the user can change them.
+
+- **Event:** On Load
+- **Library:** `mdt_/formactions.js`
+- **Function:** `ModelDrivenToolkit.FormActions.lockSectionWhen`
+- **Pass execution context as first parameter:** yes
+- **Table column dependencies:** the columns in `column`
+
+| Parameter | What to fill in | Example |
+| --- | --- | --- |
+| `section` | The name of the section, not the label. | `"sec_order"` |
+| `column` | The logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden. | `"contoso_type"` |
+| `values` (one or more) | One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. | `"100000001 // Corporate"` |
+
+Lock the section Order when the phase is Approved or Rejected.
+
+```text
+"sec_order", "contoso_phase", "100000002 // Approved", "100000003 // Rejected"
+```
+
+- It does not lock subgrids and web resources.
+- Do not put the column of the rule in the same section, unless the user may not undo the choice.
+- Two rules may lock the same field. It opens again when no rule locks it.
+- A field that is read-only in the form designer stays read-only.
+
+## setValue
+
+Fills in a column, at the moment you choose.
+
+- **Event:** On Change of a column, On Save, or On Load
+- **Library:** `mdt_/formactions.js`
+- **Function:** `ModelDrivenToolkit.FormActions.setValue`
+- **Pass execution context as first parameter:** yes
+- **Table column dependencies:** the columns in `column`
+
+| Parameter | What to fill in | Example |
+| --- | --- | --- |
+| `column` | The logical name of the column to fill in. It must be on the form. It may be hidden or read-only. | `"contoso_enddate"` |
+| `value` | The new value. See **Values** at the top of this page. | `"today"` |
+
+Fill in today when the user chooses another phase. Event: On Change of `contoso_phase`.
+
+```text
+"contoso_phasedate", "today"
+```
+
+Fill in the current user on a new record. Event: On Load.
+
+```text
+"contoso_requestedby", "me // Current user"
+```
+
+- On Load, it only runs for a new record. Otherwise opening an existing record would change it.
+- It replaces a value that is already there. Is the default always the same? Then set the default in the column itself.
+- Other rules that follow the column also run. A column that is already being changed by a rule is skipped, so rules cannot keep starting each other.
+- On Change also runs when the server changed the column during saving.
+
+## setValueWhen
+
+Fills in a column at the moment you choose, but only when another column has one of the values you list.
+
+- **Event:** On Change of a column, On Save, or On Load
+- **Library:** `mdt_/formactions.js`
+- **Function:** `ModelDrivenToolkit.FormActions.setValueWhen`
+- **Pass execution context as first parameter:** yes
+- **Table column dependencies:** the columns in `column` and `when`
+
+| Parameter | What to fill in | Example |
+| --- | --- | --- |
+| `column` | The logical name of the column to fill in. It must be on the form. It may be hidden or read-only. | `"contoso_enddate"` |
+| `value` | The new value. See **Values** at the top of this page. | `"today"` |
+| `when` | The condition: the logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden. | `"contoso_type"` |
+| `values` (one or more) | One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. | `"100000001 // Corporate"` |
+
+Fill in the end date when the user chooses the phase Completed. Event: On Change of `contoso_phase`.
+
+```text
+"contoso_enddate", "today", "contoso_phase", "100000003 // Completed"
+```
+
+Set the priority to High when the type becomes Complaint. Event: On Change of `contoso_type`.
+
+```text
+"contoso_priority", "100000002 // High", "contoso_type", "100000004 // Complaint"
+```
+
+- The condition is only checked at that moment. Nothing is undone when it is no longer true.
+- On Load, it only runs for a new record. Otherwise opening an existing record would change it.
+- Other rules that follow the column also run. A column that is already being changed by a rule is skipped, so rules cannot keep starting each other.
+
+## clearValue
+
+Empties one or more columns, at the moment you choose.
+
+- **Event:** On Change of a column, On Save, or On Load
+- **Library:** `mdt_/formactions.js`
+- **Function:** `ModelDrivenToolkit.FormActions.clearValue`
+- **Pass execution context as first parameter:** yes
+- **Table column dependencies:** the columns in `columns`
+
+| Parameter | What to fill in | Example |
+| --- | --- | --- |
+| `columns` (one or more) | The logical name of one or more columns to empty. They must be on the form. They may be hidden or read-only. | `"contoso_subtype"` |
+
+Empty the subtype when the user changes the type. Event: On Change of `contoso_type`.
+
+```text
+"contoso_subtype"
+```
+
+- A yes/no column cannot be empty. Use `setValue`.
+- On Load, it only runs for a new record. Otherwise opening an existing record would change it.
+- Other rules that follow the column also run. A column that is already being changed by a rule is skipped, so rules cannot keep starting each other.
+
+## clearValueWhen
+
+Empties a column at the moment you choose, but only when another column has one of the values you list.
+
+- **Event:** On Change of a column, On Save, or On Load
+- **Library:** `mdt_/formactions.js`
+- **Function:** `ModelDrivenToolkit.FormActions.clearValueWhen`
+- **Pass execution context as first parameter:** yes
+- **Table column dependencies:** the columns in `column` and `when`
+
+| Parameter | What to fill in | Example |
+| --- | --- | --- |
+| `column` | The logical name of the column to empty. It must be on the form. It may be hidden or read-only. | `"contoso_deliverydate"` |
+| `when` | The condition: the logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden. | `"contoso_type"` |
+| `values` (one or more) | One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. | `"100000001 // Corporate"` |
+
+Empty the delivery date when the user sets Needs delivery to no. Event: On Change of `contoso_needsdelivery`.
+
+```text
+"contoso_deliverydate", "contoso_needsdelivery", "0 // No"
+```
+
+- A yes/no column cannot be empty. Use `setValueWhen`.
+- The condition is only checked at that moment.
+- On Load, it only runs for a new record. Otherwise opening an existing record would change it.
+- Other rules that follow the column also run. A column that is already being changed by a rule is skipped, so rules cannot keep starting each other.

@@ -15,7 +15,7 @@ export const parameterText = (values) => values.map((value) => `"${value}"`).joi
 /** Every column that a rule reads must stay on the form. */
 const columnParameters = (action) =>
   action.parameters
-    .filter((parameter) => parameter.kind === 'column')
+    .filter((parameter) => ['column', 'field'].includes(parameter.kind))
     .map((parameter) => code(parameter.name))
     .join(' and ');
 
@@ -29,7 +29,7 @@ function actionSection(catalog, action) {
     `- **Library:** ${code(catalog.library)}`,
     `- **Function:** ${code(`${catalog.namespace}.${action.name}`)}`,
     '- **Pass execution context as first parameter:** yes',
-    `- **Table column dependencies:** the column in ${columnParameters(action)}`,
+    `- **Table column dependencies:** the columns in ${columnParameters(action)}`,
     '',
     ...table(
       ['Parameter', 'What to fill in', 'Example'],
@@ -41,7 +41,7 @@ function actionSection(catalog, action) {
     ),
     '',
     ...action.examples.flatMap((example) => [
-      example.sentence,
+      example.event ? `${example.sentence} Event: ${example.event}.` : example.sentence,
       '',
       '```text',
       parameterText(example.parameters),
@@ -121,6 +121,24 @@ export function formActionsReference(catalog) {
     '# Form Actions reference',
     '',
     `**Notes.** ${catalog.notes}`,
+    ...catalog.groups.flatMap(({ title, text, event }) => [
+      '',
+      `**${title}.** ${text}`,
+      '',
+      ...table(
+        ['Function', 'What it does'],
+        catalog.actions
+          .filter((action) => (action.event === 'On Load') === (event === 'On Load'))
+          .map((action) => [code(action.name), action.summary]),
+      ),
+    ]),
+    '',
+    '## Values',
+    '',
+    ...table(
+      ['Column', 'What to fill in', 'Example'],
+      catalog.values.map(([column, text, example]) => [column, text, code(`"${example}"`)]),
+    ),
     ...catalog.actions.flatMap((action) => ['', ...actionSection(catalog, action)]),
   ].join('\n')}\n`;
 }

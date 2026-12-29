@@ -8,9 +8,10 @@ const quote = (text: string) => `"${text}"`;
 export function choiceColumn<TColumn extends FormColumn>(
   form: { getAttribute(name: string): TColumn | null },
   name: string | undefined,
+  position = 'second',
 ): TColumn {
   if (!name) {
-    throw new SettingError('the second value must be the logical name of a column.');
+    throw new SettingError(`the ${position} value must be the logical name of a column.`);
   }
   const column = form.getAttribute(name);
   if (!column) {
