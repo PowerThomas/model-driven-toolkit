@@ -1,5 +1,5 @@
 import { SettingError } from '../core/parameters';
-import { FormContext, FormEvent } from './form';
+import { FormContext, FormEvent } from '../core/form/form';
 
 function formOf(event: FormEvent | undefined, action: string): FormContext {
   // Without the execution context there is no form to show a message on, so this one is thrown.

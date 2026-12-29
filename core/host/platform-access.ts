@@ -1,4 +1,5 @@
 import { isNotImplemented } from '../operation-error';
+import { HostForm, HostSettings } from './host-form';
 import { PaneCollection, Platform } from './platform';
 
 /**
@@ -12,6 +13,8 @@ import { PaneCollection, Platform } from './platform';
  * - Dialogs: Client API first. The PCF method is undocumented and used only if it is absent.
  * - Command Actions run as a normal script in the app, where the Client API is supported.
  * - Closing a dialog, side panes and progress: Client API, because no PCF equivalent exists.
+ * - Form Blocks are web resources. They reach the form through the page around them, which is the
+ *   route that Microsoft documents for this and keeps: parent.Xrm.Page.
  */
 interface ClientApi {
   Navigation?: Pick<
@@ -91,4 +94,18 @@ export function resolvePlatform({ navigation, utils }: HostContext): Platform {
     closeProgress: bind(Utility, (api) => api.closeProgressIndicator),
     sidePanes: App?.sidePanes,
   };
+}
+
+type FormWindow = Window & {
+  Xrm?: { Page?: HostForm; Utility?: { getGlobalContext?(): HostSettings } };
+};
+
+/** The form around a web resource. It is missing in the form designer. */
+export function surroundingForm(): HostForm | undefined {
+  const form = (window.parent as FormWindow).Xrm?.Page;
+  return form?.data ? form : undefined;
+}
+
+export function surroundingSettings(): HostSettings | undefined {
+  return (window.parent as FormWindow).Xrm?.Utility?.getGlobalContext?.();
 }

@@ -1,0 +1,28 @@
+:root {
+  --brand: #0f6cbd;
+  --font: 'Segoe UI';
+}
+
+html,
+body {
+  margin: 0;
+  background: transparent;
+  color: #242424;
+  font-family:
+    var(--font),
+    'Segoe UI',
+    'Segoe UI Web (West European)',
+    -apple-system,
+    Roboto,
+    sans-serif;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+b {
+  font-weight: 600;
+}
+
+a {
+  color: var(--brand);
+}

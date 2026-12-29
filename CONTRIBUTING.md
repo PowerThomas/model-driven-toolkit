@@ -21,7 +21,7 @@ A green check does not prove that a control works in the app. Test changes in a 
 
 ### Form Actions, Command Actions and the skill
 
-`form-actions/catalog.json` and `command-actions/catalog.json` describe every action. The reference files of the skill are generated from it and from the control manifests. After a change, run:
+`form-actions/catalog.json`, `command-actions/catalog.json` and `form-blocks/catalog.json` describe every action and block. The reference files of the skill are generated from it and from the control manifests. After a change, run:
 
 ```sh
 npm run write:skill
@@ -40,5 +40,6 @@ Every module has its own version, workflow and release. Run the workflow on `mai
 | Custom Page Controls | `package.json`, `package-lock.json`, the control manifests and `solution/src/Other/Solution.xml`                         | `docs/releases/custom-page-controls-v<version>.md` | **Package Custom Page Controls** |
 | Form Actions         | `form-actions/solution/src/Other/Solution.xml`                                                                           | `docs/releases/form-actions-v<version>.md`         | **Package script modules**         |
 | Command Actions         | `command-actions/solution/src/Other/Solution.xml`                                                                           | `docs/releases/command-actions-v<version>.md`         | **Package script modules**         |
+| Form Blocks         | `form-blocks/solution/src/Other/Solution.xml`                                                                           | `docs/releases/form-blocks-v<version>.md`         | **Package script modules**         |
 
 The script modules are published as pre-releases, so Custom Page Controls stays the latest release.
