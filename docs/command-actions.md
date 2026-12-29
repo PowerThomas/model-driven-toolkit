@@ -154,7 +154,7 @@ Do not use the extra input to protect anything. A user can change it in the brow
 | What you see                                            | What to do                                                                             |
 | ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
 | An error that starts with **Command Actions** | The message tells you what to change. |
-| An error that the page **did not open** | The logical name is wrong, or the page is not in the app. Power Apps itself says nothing about this, so the function checks it for you. |
+| An error that the page **did not open** | The logical name is wrong, or the page is not in the app. Power Apps itself says nothing about this, so the function checks it for you. Did you just change the app? Refresh it with Ctrl+F5 first. |
 | The button disappears when you select a row             | Set the visibility formula, see [above](#button-on-a-view-or-subgrid).                 |
 | The page shows no record after you added an extra input | The page still reads `GUID(Param("recordId"))`, see [above](#one-page-for-several-buttons) |
 | The old button is still there after publishing          | Refresh the app with Ctrl+F5. You may have to do it twice.                             |

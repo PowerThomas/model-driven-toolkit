@@ -1,7 +1,7 @@
 // The part that Message Bar and Empty State share. It only writes text, so nothing in the
 // parameter runs as code.
 import { BlockText, TextPart } from '../block-text';
-import { applyTheme, formAround, hideBlock, icon, parameter } from './page';
+import { applyTheme, followForm, formAround, hideBlock, icon, parameter } from './page';
 
 function link(text: string, url: string): HTMLAnchorElement {
   const anchor = document.createElement('a');
@@ -17,13 +17,13 @@ const node = (part: TextPart) => (typeof part === 'string' ? part : link(part.te
 /** Hides the block on a saved record, and after the first save of a new one. */
 async function hideWhenSaved(): Promise<void> {
   const form = await formAround();
-  const check = () => {
-    if (form?.data.entity.getId()) {
-      void hideBlock(form);
-    }
-  };
-  check();
-  form?.data.addOnLoad(check);
+  if (form) {
+    followForm(form, () => {
+      if (form.data.entity.getId()) {
+        void hideBlock(form);
+      }
+    });
+  }
 }
 
 export function showText(name: string, source: string, text: BlockText): void {

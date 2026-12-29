@@ -5,7 +5,7 @@ import done from '../icons/checkmark_circle_24_filled.svg';
 import next from '../icons/circle_24_regular.svg';
 import outside from '../icons/error_circle_24_filled.svg';
 import { readStepSettings, StepList, stepList } from '../step-list';
-import { applyTheme, formAround, icon, messageOf, parameter } from './page';
+import { applyTheme, followForm, formAround, icon, messageOf, parameter } from './page';
 
 type StepState = 'done' | 'current' | 'next' | 'outside';
 
@@ -66,9 +66,8 @@ async function start(): Promise<void> {
   const update = () => {
     show(stepList(column, values));
   };
-  update();
   column.addOnChange(update);
-  form.data.addOnLoad(update);
+  followForm(form, update);
   window.addEventListener('pagehide', () => {
     column.removeOnChange(update);
   });

@@ -73,7 +73,11 @@ Add the other languages at the end, each with its [language number](https://lear
 info | Save first. | Then add lines. [1043] Sla eerst op. | Voeg dan regels toe.
 ```
 
-Users with another language see the first text.
+Users with another language see the first text. Do you also use `until saved`? Put it before the first language number, and it counts for all languages:
+
+```text
+info | Save first. | Then add lines. | until saved [1043] Sla eerst op. | Voeg dan regels toe.
+```
 
 ## Empty State
 

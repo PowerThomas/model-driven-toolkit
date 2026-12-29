@@ -53,6 +53,19 @@ test('the skill references match the catalog and the manifests', () => {
   );
 });
 
+test('the skill has the same template as the repository', () => {
+  assert.equal(
+    readFileSync('skills/model-driven-toolkit/references/approval-formulas.txt', 'utf8'),
+    readFileSync('page-templates/approval/1-formulas.txt', 'utf8'),
+    OUTDATED,
+  );
+  assert.equal(
+    readFileSync('skills/model-driven-toolkit/references/approval-screen.yaml', 'utf8'),
+    readFileSync('page-templates/approval/2-screen.yaml', 'utf8'),
+    OUTDATED,
+  );
+});
+
 test('every example fits the parameters of its action', () => {
   for (const action of readCatalog().actions) {
     const required = action.parameters.length;
