@@ -2,6 +2,8 @@
 
 Open an issue before you build something larger. The main rule decides what fits: if Power Fx can do it, it does not belong in this toolkit.
 
+The toolkit consists of [modules](docs/modules.md). Read their rules before you add or rename something.
+
 ## Development
 
 You need Node.js, Python 3.10 or later and [Gitleaks](https://github.com/gitleaks/gitleaks).

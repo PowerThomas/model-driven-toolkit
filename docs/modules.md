@@ -1,0 +1,21 @@
+# Modules
+
+Decided on 2026-12-29. Model-Driven Toolkit is the name of the whole. It consists of modules, divided by the place where you use them.
+
+| Module                                      | You use it on             | Solution                                | Status                                                                        |
+| ------------------------------------------- | ------------------------- | --------------------------------------- | ----------------------------------------------------------------------------- |
+| [Custom Page Controls](maker-experience.md) | Custom pages              | `ModelDrivenToolkitCustomPageControls`  | Released as `ModelDrivenToolkit` 1.1.0, gets the new name in 2.0.0            |
+| [Form Actions](form-actions.md)             | Forms                     | `ModelDrivenToolkitFormActions`         | Preview                                                                       |
+| Command Actions                             | Buttons on a command bar  | `ModelDrivenToolkitCommandActions`      | Planned                                                                       |
+| Form Controls                               | Fields on a form          | `ModelDrivenToolkitFormControls`        | [Planned](https://github.com/PowerThomas/model-driven-toolkit/issues/34)      |
+
+## Rules
+
+1. **You install only what you need.** Every module is its own solution with its own version and release.
+2. **Modules do not depend on each other.** Shared code is built into every module that uses it.
+3. **One repository, one set of guides, one skill.** The skill checks which modules are in the environment.
+4. **Makers see one name.** Controls and functions start with `ModelDrivenToolkit`, such as `ModelDrivenToolkit.FormActions.showTabWhen`. PowerThomas is only the publisher.
+5. **Names stay.** After the first release, the name of a solution, control, function or script does not change. Forms and pages point to them.
+6. **Release tags name the module**, such as `form-actions-v0.1.0`.
+
+Dataverse puts the prefix of the publisher, `powtho_`, in front of every component. That is why a script is called `powtho_/modeldriventoolkit/formactions.js`.

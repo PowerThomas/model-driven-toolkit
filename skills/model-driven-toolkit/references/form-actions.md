@@ -8,8 +8,8 @@
 Shows a tab when a column has one of the values you list. Otherwise the tab is hidden.
 
 - **Event:** On Load
-- **Library:** `powtho_/formactions.js`
-- **Function:** `PowerThomas.FormActions.showTabWhen`
+- **Library:** `powtho_/modeldriventoolkit/formactions.js`
+- **Function:** `ModelDrivenToolkit.FormActions.showTabWhen`
 - **Pass execution context as first parameter:** yes
 
 | Parameter | What to fill in | Example |

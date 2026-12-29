@@ -15,8 +15,8 @@ The [reference](../skills/model-driven-toolkit/references/form-actions.md) has e
 
 ## Install
 
-1. Download `FormActions_managed.zip` from the newest **Form Actions** pre-release on the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases).
-2. Import it in Power Apps under **Solutions**. It adds one script, `powtho_/formactions.js`.
+1. Download `ModelDrivenToolkitFormActions_managed.zip` from the newest **Form Actions** pre-release on the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases).
+2. Import it in Power Apps under **Solutions**. It adds one script, `powtho_/modeldriventoolkit/formactions.js`.
 
 You do not need the controls of the toolkit for this.
 
@@ -28,8 +28,8 @@ The example shows the tab Financial when the type is Corporate or Government.
 2. Select the tab and note its **Name**, for example `tab_financial`. This is not the label.
 3. Check that the column is on the form. It may be hidden.
 4. Select the form itself, open **Events** and add an event handler to **On Load**.
-5. Choose `powtho_/formactions.js` as the library. If it is not in the list, select **Add library** first.
-6. Enter the function: `PowerThomas.FormActions.showTabWhen`
+5. Choose `powtho_/modeldriventoolkit/formactions.js` as the library. If it is not in the list, select **Add library** first.
+6. Enter the function: `ModelDrivenToolkit.FormActions.showTabWhen`
 7. Select **Pass execution context as first parameter**.
 8. Enter the parameters:
 

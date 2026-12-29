@@ -33,29 +33,29 @@ jobs:
       - run: npm ci
       - run: npm run build:form-actions
       - name: Put the script in the solution
-        run: cp out/form-actions/formactions.js form-actions/solution/src/WebResources/powtho_/
+        run: cp out/form-actions/formactions.js form-actions/solution/src/WebResources/powtho_/modeldriventoolkit/
       - name: Build managed and unmanaged solutions
         run: dotnet build form-actions/solution --configuration Release
       - name: Collect and check the packages
         run: |
           set -euo pipefail
           mkdir packages
-          cp form-actions/solution/bin/Release/FormActions*.zip packages/
+          cp form-actions/solution/bin/Release/ModelDrivenToolkitFormActions*.zip packages/
           (cd skills && zip -qr ../packages/model-driven-toolkit-skill.zip model-driven-toolkit)
           cd packages
-          for package in FormActions.zip FormActions_managed.zip; do
+          for package in ModelDrivenToolkitFormActions.zip ModelDrivenToolkitFormActions_managed.zip; do
             # The script in the package is exactly the script that was built.
             unzip -p "$package" 'WebResources/*' |
               cmp - ../out/form-actions/formactions.js
             unzip -p "$package" solution.xml | grep -E '<Managed>|<Version>|<RootComponent '
           done
-          unzip -p FormActions_managed.zip solution.xml | grep -F '<Managed>1</Managed>'
+          unzip -p ModelDrivenToolkitFormActions_managed.zip solution.xml | grep -F '<Managed>1</Managed>'
           unzip -l model-driven-toolkit-skill.zip | grep -F model-driven-toolkit/SKILL.md
           sha256sum *.zip | tee SHA256SUMS
           echo "commit $GITHUB_SHA" >> SHA256SUMS
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
-          name: FormActions
+          name: ModelDrivenToolkitFormActions
           path: packages/
           if-no-files-found: error
   release:
@@ -75,7 +75,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Download the packages of this run
-        run: gh run download "$GITHUB_RUN_ID" --name FormActions --dir packages
+        run: gh run download "$GITHUB_RUN_ID" --name ModelDrivenToolkitFormActions --dir packages
       - name: Check packages and create the pre-release
         run: |
           set -euo pipefail
@@ -84,13 +84,13 @@ jobs:
           test -f "$notes" || { echo "Missing $notes"; exit 1; }
           cd packages
           grep '\.zip$' SHA256SUMS | sha256sum --check --strict
-          for package in FormActions.zip FormActions_managed.zip; do
+          for package in ModelDrivenToolkitFormActions.zip ModelDrivenToolkitFormActions_managed.zip; do
             unzip -p "$package" solution.xml | grep -F "<Version>$version</Version>"
           done
           # Fails if the release already exists, so a version is never replaced.
           # The toolkit stays the latest release.
           gh release create "form-actions-v$version" \
-            FormActions_managed.zip FormActions.zip model-driven-toolkit-skill.zip SHA256SUMS \
+            ModelDrivenToolkitFormActions_managed.zip ModelDrivenToolkitFormActions.zip model-driven-toolkit-skill.zip SHA256SUMS \
             --target "$GITHUB_SHA" \
             --title "Form Actions $version (preview)" \
             --notes-file "../$notes" \

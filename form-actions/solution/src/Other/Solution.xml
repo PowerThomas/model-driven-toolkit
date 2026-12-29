@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ImportExportXml version="9.1.0.643" SolutionPackageVersion="9.1" languagecode="1033" generatedBy="CrmLive" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <SolutionManifest>
-    <UniqueName>FormActions</UniqueName>
+    <UniqueName>ModelDrivenToolkitFormActions</UniqueName>
     <LocalizedNames>
-      <LocalizedName description="Form Actions" languagecode="1033" />
+      <LocalizedName description="Model-Driven Toolkit: Form Actions" languagecode="1033" />
     </LocalizedNames>
     <Descriptions>
       <Description description="Ready-made functions for event handlers on model-driven forms." languagecode="1033" />
@@ -23,7 +23,7 @@
       <Addresses />
     </Publisher>
     <RootComponents>
-      <RootComponent type="61" schemaName="powtho_/formactions.js" behavior="0" />
+      <RootComponent type="61" schemaName="powtho_/modeldriventoolkit/formactions.js" behavior="0" />
     </RootComponents>
     <MissingDependencies />
   </SolutionManifest>

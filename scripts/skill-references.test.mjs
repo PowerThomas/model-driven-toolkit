@@ -44,7 +44,7 @@ test('the solution contains the script that the catalog names', () => {
   const { library } = readCatalog();
   const solution = readFileSync('form-actions/solution/src/Other/Solution.xml', 'utf8');
   const resource = readFileSync(
-    'form-actions/solution/src/WebResources/powtho_/formactions.js.data.xml',
+    'form-actions/solution/src/WebResources/powtho_/modeldriventoolkit/formactions.js.data.xml',
     'utf8',
   );
   assert.ok(solution.includes(`schemaName="${library}"`));

@@ -4,4 +4,4 @@ out/
 bin/
 obj/
 platform-watch/
-form-actions/solution/src/WebResources/powtho_/formactions.js
+form-actions/solution/src/WebResources/powtho_/modeldriventoolkit/formactions.js

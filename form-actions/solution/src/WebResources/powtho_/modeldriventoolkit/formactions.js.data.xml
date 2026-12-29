@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-  <WebResourceId>{1c187945-601c-4ce6-93d4-dff332ccd632}</WebResourceId>
-  <Name>powtho_/formactions.js</Name>
+  <WebResourceId>{eab21bde-d252-4c2a-a2a6-16563d55ea6e}</WebResourceId>
+  <Name>powtho_/modeldriventoolkit/formactions.js</Name>
   <DisplayName>Form Actions</DisplayName>
   <Description>Model-Driven Toolkit. Ready-made functions for event handlers on forms.</Description>
   <LanguageCode>1033</LanguageCode>
@@ -12,5 +12,5 @@
   <IsCustomizable>0</IsCustomizable>
   <CanBeDeleted>1</CanBeDeleted>
   <IsHidden>0</IsHidden>
-  <FileName>/WebResources/powtho_formactionsjs1C187945-601C-4CE6-93D4-DFF332CCD632</FileName>
+  <FileName>/WebResources/powtho_modeldriventoolkitformactionsjsEAB21BDE-D252-4C2A-A2A6-16563D55EA6E</FileName>
 </WebResource>

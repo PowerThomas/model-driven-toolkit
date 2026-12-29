@@ -49,7 +49,7 @@ Ready-made JavaScript functions for model-driven forms. You choose a function in
 "tab_financial", "contoso_type", "100000001 // Corporate"
 ```
 
-This shows the tab Financial when the type is Corporate. Form Actions are a separate solution, available as a pre-release on the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases). See the [Form Actions guide](docs/form-actions.md) and the [roadmap](https://github.com/PowerThomas/model-driven-toolkit/issues/35).
+This shows the tab Financial when the type is Corporate. Form Actions are a separate [module](docs/modules.md), available as a pre-release on the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases). See the [Form Actions guide](docs/form-actions.md) and the [roadmap](https://github.com/PowerThomas/model-driven-toolkit/issues/35).
 
 ## Let AI set it up
 

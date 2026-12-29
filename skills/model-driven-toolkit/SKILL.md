@@ -29,7 +29,7 @@ Form Actions are for model-driven forms. The controls are for custom pages. Neve
 
 Read [references/form-actions.md](references/form-actions.md) for the functions and their parameters.
 
-Form Actions are a preview in their own solution, `FormActions`. Check that the web resource `powtho_/formactions.js` is in the environment. If it is not, stop and say that the maker has to import `FormActions_managed.zip` from the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases) first.
+Form Actions are a preview in their own solution, `ModelDrivenToolkitFormActions`. Check that the web resource `powtho_/modeldriventoolkit/formactions.js` is in the environment. If it is not, stop and say that the maker has to import `ModelDrivenToolkitFormActions_managed.zip` from the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases) first.
 
 ### Collect the facts
 
@@ -52,12 +52,12 @@ If you can edit the form XML, this is one rule. Every ID is a new GUID. Keep all
 
 ```xml
 <formLibraries>
-  <Library name="powtho_/formactions.js" libraryUniqueId="{GUID}" />
+  <Library name="powtho_/modeldriventoolkit/formactions.js" libraryUniqueId="{GUID}" />
 </formLibraries>
 <events>
   <event name="onload" application="false" active="false">
     <Handlers>
-      <Handler functionName="PowerThomas.FormActions.showTabWhen" libraryName="powtho_/formactions.js" handlerUniqueId="{GUID}" enabled="true" passExecutionContext="true" parameters="&quot;tab_financial&quot;, &quot;contoso_type&quot;, &quot;100000001 // Corporate&quot;" />
+      <Handler functionName="ModelDrivenToolkit.FormActions.showTabWhen" libraryName="powtho_/modeldriventoolkit/formactions.js" handlerUniqueId="{GUID}" enabled="true" passExecutionContext="true" parameters="&quot;tab_financial&quot;, &quot;contoso_type&quot;, &quot;100000001 // Corporate&quot;" />
     </Handlers>
   </event>
 </events>

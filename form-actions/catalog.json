@@ -1,6 +1,6 @@
 {
-  "library": "powtho_/formactions.js",
-  "namespace": "PowerThomas.FormActions",
+  "library": "powtho_/modeldriventoolkit/formactions.js",
+  "namespace": "ModelDrivenToolkit.FormActions",
   "actions": [
     {
       "name": "showTabWhen",
