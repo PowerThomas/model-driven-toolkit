@@ -41,6 +41,7 @@ function column(
   const fake: EditableColumn = {
     getName: () => name,
     getAttributeType: () => type,
+    getUserPrivilege: () => ({ canRead: true, canUpdate: true, canCreate: true }),
     getValue: () => value,
     setValue: (next) => {
       value = next;
@@ -388,6 +389,43 @@ test('an action runs at its own moment, and only when its condition is true', ()
   assert.equal(note.fake.getValue(), null);
   run(actions.clearValue, page.save, 'contoso_type', 'contoso_other');
   assert.deepEqual([type.fake.getValue(), other.fake.getValue()], [null, null]);
+});
+
+test('a column that column security closes is skipped, so the record can still be saved', (context) => {
+  context.mock.method(console, 'error', () => undefined);
+  const secured = (value: unknown, privilege: object) => {
+    const { fake } = column('string', value, undefined, [], 'contoso_secret');
+    fake.getUserPrivilege = () => ({
+      canRead: true,
+      canUpdate: false,
+      canCreate: false,
+      ...privilege,
+    });
+    return fake;
+  };
+  const note = column('string', 'Old', undefined, [], 'contoso_note').fake;
+  const cleared = form({ contoso_secret: secured('Old', {}), contoso_note: note });
+  run(actions.clearValue, cleared.save, 'contoso_secret', 'contoso_note');
+  assert.equal(note.getValue(), null);
+  assert.equal(cleared.notifications.length, 1);
+  assert.match(cleared.notifications[0] ?? '', /change "contoso_secret".*Update permission/);
+
+  const cases: [unknown, object, number, unknown, RegExp | undefined][] = [
+    ['Old', {}, 2, 'Old', /Update permission/],
+    ['Old', { canUpdate: true }, 1, 'Old', /Create permission/],
+    ['Old', { canCreate: true }, 1, 'New', undefined],
+    ['Old', { canUpdate: true }, 2, 'New', undefined],
+    ['New', {}, 2, 'New', undefined],
+    [null, { canRead: false }, 2, null, /Update permission/],
+  ];
+  cases.forEach(([value, privilege, type, expected, message]) => {
+    const fake = secured(value, privilege);
+    const page = form({ contoso_secret: fake }, type);
+    run(actions.setValue, page.save, 'contoso_secret', 'New');
+    assert.equal(fake.getValue(), expected);
+    assert.equal(page.notifications.length, message ? 1 : 0);
+    assert.match(page.notifications[0] ?? '', message ?? /^$/);
+  });
 });
 
 test('rules that start each other stop, and an equal value starts nothing', () => {

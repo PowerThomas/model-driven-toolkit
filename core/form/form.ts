@@ -1,3 +1,6 @@
+/** The form types of a new record: create and quick create. */
+export const NEW_RECORD: ReadonlySet<number> = new Set([1, 5]);
+
 /** The part of the Client API that the rules on a form use. It comes from the event, never from a global. */
 export interface FormColumn {
   getAttributeType(): string;
@@ -11,6 +14,8 @@ export interface FormColumn {
 export interface EditableColumn extends FormColumn {
   getName(): string;
   setValue(value: unknown): void;
+  /** What column security allows this user. */
+  getUserPrivilege(): { canRead: boolean; canUpdate: boolean; canCreate: boolean };
   fireOnChange(): void;
   controls: { get(): FormField[] };
   getMaxLength?(): number;

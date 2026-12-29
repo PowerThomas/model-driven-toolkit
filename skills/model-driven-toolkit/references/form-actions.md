@@ -76,6 +76,7 @@ Show the tab Delivery when Needs delivery is yes.
 - Use one rule per tab. Two rules for the same tab overrule each other.
 - Do not combine it with a script or business rule that changes the same tab.
 - A required column that is only on a hidden tab does not stop the user from saving. The column stays empty.
+- A user who may not read the column of the condition, because of column security, gets the result of an empty column.
 
 ## showSectionWhen
 
@@ -104,6 +105,7 @@ Show the section Delivery when Needs delivery is yes.
 - Use one rule per section. Two rules for the same section overrule each other.
 - Is the tab of the section hidden? Then the section stays hidden too.
 - A required column that is only on a hidden section does not stop the user from saving. The column stays empty.
+- A user who may not read the column of the condition, because of column security, gets the result of an empty column.
 
 ## lockFieldWhen
 
@@ -137,6 +139,7 @@ Lock only the address in the section Delivery. The other address fields stay ope
 - A field that is read-only in the form designer stays read-only.
 - It is not security. Use column security to protect data.
 - A rule can still fill in a locked field, and the value is saved.
+- A user who may not read the column of the condition, because of column security, gets the result of an empty column.
 
 ## lockSectionWhen
 
@@ -164,6 +167,7 @@ Lock the section Order when the phase is Approved or Rejected.
 - Do not put the column of the rule in the same section, unless the user may not undo the choice.
 - Two rules may lock the same field. It opens again when no rule locks it.
 - A field that is read-only in the form designer stays read-only.
+- A user who may not read the column of the condition, because of column security, gets the result of an empty column.
 
 ## filterOptionsWhen
 
@@ -192,6 +196,7 @@ Offer only Laptop and Phone when the category is Hardware.
 - The current choice always stays in the list, also when it does not fit anymore. Otherwise the field would look empty while it still has a value.
 - It never changes a value. Must the field become empty when the user changes the other column? Add `clearValue` to **On Change** of that column.
 - It works with the standard field and with Choice Buttons.
+- A user who may not read the column of the condition, because of column security, gets the result of an empty column.
 
 ## filterLookupBy
 
@@ -256,6 +261,7 @@ Offer only the projects of the current user when the type is Internal.
 - The filter comes on top of the filter of the view.
 - A choices column (multi-select) in the table of the lookup does not work.
 - It never changes a value. Must the field become empty when the user changes the other column? Add `clearValue` to **On Change** of that column.
+- A user who may not read the column of the condition, because of column security, gets the result of an empty column.
 
 ## setValue
 
@@ -288,6 +294,7 @@ Fill in the current user on a new record. Event: On Load.
 - It replaces a value that is already there. Is the default always the same? Then set the default in the column itself.
 - Other rules that follow the column also run. A column that is already being changed by a rule is skipped, so rules cannot keep starting each other.
 - On Change also runs when the server changed the column during saving.
+- When column security does not let the user change the column, the action skips it and shows a message. The user can still save the record.
 
 ## setValueWhen
 
@@ -321,6 +328,8 @@ Set the priority to High when the type becomes Complaint. Event: On Change of `c
 - The condition is only checked at that moment. Nothing is undone when it is no longer true.
 - On Load, it only runs for a new record. Otherwise opening an existing record would change it.
 - Other rules that follow the column also run. A column that is already being changed by a rule is skipped, so rules cannot keep starting each other.
+- When column security does not let the user change the column, the action skips it and shows a message. The user can still save the record.
+- A user who may not read the column of the condition, because of column security, gets the result of an empty column.
 
 ## clearValue
 
@@ -345,6 +354,7 @@ Empty the subtype when the user changes the type. Event: On Change of `contoso_t
 - A yes/no column cannot be empty. Use `setValue`.
 - On Load, it only runs for a new record. Otherwise opening an existing record would change it.
 - Other rules that follow the column also run. A column that is already being changed by a rule is skipped, so rules cannot keep starting each other.
+- When column security does not let the user change the column, the action skips it and shows a message. The user can still save the record.
 
 ## clearValueWhen
 
@@ -372,3 +382,5 @@ Empty the delivery date when the user sets Needs delivery to no. Event: On Chang
 - The condition is only checked at that moment.
 - On Load, it only runs for a new record. Otherwise opening an existing record would change it.
 - Other rules that follow the column also run. A column that is already being changed by a rule is skipped, so rules cannot keep starting each other.
+- When column security does not let the user change the column, the action skips it and shows a message. The user can still save the record.
+- A user who may not read the column of the condition, because of column security, gets the result of an empty column.
