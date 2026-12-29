@@ -20,6 +20,8 @@ The design, the icons and the names come from [Fluent 2](https://fluent2.microso
 1. Download `ModelDrivenToolkitFormBlocks_managed.zip` from the newest **Form Blocks** pre-release on the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases).
 2. Import it in Power Apps under **Solutions**. It adds three web resources and nothing else.
 
+You can use the blocks on a main form. Power Apps does not allow HTML web resources on a **quick create form**, so a block cannot be there.
+
 ## Add a block
 
 1. Open the form in the form designer.

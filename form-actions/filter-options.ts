@@ -1,5 +1,6 @@
 import { choiceNumbers, selectedNumbers } from '../core/form/choice-column';
 import { FormEvent, FormField, FormOption } from '../core/form/form';
+import { tableColumn } from '../core/host/platform-access';
 import { SettingError, withoutNote } from '../core/parameters';
 import { columnOf } from './column';
 import { condition } from './condition';
@@ -13,6 +14,8 @@ interface Filter {
   options: FormOption[];
   /** The options that each rule allows now. An option stays when every rule allows it. */
   rules: Map<object, Set<number>>;
+  /** Options that the maker has hidden. An option that is added again would be visible. */
+  hidden: Set<number>;
 }
 
 const filters = new WeakMap<FormField, Filter>();
@@ -21,18 +24,22 @@ const isOptionField = (field: FormField): field is OptionField =>
   Boolean(field.getOptions && field.addOption && field.removeOption);
 
 function filterOf(field: OptionField): Filter {
-  const filter = filters.get(field) ?? { options: field.getOptions(), rules: new Map() };
+  const filter = filters.get(field) ?? {
+    options: field.getOptions(),
+    rules: new Map(),
+    hidden: new Set(),
+  };
   filters.set(field, filter);
   return filter;
 }
 
 /** The current choice always stays. Without its option the field looks empty, but still has a value. */
 function show(field: OptionField, selected: readonly number[]): void {
-  const { options, rules } = filterOf(field);
+  const { options, rules, hidden } = filterOf(field);
   const isShown = ({ text, value }: FormOption) =>
     text === '' ||
     selected.includes(value) ||
-    [...rules.values()].every((allowed) => allowed.has(value));
+    (!hidden.has(value) && [...rules.values()].every((allowed) => allowed.has(value)));
   const now = new Set(field.getOptions().map((option) => option.value));
   options
     .filter((option) => !isShown(option) && now.has(option.value))
@@ -43,6 +50,14 @@ function show(field: OptionField, selected: readonly number[]): void {
     if (!now.has(option.value)) {
       field.addOption(option, index);
     }
+  });
+}
+
+async function findHidden(fields: OptionField[], table: string, column: string): Promise<void> {
+  const found = await tableColumn(table, column);
+  const hidden = (found?.attributeDescriptor?.OptionSet ?? []).filter((option) => option.IsHidden);
+  fields.forEach((field) => {
+    hidden.forEach((option) => filterOf(field).hidden.add(option.Value));
   });
 }
 
@@ -59,6 +74,7 @@ export function filterOptionsWhen(event: FormEvent, ...parameters: unknown[]): v
     const allowed = choiceNumbers(target, optionText.split(/\s*,\s*/));
     const { column, isMet } = condition(form, columnName, values, 'third');
     const rule = {};
+    void findHidden(fields, form.data.entity.getEntityName(), target.getName());
     return {
       apply: () => {
         fields.forEach((field) => {

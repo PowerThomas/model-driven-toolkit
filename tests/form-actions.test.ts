@@ -84,6 +84,7 @@ function form(
   const context: FormContext = {
     getAttribute: (name) => known.get(name) ?? null,
     data: {
+      entity: { getEntityName: () => 'contoso_order' },
       addOnLoad: (handler) => {
         onLoad.push(handler);
       },
@@ -452,6 +453,16 @@ test('a mistake changes nothing and tells how to fix it', (context) => {
   }
 });
 
+function withTable(read: () => unknown) {
+  Object.defineProperty(globalThis, 'Xrm', {
+    value: { Utility: { getEntityMetadata: read } },
+    configurable: true,
+  });
+}
+
+/** Lets the check of the column finish. */
+const settled = () => new Promise((resolve) => setImmediate(resolve));
+
 const optionsOf = (all: typeof TYPE_OPTIONS) => {
   const shown = [...all];
   return {
@@ -496,6 +507,31 @@ test('options follow the other column, keep their order and keep the current cho
   done.change(null);
   assert.equal(shown(), ',Person,Corporate,Government');
   assert.deepEqual(page.notifications, []);
+});
+
+test('a hidden option stays hidden when the other options come back', async (context) => {
+  context.after(() => Reflect.deleteProperty(globalThis, 'Xrm'));
+  const descriptor = { OptionSet: [{ Value: 100000002, IsHidden: true }, { Value: 100000001 }] };
+  withTable(() =>
+    Promise.resolve({
+      Attributes: new Map([['contoso_type', { attributeDescriptor: descriptor }]]),
+    }),
+  );
+  const options = optionsOf(TYPE_OPTIONS);
+  const fields = [Object.assign(field('contoso_type', 'sec_a'), options)];
+  const target = column('optionset', 100000001, TYPE_OPTIONS, fields, 'contoso_type');
+  const done = column('boolean', true);
+  const page = form({ contoso_type: target.fake, contoso_done: done.fake });
+  run(actions.filterOptionsWhen, page.event, 'contoso_type', '100000001', 'contoso_done', '1');
+  await settled();
+  const shown = () => options.shown.map((option) => option.text).join();
+  assert.equal(shown(), ',Corporate');
+  done.change(false);
+  assert.equal(shown(), ',Person,Corporate');
+  target.change(100000002);
+  assert.equal(shown(), ',Person,Corporate,Government');
+  target.change(100000000);
+  assert.equal(shown(), ',Person,Corporate');
 });
 
 function lookup(tables: string[]) {
@@ -570,16 +606,6 @@ const TABLE_COLUMNS = new Map([
   ['name', { AttributeTypeName: 'string' }],
   ['tags', { AttributeTypeName: 'multiselectpicklist' }],
 ]);
-
-function withTable(read: () => unknown) {
-  Object.defineProperty(globalThis, 'Xrm', {
-    value: { Utility: { getEntityMetadata: read } },
-    configurable: true,
-  });
-}
-
-/** Lets the check of the column finish. */
-const settled = () => new Promise((resolve) => setImmediate(resolve));
 
 test('a column that does not fit gives a message and no filter', async (context) => {
   context.mock.method(console, 'error', () => undefined);
