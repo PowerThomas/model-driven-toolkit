@@ -13,9 +13,17 @@ import { PaneCollection, Platform } from './platform';
  * - Dialogs: Client API first. The PCF method is undocumented and used only if it is absent.
  * - Command Actions run as a normal script in the app, where the Client API is supported.
  * - Closing a dialog, side panes and progress: Client API, because no PCF equivalent exists.
+ * - Form Actions get the form from their event. Only the check of a column in another table is here.
  * - Form Blocks are web resources. They reach the form through the page around them, which is the
  *   route that Microsoft documents for this and keeps: parent.Xrm.Page.
  */
+/** A column of a table, as the platform describes it. */
+export interface TableColumn {
+  AttributeTypeName: string;
+  /** Only a choice has options, by number. */
+  OptionSet?: Record<string, { text: string; value: number }> | null;
+}
+
 interface ClientApi {
   Navigation?: Pick<
     Platform,
@@ -24,6 +32,10 @@ interface ClientApi {
   Utility?: Pick<Platform, 'lookupObjects'> & {
     showProgressIndicator?(message: string): void;
     closeProgressIndicator?(): void;
+    getEntityMetadata?(
+      table: string,
+      columns: string[],
+    ): PromiseLike<{ Attributes: { get(name: string): TableColumn | null } }>;
   };
   App?: { sidePanes?: PaneCollection };
 }
@@ -94,6 +106,19 @@ export function resolvePlatform({ navigation, utils }: HostContext): Platform {
     closeProgress: bind(Utility, (api) => api.closeProgressIndicator),
     sidePanes: App?.sidePanes,
   };
+}
+
+/** Null means that the table has no such column. Undefined means that the platform cannot tell. */
+export async function tableColumn(
+  table: string,
+  column: string,
+): Promise<TableColumn | null | undefined> {
+  try {
+    const metadata = await clientApi().Utility?.getEntityMetadata?.(table, [column]);
+    return metadata && (metadata.Attributes.get(column) ?? null);
+  } catch {
+    return undefined;
+  }
 }
 
 type FormWindow = Window & {

@@ -10,6 +10,7 @@ import {
   readSelection,
   select,
   textOn,
+  withKnownColors,
 } from '../form-controls/ChoiceButtons/selection';
 
 const OPTIONS = [
@@ -31,6 +32,17 @@ test('the options keep their order and color, without the empty one', () => {
     label: 'Low',
   });
   assert.deepEqual(readOptions({ raw: null }, true), []);
+});
+
+test('an option that comes back without its color gets it again', () => {
+  const known = new Map<number, string>();
+  const low = { value: 1, label: 'Low' };
+  withKnownColors([{ ...low, color: '#0E700E' }], known);
+  assert.deepEqual(withKnownColors([low, { value: 2, label: 'High' }], known), [
+    { ...low, color: '#0E700E' },
+    { value: 2, label: 'High' },
+  ]);
+  assert.deepEqual(withKnownColors([{ ...low, color: '#FFFFFF' }], known)[0].color, '#FFFFFF');
 });
 
 test('a hidden option only shows when it is the current value', () => {

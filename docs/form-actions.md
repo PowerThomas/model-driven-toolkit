@@ -15,6 +15,9 @@ There are two kinds.
 | [`showSectionWhen`](../skills/model-driven-toolkit/references/form-actions.md#showsectionwhen) | Shows a section when a column has one of the values |
 | [`lockFieldWhen`](../skills/model-driven-toolkit/references/form-actions.md#lockfieldwhen) | Makes a field read-only when a column has one of the values |
 | [`lockSectionWhen`](../skills/model-driven-toolkit/references/form-actions.md#locksectionwhen) | Makes all fields of a section read-only when a column has one of the values |
+| [`filterOptionsWhen`](../skills/model-driven-toolkit/references/form-actions.md#filteroptionswhen) | Offers only some options of a choice when another column has one of the values |
+| [`filterLookupBy`](../skills/model-driven-toolkit/references/form-actions.md#filterlookupby) | Offers only rows in a lookup with the same value as a column on the form |
+| [`filterLookupWhen`](../skills/model-driven-toolkit/references/form-actions.md#filterlookupwhen) | Offers only rows with some values in a lookup when a column has one of the values |
 
 **Actions at one moment.** You choose the trigger: **On Change** of a column, **On Save**, or **On Load** for a new record.
 
@@ -49,6 +52,7 @@ For logic on the form:
 | Lock a whole section in one rule | No, one action per column | **Yes** |
 | Lock one field, when the same column is on the form more than once | No | **Yes** |
 | Use a choices column (multi-select) in the condition | No | **Yes** |
+| Offer fewer options of a choice, or fewer rows in a lookup | No | **Yes** |
 | Do something only when the user changes a column | No, it also runs when the form opens | **Yes**, On Change |
 | Do something when the user saves | No | **Yes**, On Save |
 | Fill in today, now or the current user | No | **Yes** |
@@ -87,7 +91,7 @@ The example shows the tab Financial when the type is Corporate or Government.
 
 ![The event handler in the form designer](images/form-actions-event-handler.png)
 
-One event handler is enough. The rule also runs when the column changes, after saving and after a refresh. `showSectionWhen`, `lockFieldWhen` and `lockSectionWhen` work in the same way.
+One event handler is enough. The rule also runs when the column changes, after saving and after a refresh. The other rules for **On Load** work in the same way.
 
 To change the rule later, open the same event handler and change the parameters. Does the rule use another column now? Then also update **Table Column Dependencies**.
 
@@ -111,6 +115,30 @@ The example fills in the end date when the user chooses the phase Completed.
 Must it happen when the user saves? Add the same event handler to **On Save** of the form.
 
 Must it happen when a user starts a new record? Add it to **On Load** of the form. On Load does nothing on an existing record. Otherwise only opening a record would already change it.
+
+## Filter a choice or a lookup
+
+First look at what the form designer can do. In the [properties of a lookup](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/form-designer-add-configure-lookup) you choose the view, and you can filter by a related row, such as contacts of the chosen account. Use a Form Action for the rest. All of these go on **On Load** of the form.
+
+**Fewer options.** Offer only Laptop and Phone when the category is Hardware, with `filterOptionsWhen`. Add one event handler for every category:
+
+```text
+"contoso_subtype", "100000000, 100000001 // Laptop, Phone", "contoso_category", "100000000 // Hardware"
+```
+
+**The same value.** Offer only contacts with the same role as on the form, with `filterLookupBy`. The second value is a column of the contact, the third one is a column on the form:
+
+```text
+"contoso_contact", "contoso_role", "contoso_role"
+```
+
+**Other values.** Offer only lawyers and notaries when the type is Contract, with `filterLookupWhen`:
+
+```text
+"contoso_contact", "contoso_role", "100000001, 100000002 // Lawyer, Notary", "contoso_type", "100000001 // Contract"
+```
+
+A filter never changes a value. A choice that does not fit anymore stays visible, so the user sees what is saved. Must the field become empty when the user chooses another category? Add `clearValue` to **On Change** of the category.
 
 ## Lock one of several fields
 
@@ -156,6 +184,10 @@ Everything after a space and `//` is a note. Notes are optional: `"100000001"` a
 
 ## Something does not work
 
+A mistake in the parameters gives a yellow message on the form. It names the function and tells you what to change. A lookup filter also checks the column and the values in the table of the lookup:
+
+![Two messages about a wrong column and a wrong value](images/form-actions-messages.png)
+
 | What you see                                                 | What to do                                                                                                                                             |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | A yellow message that starts with **Form Actions**           | The message tells you what to change. The form stays as you designed it.                                                                               |
@@ -196,4 +228,16 @@ Tested on 2026-12-29 for version 0.2.0, on a form with a supplier column in thre
 | New record: fill in the current user | Filled in and saved |
 | Deactivated record | All fields stay closed, and a changed value does not start an action |
 
-Not tested in an app yet: quick create forms, editable grids and the mobile app. The other types of columns and the messages for mistakes are covered by automated tests.
+Tested on 2026-12-29 for version 0.3.0:
+
+| Test | Result |
+| --- | --- |
+| Filter the options of a standard field and of Choice Buttons | Only the allowed options, in the same order. All options come back |
+| The current choice does not fit | It stays until the user chooses another option |
+| A record that opens with a filter | The filter works, nothing has to be saved |
+| Lookup filtered by a lookup on the form | Only the contacts of that account. No filter when the account is empty |
+| Lookup filtered by three last names, only for a contract | Three contacts, and no filter for another type |
+| Two filters on the same lookup | Only the contact that fits both |
+| A column that does not exist, a value that is not a choice, or two columns of a different type | A yellow message tells what to change, and the lookup works without the filter |
+
+Not tested in an app yet: lookups to more than one table, quick create forms, editable grids and the mobile app. The other types of columns and the messages for mistakes are covered by automated tests.

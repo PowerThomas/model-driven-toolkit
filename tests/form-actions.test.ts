@@ -452,6 +452,228 @@ test('a mistake changes nothing and tells how to fix it', (context) => {
   }
 });
 
+const optionsOf = (all: typeof TYPE_OPTIONS) => {
+  const shown = [...all];
+  return {
+    shown,
+    getOptions: () => [...shown],
+    addOption: (option: { text: string; value: number }, index = shown.length) => {
+      shown.splice(index, 0, option);
+    },
+    removeOption: (value: number) => {
+      shown.splice(
+        shown.findIndex((option) => option.value === value),
+        1,
+      );
+    },
+  };
+};
+
+test('options follow the other column, keep their order and keep the current choice', () => {
+  const options = optionsOf(TYPE_OPTIONS);
+  const target = column(
+    'optionset',
+    100000000,
+    TYPE_OPTIONS,
+    [Object.assign(field('contoso_type', 'sec_a'), options)],
+    'contoso_type',
+  );
+  const done = column('boolean', false);
+  const page = form({ contoso_type: target.fake, contoso_done: done.fake });
+  const shown = () => options.shown.map((option) => option.text).join();
+  const rule = (allowed: string, value: string) => {
+    run(actions.filterOptionsWhen, page.event, 'contoso_type', allowed, 'contoso_done', value);
+  };
+  rule('100000001, 100000002 // Corporate, Government', '1');
+  rule('100000002 // Government', '1');
+  rule('100000000 // Person', '0');
+  assert.equal(shown(), ',Person');
+  done.change(true);
+  assert.equal(shown(), ',Person,Government');
+  assert.equal(target.fake.getValue(), 100000000);
+  target.change(100000002);
+  assert.equal(shown(), ',Government');
+  done.change(null);
+  assert.equal(shown(), ',Person,Corporate,Government');
+  assert.deepEqual(page.notifications, []);
+});
+
+function lookup(tables: string[]) {
+  const searches: (() => void)[] = [];
+  let found: string[] = [];
+  const fake = Object.assign(field('contoso_contact', 'sec_a', false, tables), {
+    addPreSearch: (handler: () => void) => {
+      searches.push(handler);
+    },
+    addCustomFilter: (filter: string, table: string) => {
+      found.push(`${table}: ${filter}`);
+    },
+  });
+  return {
+    fake: column('lookup', null, undefined, [fake], 'contoso_contact').fake,
+    search: () => {
+      found = [];
+      searches.forEach((handler) => {
+        handler();
+      });
+      return found;
+    },
+  };
+}
+
+test('a lookup is filtered with the value of the moment', () => {
+  const contact = lookup(['contact']);
+  const name = column('string', null);
+  const page = form({ contoso_contact: contact.fake, contoso_name: name.fake });
+  run(actions.filterLookupBy, page.event, 'contoso_contact', 'company', 'contoso_name');
+  assert.deepEqual(contact.search(), []);
+  const expected = (value: string) => [
+    `contact: <filter type="or"><condition attribute="company" operator="eq" value="${value}" /></filter>`,
+  ];
+  for (const [value, text] of [
+    ['"A" & <B>', '&quot;A&quot; &amp; &lt;B>'],
+    [100000001, '100000001'],
+    [false, '0'],
+    [[{ id: '{1}' }], '{1}'],
+  ] as const) {
+    name.change(value);
+    assert.deepEqual(contact.search(), expected(text));
+  }
+  assert.deepEqual(page.notifications, []);
+});
+
+test('a lookup is only filtered when the condition is true', () => {
+  const contact = lookup(['account', 'contact']);
+  const done = column('boolean', false);
+  const page = form({ contoso_contact: contact.fake, contoso_done: done.fake });
+  run(
+    actions.filterLookupWhen,
+    page.event,
+    'contoso_contact',
+    'contact.ownerid',
+    '1, me // test',
+    'contoso_done',
+    '1 // Yes',
+  );
+  assert.deepEqual(contact.search(), []);
+  done.change(true);
+  assert.deepEqual(contact.search(), [
+    'contact: <filter type="or"><condition attribute="ownerid" operator="eq" value="1" /><condition attribute="ownerid" operator="eq-userid" /></filter>',
+  ]);
+});
+
+const OPTION_SET = { 1: { text: 'Lawyer', value: 1 }, 2: { text: 'Notary', value: 2 } };
+const TABLE_COLUMNS = new Map([
+  ['role', { AttributeTypeName: 'picklist', OptionSet: OPTION_SET }],
+  ['ownerid', { AttributeTypeName: 'owner' }],
+  ['age', { AttributeTypeName: 'integer' }],
+  ['name', { AttributeTypeName: 'string' }],
+  ['tags', { AttributeTypeName: 'multiselectpicklist' }],
+]);
+
+function withTable(read: () => unknown) {
+  Object.defineProperty(globalThis, 'Xrm', {
+    value: { Utility: { getEntityMetadata: read } },
+    configurable: true,
+  });
+}
+
+/** Lets the check of the column finish. */
+const settled = () => new Promise((resolve) => setImmediate(resolve));
+
+test('a column that does not fit gives a message and no filter', async (context) => {
+  context.mock.method(console, 'error', () => undefined);
+  context.after(() => Reflect.deleteProperty(globalThis, 'Xrm'));
+  withTable(() => Promise.resolve({ Attributes: TABLE_COLUMNS }));
+  const cases: [string, string, RegExp | null][] = [
+    ['role', '1, 2 // Lawyer, Notary', null],
+    ['ownerid', 'me', null],
+    ['age', '42', null],
+    ['name', 'Smit', null],
+    [
+      'rol',
+      '1',
+      /filterLookupWhen for "contoso_contact": the table "contact" has no column "rol"\. Look up the logical name/,
+    ],
+    ['role', '3', /"3" is not a choice.*"1 \/\/ Lawyer", "2 \/\/ Notary"\./],
+    ['ownerid', 'Kim', /is a lookup, so "Kim" does not work/],
+    ['age', 'old', /"old" does not fit the number column "contact\.age"/],
+    ['name', 'me', /does not fit the text column/],
+    ['tags', '1', /a type that does not work here/],
+  ];
+  for (const [name, values, expected] of cases) {
+    const contact = lookup(['contact']);
+    const done = column('boolean', true);
+    const page = form({ contoso_contact: contact.fake, contoso_done: done.fake });
+    run(actions.filterLookupWhen, page.event, 'contoso_contact', name, values, 'contoso_done', '1');
+    await settled();
+    assert.equal(contact.search().length, expected ? 0 : 1, name);
+    assert.equal(page.notifications.length, expected ? 1 : 0, page.notifications.join());
+    assert.match(page.notifications.join(), expected ?? /^$/);
+  }
+});
+
+test('two columns to compare must have the same type', async (context) => {
+  context.mock.method(console, 'error', () => undefined);
+  context.after(() => Reflect.deleteProperty(globalThis, 'Xrm'));
+  withTable(() => Promise.resolve({ Attributes: TABLE_COLUMNS }));
+  const contact = lookup(['contact']);
+  const role = column('optionset', 100000001, TYPE_OPTIONS);
+  const page = form({ contoso_contact: contact.fake, contoso_type: role.fake });
+  run(actions.filterLookupBy, page.event, 'contoso_contact', 'role', 'contoso_type');
+  await settled();
+  assert.deepEqual([contact.search().length, page.notifications.length], [1, 0]);
+  run(actions.filterLookupBy, page.event, 'contoso_contact', 'name', 'contoso_type');
+  await settled();
+  assert.equal(contact.search().length, 1);
+  assert.match(page.notifications[0], /"contact\.name" is a text column, and "contoso_type" on/);
+});
+
+test('the filter still works when the platform cannot check the column', async (context) => {
+  context.after(() => Reflect.deleteProperty(globalThis, 'Xrm'));
+  withTable(() => Promise.reject(new Error('offline')));
+  const contact = lookup(['contact']);
+  const page = form({ contoso_contact: contact.fake, contoso_name: column('string', 'A').fake });
+  run(actions.filterLookupBy, page.event, 'contoso_contact', 'name', 'contoso_name');
+  await settled();
+  assert.deepEqual([contact.search().length, page.notifications.length], [1, 0]);
+});
+
+test('a mistake in a filter tells how to fix it', (context) => {
+  context.mock.method(console, 'error', () => undefined);
+  const mistakesInFilters: [Rule, unknown[], RegExp][] = [
+    [actions.filterLookupBy, ['contoso_contact', 'name', 'contoso_done'], /"account\.name"/],
+    [actions.filterLookupBy, ['contoso_contact', 'lead.name', 'contoso_done'], /are account, con/],
+    [actions.filterLookupBy, ['contoso_contact', 'contact.a b', 'contoso_done'], /logical name/],
+    [actions.filterLookupBy, ['contoso_done', 'name', 'contoso_done'], /not the field of a lookup/],
+    [actions.filterLookupBy, ['contoso_contact', 'contact.a'], /third value must be the logical/],
+    [
+      actions.filterLookupBy,
+      ['contoso_contact', 'contact.a', 'contoso_date'],
+      /a type that does not work/,
+    ],
+    [actions.filterLookupWhen, ['contoso_contact', 'contact.a', ''], /fourth value must be/],
+    [
+      actions.filterLookupWhen,
+      ['contoso_contact', 'contact.a', '', 'contoso_done', '1'],
+      /third value must be one or more/,
+    ],
+    [actions.filterOptionsWhen, ['contoso_contact', '1'], /not the field of a choice/],
+  ];
+  for (const [rule, parameters, expected] of mistakesInFilters) {
+    const contact = lookup(['account', 'contact']);
+    const page = form({
+      contoso_contact: contact.fake,
+      contoso_done: column('boolean', true, undefined, [field('contoso_done', 'a')]).fake,
+      contoso_date: column('datetime', null).fake,
+    });
+    run(rule, page.event, ...parameters);
+    assert.equal(page.notifications.length, 1, String(expected));
+    assert.match(page.notifications[0], expected);
+    assert.deepEqual(contact.search(), []);
+  }
+});
+
 test('the catalog describes exactly the functions that exist', () => {
   const catalog = JSON.parse(readFileSync('form-actions/catalog.json', 'utf8')) as {
     actions: { name: string }[];

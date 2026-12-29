@@ -179,6 +179,160 @@
       ]
     },
     {
+      "name": "filterOptionsWhen",
+      "summary": "Offers only some options of a choice or choices column, when another column has one of the values you list. Otherwise it offers all options.",
+      "event": "On Load",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "The logical name of the choice or choices column. This filters all fields of that column. For only one field, put the name of the section and a slash in front, as in `lockFieldWhen`.",
+          "kind": "field",
+          "example": "contoso_subtype"
+        },
+        {
+          "name": "options",
+          "description": "The numbers of the options to offer, with a comma between them, in one pair of quotes.",
+          "kind": "value",
+          "example": "100000000, 100000001 // Laptop, Phone"
+        },
+        {
+          "name": "when",
+          "description": "The condition: the logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden.",
+          "kind": "column",
+          "example": "contoso_type"
+        },
+        {
+          "name": "values",
+          "description": "One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no.",
+          "kind": "choice",
+          "repeat": true,
+          "example": "100000001 // Corporate"
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Offer only Laptop and Phone when the category is Hardware.",
+          "parameters": [
+            "contoso_subtype",
+            "100000000, 100000001 // Laptop, Phone",
+            "contoso_category",
+            "100000000 // Hardware"
+          ]
+        }
+      ],
+      "notes": [
+        "Use one event handler per category. When two rules apply at the same time, an option must be in both.",
+        "The current choice always stays in the list, also when it does not fit anymore. Otherwise the field would look empty while it still has a value.",
+        "It never changes a value. Must the field become empty when the user changes the other column? Add `clearValue` to **On Change** of that column.",
+        "It works with the standard field and with Choice Buttons."
+      ]
+    },
+    {
+      "name": "filterLookupBy",
+      "summary": "Offers only rows in a lookup that have the same value as a column on the form.",
+      "event": "On Load",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "The logical name of the lookup column. This filters all fields of that column. For only one field, put the name of the section and a slash in front, as in `lockFieldWhen`.",
+          "kind": "field",
+          "example": "contoso_contact"
+        },
+        {
+          "name": "lookupColumn",
+          "description": "The logical name of a column **in the table of the lookup**. Does the lookup have more than one table? Then write the table in front: `contact.contoso_role`. The other tables are not filtered.",
+          "kind": "other",
+          "example": "contoso_role"
+        },
+        {
+          "name": "column",
+          "description": "The logical name of the column on the form to compare with: a choice, yes/no, lookup, text or number column. It may be hidden.",
+          "kind": "column",
+          "example": "contoso_role"
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Offer only contacts with the same role as the role on the form.",
+          "parameters": ["contoso_contact", "contoso_role", "contoso_role"]
+        }
+      ],
+      "notes": [
+        "Is it about a relationship, such as contacts of the chosen account? Then first look at **Filter by related rows** in the properties of the lookup. That needs no Form Action.",
+        "When the column on the form is empty, the lookup is not filtered.",
+        "With a choice, both columns must use the same numbers, for example because they use the same global choice.",
+        "The filter comes on top of the filter of the view.",
+        "It never changes a value. Must the field become empty when the user changes the other column? Add `clearValue` to **On Change** of that column."
+      ]
+    },
+    {
+      "name": "filterLookupWhen",
+      "summary": "Offers only rows with some values in a lookup, when a column on the form has one of the values you list. Otherwise the lookup is not filtered.",
+      "event": "On Load",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "The logical name of the lookup column. This filters all fields of that column. For only one field, put the name of the section and a slash in front, as in `lockFieldWhen`.",
+          "kind": "field",
+          "example": "contoso_contact"
+        },
+        {
+          "name": "lookupColumn",
+          "description": "The logical name of a column **in the table of the lookup**. Does the lookup have more than one table? Then write the table in front: `contact.contoso_role`. The other tables are not filtered.",
+          "kind": "other",
+          "example": "contoso_role"
+        },
+        {
+          "name": "lookupValues",
+          "description": "One or more values of that column, with a comma between them, in one pair of quotes. Use the number of a choice, 1 or 0 for yes/no, or a text. `me` is the current user.",
+          "kind": "value",
+          "example": "100000001, 100000002 // Lawyer, Notary"
+        },
+        {
+          "name": "when",
+          "description": "The condition: the logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden.",
+          "kind": "column",
+          "example": "contoso_type"
+        },
+        {
+          "name": "values",
+          "description": "One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no.",
+          "kind": "choice",
+          "repeat": true,
+          "example": "100000001 // Corporate"
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Offer only lawyers and notaries when the type is Contract.",
+          "parameters": [
+            "contoso_contact",
+            "contoso_role",
+            "100000001, 100000002 // Lawyer, Notary",
+            "contoso_type",
+            "100000001 // Contract"
+          ]
+        },
+        {
+          "sentence": "Offer only the projects of the current user when the type is Internal.",
+          "parameters": [
+            "contoso_project",
+            "ownerid",
+            "me",
+            "contoso_type",
+            "100000002 // Internal"
+          ]
+        }
+      ],
+      "notes": [
+        "Must the filter always apply? Then do not use a rule: choose a view with that filter in the properties of the lookup.",
+        "When two rules apply at the same time, a row must fit both.",
+        "The filter comes on top of the filter of the view.",
+        "A choices column (multi-select) in the table of the lookup does not work.",
+        "It never changes a value. Must the field become empty when the user changes the other column? Add `clearValue` to **On Change** of that column."
+      ]
+    },
+    {
       "name": "setValue",
       "summary": "Fills in a column, at the moment you choose.",
       "event": "On Change of a column, On Save, or On Load",

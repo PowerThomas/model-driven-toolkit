@@ -18,13 +18,24 @@ export interface EditableColumn extends FormColumn {
   getMax?(): number;
 }
 
+export interface FormOption {
+  text: string;
+  value: number;
+}
+
 export interface FormField {
   getName(): string;
   getDisabled(): boolean;
   setDisabled(isDisabled: boolean): void;
   getParent(): { getName(): string } | null;
-  /** Only the field of a lookup column has tables. */
+  /** Only the field of a lookup column has tables and filters. */
   getEntityTypes?(): string[];
+  addPreSearch?(handler: () => void): void;
+  addCustomFilter?(filter: string, table: string): void;
+  /** Only the field of a choice or choices column has options. */
+  getOptions?(): FormOption[];
+  addOption?(option: FormOption, index?: number): void;
+  removeOption?(value: number): void;
 }
 
 export interface FormSection {

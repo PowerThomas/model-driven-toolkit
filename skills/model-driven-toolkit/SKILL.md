@@ -1,6 +1,6 @@
 ---
 name: model-driven-toolkit
-description: Sets up the Model-Driven Toolkit in Power Apps. Use it to show, hide or lock a tab, section or field on a model-driven form, to fill in or empty a column when a form opens, a column changes or the user saves, to show a message, an empty state or process steps on a model-driven form, to show the options of a choice column as buttons, to start with a ready-made custom page for an approval, to open a custom page or generative page as a dialog from a command bar button, or to give a custom page the native lookup window, side panes, dialogs, an answer from a dialog, a progress indicator or a file download.
+description: Sets up the Model-Driven Toolkit in Power Apps. Use it to show, hide or lock a tab, section or field on a model-driven form, to filter the options of a choice or the rows of a lookup, to fill in or empty a column when a form opens, a column changes or the user saves, to show a message, an empty state or process steps on a model-driven form, to show the options of a choice column as buttons, to start with a ready-made custom page for an approval, to open a custom page or generative page as a dialog from a command bar button, or to give a custom page the native lookup window, side panes, dialogs, an answer from a dialog, a progress indicator or a file download.
 ---
 
 # Model-Driven Toolkit
@@ -19,6 +19,8 @@ The toolkit replaces custom code with settings. Your job is to fill in those set
 | ---------------------------------------------------------- | ----------------------------------------------- |
 | Show a tab or section on a form when a choice has a value  | Form Action `showTabWhen` or `showSectionWhen`  |
 | Lock a field or section when a choice has a value          | Form Action `lockFieldWhen` or `lockSectionWhen` |
+| Offer fewer options of a choice on a form                  | Form Action `filterOptionsWhen` |
+| Offer fewer rows in a lookup on a form                     | Form Action `filterLookupBy` or `filterLookupWhen` |
 | Fill in or empty a column when something happens on a form | Form Action `setValue`, `setValueWhen`, `clearValue` or `clearValueWhen` |
 | Show a message, an explanation or an empty state on a form | Form Block Message Bar or Empty State |
 | Show where a record is in a process, on a form             | Form Block Stepper |
@@ -63,7 +65,7 @@ The toolkit has nothing for the server. Say so, and explain which of these fits.
 A business rule has no trigger: it runs when the form opens and after a change. A Form Action runs at the event that the maker chooses.
 
 - **Business rule:** make a column required, show an error and stop saving, use several conditions or a formula, or show and lock a few separate columns based on their current values.
-- **Form Action:** show a tab or section, lock a whole section, lock one of several fields of the same column, use a choices column, do something only on change or on save, or fill in today, now or the current user.
+- **Form Action:** show a tab or section, lock a whole section, lock one of several fields of the same column, use a choices column, offer fewer options or rows, do something only on change or on save, or fill in today, now or the current user.
 - Does a business rule need extra conditions only to stop it from running at the wrong moment, or does it become long? Use Form Actions, one event handler for each step.
 - Is there already a business rule for the same column, tab or section? Change that one, or replace it. Do not let both change the same thing.
 
@@ -85,8 +87,11 @@ Look these up. Do not guess them.
 
 ### Write the rule
 
-- `showTabWhen`, `showSectionWhen`, `lockFieldWhen` and `lockSectionWhen` are rules. One rule is one event handler on **On Load** of the form. Do not add a handler to the column: the rule follows its changes.
+- `showTabWhen`, `showSectionWhen`, `lockFieldWhen`, `lockSectionWhen`, `filterOptionsWhen`, `filterLookupBy` and `filterLookupWhen` are rules. One rule is one event handler on **On Load** of the form. Do not add a handler to the column: the rule follows its changes.
 - `setValue`, `setValueWhen`, `clearValue` and `clearValueWhen` are actions. Put one on the event that must start it: **On Change** of a column, **On Save**, or **On Load**. On Load only runs for a new record.
+- Before you filter a lookup, look at its properties in the form designer: a view with a filter, or filter by related rows. Use those when they are enough.
+- For a lookup filter, look up the column in the **table of the lookup**, with its type and its numbers. A wrong name or value gives a yellow message on the form.
+- A filter never changes a value. Must the field become empty after another choice? Add `clearValue` to On Change of that column, and tell the maker.
 - Do not use On Load to correct existing records. That is a job for the server or a one-time update.
 - One event handler does one thing. For more steps at the same moment, add more event handlers.
 - Is the column on the form more than once, and must only one field be locked? Use `section/column`, or `header/column`.

@@ -77,4 +77,6 @@ Tested on 2026-12-29 in a published model-driven app, desktop browser.
 | Full width, and a text that is wider than the field | Equal columns, and the text is cut off |
 | An app with a custom theme                                    | The buttons have the color of the theme                   |
 
+Tested on 2026-12-29 for version 0.1.1: the buttons follow [`filterOptionsWhen`](form-actions.md#filter-a-choice-or-a-lookup) of Form Actions. An option that comes back keeps its color. Was the option already filtered when the record opened? Then it comes back without its color, until the record opens again.
+
 Not tested in an app yet: the mobile app, column security, hidden options, quick create forms and editable grids. Column security and hidden options are covered by automated tests.
