@@ -2,6 +2,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import {
+  commandActionsBadge,
+  countOf,
+  customPageControlsBadge,
+  formActionsBadge,
+} from './module-badges.mjs';
+import {
   commandActionsReference,
   controlsReference,
   formActionsReference,
@@ -70,4 +76,17 @@ test('each solution contains the script that its catalog names', () => {
     assert.ok(solution.includes(`schemaName="${library}"`));
     assert.ok(resource.includes(`<Name>${library}</Name>`));
   }
+});
+
+test('the badges show the current number of controls and functions', () => {
+  const badges = [
+    [readFileSync('docs/images/badge-custom-page-controls.svg', 'utf8'), customPageControlsBadge()],
+    [readFileSync('docs/images/badge-form-actions.svg', 'utf8'), formActionsBadge()],
+    [readFileSync('docs/images/badge-command-actions.svg', 'utf8'), commandActionsBadge()],
+  ];
+  for (const [committed, current] of badges) {
+    assert.equal(committed, current, OUTDATED);
+  }
+  assert.equal(countOf(1, 'function'), '1 function');
+  assert.equal(countOf(2, 'function'), '2 functions');
 });

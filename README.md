@@ -1,15 +1,18 @@
-![Model-Driven Toolkit: Record Picker, Side Pane Manager, Page Dialog, Dialog Result, Busy Overlay and File Saver](docs/images/banner.png)
+![Model-Driven Toolkit: Custom Page Controls, Form Actions, Command Actions, and Form Controls as planned](docs/images/banner.png)
 
 # Model-Driven Toolkit
 
-[![Download: latest release](docs/images/badge-download.svg)](https://github.com/PowerThomas/model-driven-toolkit/releases/latest)
+[![Custom Page Controls](docs/images/badge-custom-page-controls.svg)](docs/maker-experience.md)
+[![Form Actions](docs/images/badge-form-actions.svg)](docs/form-actions.md)
+[![Command Actions](docs/images/badge-command-actions.svg)](docs/command-actions.md)
+
 [![Quality gate](https://github.com/PowerThomas/model-driven-toolkit/actions/workflows/engineering.yml/badge.svg?branch=main)](https://github.com/PowerThomas/model-driven-toolkit/actions/workflows/engineering.yml)
 [![Platform watch](https://github.com/PowerThomas/model-driven-toolkit/actions/workflows/platform-watch.yml/badge.svg)](https://github.com/PowerThomas/model-driven-toolkit/actions/workflows/platform-watch.yml)
 [![License: MIT](docs/images/badge-license.svg)](LICENSE)
 
-Six PCF controls that give custom pages the lookup window, side panes, dialogs, progress indicator and file downloads that Power Fx cannot provide. You only set properties and write Power Fx: no JavaScript.
+Ready-made building blocks for model-driven apps in Power Apps. They add what the platform misses: native dialogs and side panes on custom pages, form logic for tabs, and buttons that open a page as a dialog. You only fill in settings, so you and your AI assistant can both read and change them later.
 
-**[Download](https://github.com/PowerThomas/model-driven-toolkit/releases/latest)** · **[Maker guide](docs/maker-experience.md)** · **[Blog post](https://powerthomas.com/blog/custom-pages-in-the-age-of-ai/)** · **[Report an issue](https://github.com/PowerThomas/model-driven-toolkit/issues)**
+**[Download](https://github.com/PowerThomas/model-driven-toolkit/releases)** · **[Blog post](https://powerthomas.com/blog/custom-pages-in-the-age-of-ai/)** · **[Report an issue](https://github.com/PowerThomas/model-driven-toolkit/issues)**
 
 ![A custom page that uses the controls, with a customer form open in a side pane](docs/images/demo-page.webp)
 
@@ -20,8 +23,8 @@ You install only the modules that you need. Each one is its own solution.
 | Module                                                | Use it for                                          | Download                                                                                    |
 | ----------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | [**Custom Page Controls**](docs/maker-experience.md)  | Dialogs, side panes and more on custom pages        | [Latest release](https://github.com/PowerThomas/model-driven-toolkit/releases/latest)       |
-| [**Form Actions**](docs/form-actions.md) (preview)    | Form logic without code                             | [Pre-release](https://github.com/PowerThomas/model-driven-toolkit/releases)                 |
-| [**Command Actions**](docs/command-actions.md) (preview) | Open a page as a dialog from a button on the command bar | [Pre-release](https://github.com/PowerThomas/model-driven-toolkit/releases) |
+| [**Form Actions**](docs/form-actions.md) (preview)    | Form logic without code                             | [Pre-release](https://github.com/PowerThomas/model-driven-toolkit/releases?q=form-actions)                 |
+| [**Command Actions**](docs/command-actions.md) (preview) | Open a page as a dialog from a button on the command bar | [Pre-release](https://github.com/PowerThomas/model-driven-toolkit/releases?q=command-actions) |
 
 Controls for forms are [planned](docs/modules.md).
 
@@ -38,7 +41,7 @@ Controls for forms are [planned](docs/modules.md).
 
 **One rule:** if Power Fx can do it, it does not belong here. Use `Navigate` to open a page full screen, `Launch` for a URL, `Download` for a file with a URL and `Confirm` to ask for confirmation.
 
-## Quick start
+## Quick start: a control on a custom page
 
 1. Import `ModelDrivenToolkitCustomPageControls_managed.zip` from the [latest release](https://github.com/PowerThomas/model-driven-toolkit/releases/latest). The environment needs [code components for canvas apps](docs/maker-experience.md#install) turned on.
 2. Add the **Record Picker** to a custom page. Set `Tables` to `"account"` and `RequestId` to `ctxPick`.
@@ -63,11 +66,22 @@ Ready-made JavaScript functions for model-driven forms. You choose a function in
 
 This shows the tab Financial when the type is Corporate. Form Actions are a separate [module](docs/modules.md), available as a pre-release on the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases). See the [Form Actions guide](docs/form-actions.md) and the [roadmap](https://github.com/PowerThomas/model-driven-toolkit/issues/35).
 
+## Command Actions (preview)
+
+Ready-made JavaScript functions for buttons on a command bar. Two parameters are enough to open a custom page or generative page as a dialog, with the current record:
+
+```text
+PrimaryControl
+contoso_approve_ab12c // page
+```
+
+The form is saved first and refreshed afterwards. A mistake shows an error that tells you what to change. See the [Command Actions guide](docs/command-actions.md).
+
 ## Let AI set it up
 
-The toolkit has a [skill](skills/model-driven-toolkit/SKILL.md) that tells an AI assistant how to use the controls and Form Actions. The assistant only fills in settings, so you can read and change the result yourself.
+The toolkit has a [skill](skills/model-driven-toolkit/SKILL.md) that tells an AI assistant how to use all modules. The assistant only fills in settings, so you can read and change the result yourself.
 
-Copy the folder `skills/model-driven-toolkit`, or download `model-driven-toolkit-skill.zip` from a Form Actions pre-release. Put it in the place where your assistant reads its skills.
+Copy the folder `skills/model-driven-toolkit`, or download `model-driven-toolkit-skill.zip` from a Form Actions or Command Actions pre-release. Put it in the place where your assistant reads its skills.
 
 ## Before you use it in production
 
