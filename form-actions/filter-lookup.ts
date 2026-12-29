@@ -1,9 +1,11 @@
 import { FormContext, FormEvent, FormField } from '../core/form/form';
+import { TableColumn, tableColumn } from '../core/host/platform-access';
 import { SettingError, withoutNote } from '../core/parameters';
 import { columnOf } from './column';
 import { condition } from './condition';
+import { checkValue, kindInTable, kindOf } from './lookup-column';
 import { findFields } from './places';
-import { requireOnLoad, startRule } from './rule';
+import { requireOnLoad, startRule, withMessage } from './rule';
 
 type LookupField = FormField &
   Required<Pick<FormField, 'getEntityTypes' | 'addPreSearch' | 'addCustomFilter'>>;
@@ -38,22 +40,45 @@ const conditionFor = (column: string, value: string) =>
     ? `<condition attribute="${column}" operator="eq-userid" />`
     : `<condition attribute="${column}" operator="eq" value="${escaped(value)}" />`;
 
+interface LookupFilter {
+  action: string;
+  form: FormContext;
+  name: string | undefined;
+  columnName: string | undefined;
+  /** Throws when the column in the table of the lookup does not fit the settings. */
+  check: (name: string, column: TableColumn | null) => void;
+  valuesNow: () => string[];
+}
+
+/** A mistake shows a message on the form, and the lookup then works without the filter. */
+async function isRight({ action, form, name, check }: LookupFilter, table: string, column: string) {
+  const found = await tableColumn(table, column);
+  let isChecked = found === undefined;
+  withMessage(`${action} for "${name ?? ''}"`, form, () => {
+    if (found !== undefined) {
+      check(`${table}.${column}`, found);
+      isChecked = true;
+    }
+  });
+  return isChecked;
+}
+
 /** Adds the filter at every search, with the values of that moment. No values means no filter. */
-function filterFields(
-  form: FormContext,
-  name: string | undefined,
-  columnName: string | undefined,
-  valuesNow: () => string[],
-): void {
+function filterFields(filter: LookupFilter): void {
+  const { form, name, columnName, valuesNow } = filter;
   const fields = findFields(form, name).filter(isLookup);
   if (fields.length === 0) {
     throw new SettingError(`"${name ?? ''}" is not the field of a lookup column.`);
   }
   const targets = fields.map((field) => ({ field, ...targetOf(field, columnName) }));
+  let isOn = true;
+  void isRight(filter, targets[0].table, targets[0].column).then((result) => {
+    isOn = result;
+  });
   targets.forEach(({ field, table, column }) => {
     field.addPreSearch(() => {
       const conditions = valuesNow().map((value) => conditionFor(column, value));
-      if (conditions.length > 0) {
+      if (isOn && conditions.length > 0) {
         field.addCustomFilter(`<filter type="or">${conditions.join('')}</filter>`, table);
       }
     });
@@ -76,7 +101,18 @@ export function filterLookupWhen(event: FormEvent, ...parameters: unknown[]): vo
       );
     }
     return onSearch(() => {
-      filterFields(form, name, columnName, () => (isMet() ? allowed : []));
+      filterFields({
+        action: 'filterLookupWhen',
+        form,
+        name,
+        columnName,
+        check: (target, found) => {
+          allowed.forEach((value) => {
+            checkValue(target, value, found);
+          });
+        },
+        valuesNow: () => (isMet() ? allowed : []),
+      });
     });
   });
 }
@@ -99,11 +135,28 @@ export function filterLookupBy(event: FormEvent, ...parameters: unknown[]): void
   startRule('filterLookupBy', event, (form) => {
     requireOnLoad(event);
     const column = columnOf(form, formColumnName, 'third');
-    if (column.getAttributeType() === 'datetime') {
-      throw new SettingError(`the column "${formColumnName}" is a date. That does not work here.`);
+    const formKind = kindOf(column.getAttributeType());
+    if (!formKind) {
+      throw new SettingError(
+        `the column "${formColumnName}" has a type that does not work here. Use a choice, yes/no, lookup, text or number column.`,
+      );
     }
     return onSearch(() => {
-      filterFields(form, name, columnName, () => textOf(column.getValue()));
+      filterFields({
+        action: 'filterLookupBy',
+        form,
+        name,
+        columnName,
+        check: (target, found) => {
+          const kind = kindInTable(target, found);
+          if (kind !== formKind) {
+            throw new SettingError(
+              `the column "${target}" is a ${kind} column, and "${formColumnName}" on this form is a ${formKind} column. They must have the same type.`,
+            );
+          }
+        },
+        valuesNow: () => textOf(column.getValue()),
+      });
     });
   });
 }

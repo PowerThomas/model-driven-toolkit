@@ -562,6 +562,83 @@ test('a lookup is only filtered when the condition is true', () => {
   ]);
 });
 
+const OPTION_SET = { 1: { text: 'Lawyer', value: 1 }, 2: { text: 'Notary', value: 2 } };
+const TABLE_COLUMNS = new Map([
+  ['role', { AttributeTypeName: 'picklist', OptionSet: OPTION_SET }],
+  ['ownerid', { AttributeTypeName: 'owner' }],
+  ['age', { AttributeTypeName: 'integer' }],
+  ['name', { AttributeTypeName: 'string' }],
+  ['tags', { AttributeTypeName: 'multiselectpicklist' }],
+]);
+
+function withTable(read: () => unknown) {
+  Object.defineProperty(globalThis, 'Xrm', {
+    value: { Utility: { getEntityMetadata: read } },
+    configurable: true,
+  });
+}
+
+/** Lets the check of the column finish. */
+const settled = () => new Promise((resolve) => setImmediate(resolve));
+
+test('a column that does not fit gives a message and no filter', async (context) => {
+  context.mock.method(console, 'error', () => undefined);
+  context.after(() => Reflect.deleteProperty(globalThis, 'Xrm'));
+  withTable(() => Promise.resolve({ Attributes: TABLE_COLUMNS }));
+  const cases: [string, string, RegExp | null][] = [
+    ['role', '1, 2 // Lawyer, Notary', null],
+    ['ownerid', 'me', null],
+    ['age', '42', null],
+    ['name', 'Smit', null],
+    [
+      'rol',
+      '1',
+      /filterLookupWhen for "contoso_contact": the table "contact" has no column "rol"\. Look up the logical name/,
+    ],
+    ['role', '3', /"3" is not a choice.*"1 \/\/ Lawyer", "2 \/\/ Notary"\./],
+    ['ownerid', 'Kim', /is a lookup, so "Kim" does not work/],
+    ['age', 'old', /"old" does not fit the number column "contact\.age"/],
+    ['name', 'me', /does not fit the text column/],
+    ['tags', '1', /a type that does not work here/],
+  ];
+  for (const [name, values, expected] of cases) {
+    const contact = lookup(['contact']);
+    const done = column('boolean', true);
+    const page = form({ contoso_contact: contact.fake, contoso_done: done.fake });
+    run(actions.filterLookupWhen, page.event, 'contoso_contact', name, values, 'contoso_done', '1');
+    await settled();
+    assert.equal(contact.search().length, expected ? 0 : 1, name);
+    assert.equal(page.notifications.length, expected ? 1 : 0, page.notifications.join());
+    assert.match(page.notifications.join(), expected ?? /^$/);
+  }
+});
+
+test('two columns to compare must have the same type', async (context) => {
+  context.mock.method(console, 'error', () => undefined);
+  context.after(() => Reflect.deleteProperty(globalThis, 'Xrm'));
+  withTable(() => Promise.resolve({ Attributes: TABLE_COLUMNS }));
+  const contact = lookup(['contact']);
+  const role = column('optionset', 100000001, TYPE_OPTIONS);
+  const page = form({ contoso_contact: contact.fake, contoso_type: role.fake });
+  run(actions.filterLookupBy, page.event, 'contoso_contact', 'role', 'contoso_type');
+  await settled();
+  assert.deepEqual([contact.search().length, page.notifications.length], [1, 0]);
+  run(actions.filterLookupBy, page.event, 'contoso_contact', 'name', 'contoso_type');
+  await settled();
+  assert.equal(contact.search().length, 1);
+  assert.match(page.notifications[0], /"contact\.name" is a text column, and "contoso_type" on/);
+});
+
+test('the filter still works when the platform cannot check the column', async (context) => {
+  context.after(() => Reflect.deleteProperty(globalThis, 'Xrm'));
+  withTable(() => Promise.reject(new Error('offline')));
+  const contact = lookup(['contact']);
+  const page = form({ contoso_contact: contact.fake, contoso_name: column('string', 'A').fake });
+  run(actions.filterLookupBy, page.event, 'contoso_contact', 'name', 'contoso_name');
+  await settled();
+  assert.deepEqual([contact.search().length, page.notifications.length], [1, 0]);
+});
+
 test('a mistake in a filter tells how to fix it', (context) => {
   context.mock.method(console, 'error', () => undefined);
   const mistakesInFilters: [Rule, unknown[], RegExp][] = [
@@ -570,7 +647,11 @@ test('a mistake in a filter tells how to fix it', (context) => {
     [actions.filterLookupBy, ['contoso_contact', 'contact.a b', 'contoso_done'], /logical name/],
     [actions.filterLookupBy, ['contoso_done', 'name', 'contoso_done'], /not the field of a lookup/],
     [actions.filterLookupBy, ['contoso_contact', 'contact.a'], /third value must be the logical/],
-    [actions.filterLookupBy, ['contoso_contact', 'contact.a', 'contoso_date'], /is a date/],
+    [
+      actions.filterLookupBy,
+      ['contoso_contact', 'contact.a', 'contoso_date'],
+      /a type that does not work/,
+    ],
     [actions.filterLookupWhen, ['contoso_contact', 'contact.a', ''], /fourth value must be/],
     [
       actions.filterLookupWhen,

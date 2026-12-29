@@ -6,7 +6,7 @@ Form Actions can now filter choices and lookups. A business rule cannot do this.
 - **`filterLookupBy`** offers only rows in a lookup with the same value as a column on the form.
 - **`filterLookupWhen`** offers only rows with some values in a lookup, when a column on the form has one of the values.
 
-A filter never changes a value. A choice that does not fit anymore stays visible until the user chooses another one.
+A wrong column or value gives a message on the form that tells you what to change, and the lookup then works without the filter. A filter never changes a value. A choice that does not fit anymore stays visible until the user chooses another one.
 
 **Skill for AI assistants.** The skill knows the new functions, and first looks at what the form designer can do.
 

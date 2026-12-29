@@ -90,7 +90,7 @@ Look these up. Do not guess them.
 - `showTabWhen`, `showSectionWhen`, `lockFieldWhen`, `lockSectionWhen`, `filterOptionsWhen`, `filterLookupBy` and `filterLookupWhen` are rules. One rule is one event handler on **On Load** of the form. Do not add a handler to the column: the rule follows its changes.
 - `setValue`, `setValueWhen`, `clearValue` and `clearValueWhen` are actions. Put one on the event that must start it: **On Change** of a column, **On Save**, or **On Load**. On Load only runs for a new record.
 - Before you filter a lookup, look at its properties in the form designer: a view with a filter, or filter by related rows. Use those when they are enough.
-- For a lookup filter, look up the column in the **table of the lookup**, with its type and its numbers. A wrong name gives "Query Builder Error" in the lookup.
+- For a lookup filter, look up the column in the **table of the lookup**, with its type and its numbers. A wrong name or value gives a yellow message on the form.
 - A filter never changes a value. Must the field become empty after another choice? Add `clearValue` to On Change of that column, and tell the maker.
 - Do not use On Load to correct existing records. That is a job for the server or a one-time update.
 - One event handler does one thing. For more steps at the same moment, add more event handlers.

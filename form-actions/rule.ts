@@ -20,7 +20,7 @@ const isChange = (event: FormEvent) =>
 const isSave = (event: FormEvent) => typeof event.getEventArgs()?.getSaveMode === 'function';
 
 /** Shows a mistake in the settings on the form. Any other error is not hidden. */
-function withMessage(action: string, form: FormContext, run: () => void): void {
+export function withMessage(action: string, form: FormContext, run: () => void): void {
   try {
     run();
   } catch (error) {

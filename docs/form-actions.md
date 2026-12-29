@@ -184,12 +184,15 @@ Everything after a space and `//` is a note. Notes are optional: `"100000001"` a
 
 ## Something does not work
 
+A mistake in the parameters gives a yellow message on the form. It names the function and tells you what to change. A lookup filter also checks the column and the values in the table of the lookup:
+
+![Two messages about a wrong column and a wrong value](images/form-actions-messages.png)
+
 | What you see                                                 | What to do                                                                                                                                             |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | A yellow message that starts with **Form Actions**           | The message tells you what to change. The form stays as you designed it.                                                                               |
 | **Script Error** with "Pass execution context"               | Select **Pass execution context as first parameter** in the event handler.                                                                             |
 | **Script Error** with "is not defined"                       | A value has no quotes. Fix this first: in our test it also stopped the other rules on the form. If all quotes are there, check the library and the name of the function. |
-| A lookup shows **Query Builder Error**                       | The table of the lookup has no column with the name in the second value, or the value does not fit the column. |
 | An action on **On Load** does nothing                       | It only runs for a new record. Use **On Change** or **On Save** for an existing record. |
 | The old rule still runs after publishing                     | Refresh the app with Ctrl+F5. You may have to do it twice.                                                                                             |
 
@@ -235,6 +238,6 @@ Tested on 2026-12-29 for version 0.3.0:
 | Lookup filtered by a lookup on the form | Only the contacts of that account. No filter when the account is empty |
 | Lookup filtered by three last names, only for a contract | Three contacts, and no filter for another type |
 | Two filters on the same lookup | Only the contact that fits both |
-| A column that does not exist | The lookup shows Query Builder Error |
+| A column that does not exist, a value that is not a choice, or two columns of a different type | A yellow message tells what to change, and the lookup works without the filter |
 
 Not tested in an app yet: lookups to more than one table, quick create forms, editable grids and the mobile app. The other types of columns and the messages for mistakes are covered by automated tests.
