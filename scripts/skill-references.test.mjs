@@ -69,12 +69,12 @@ test('the skill has the same templates as the repository', () => {
       'skills/model-driven-toolkit/references/approval-with-answer-formulas.txt',
       'utf8',
     ),
-    readFileSync('page-templates-with-controls/approval-with-answer/1-formulas.txt', 'utf8'),
+    readFileSync('page-templates/approval-with-answer/1-formulas.txt', 'utf8'),
     OUTDATED,
   );
   assert.equal(
     readFileSync('skills/model-driven-toolkit/references/approval-with-answer-screen.yaml', 'utf8'),
-    readFileSync('page-templates-with-controls/approval-with-answer/2-screen.yaml', 'utf8'),
+    readFileSync('page-templates/approval-with-answer/2-screen.yaml', 'utf8'),
     OUTDATED,
   );
   assert.equal(
@@ -82,7 +82,7 @@ test('the skill has the same templates as the repository', () => {
       'skills/model-driven-toolkit/references/approval-with-answer-open-button.yaml',
       'utf8',
     ),
-    readFileSync('page-templates-with-controls/approval-with-answer/3-open-button.yaml', 'utf8'),
+    readFileSync('page-templates/approval-with-answer/3-open-button.yaml', 'utf8'),
     OUTDATED,
   );
 });
@@ -109,26 +109,23 @@ test('the names that the skill explains exist in the template', () => {
   const missing = inFormulas.filter((name) => !formulas.has(name));
   assert.deepEqual(missing, [], 'Update the part Page Templates of SKILL.md.');
   assert.ok(screen.has('btnApprove'), 'Update the part Page Templates of SKILL.md.');
-  const answer = 'page-templates-with-controls/approval-with-answer';
+  const answer = 'page-templates/approval-with-answer';
   assert.ok(
-    readFileSync(
-      'page-templates-with-controls/approval-with-answer/1-formulas.txt',
-      'utf8',
-    ).includes('AnswerFor('),
+    readFileSync('page-templates/approval-with-answer/1-formulas.txt', 'utf8').includes(
+      'AnswerFor(',
+    ),
     `Update SKILL.md after a change in ${answer}.`,
   );
   assert.ok(
-    readFileSync(
-      'page-templates-with-controls/approval-with-answer/2-screen.yaml',
-      'utf8',
-    ).includes('pcfAnswer:'),
+    readFileSync('page-templates/approval-with-answer/2-screen.yaml', 'utf8').includes(
+      'pcfAnswer:',
+    ),
     `Update SKILL.md after a change in ${answer}.`,
   );
   assert.ok(
-    readFileSync(
-      'page-templates-with-controls/approval-with-answer/3-open-button.yaml',
-      'utf8',
-    ).includes('pcfApproval:'),
+    readFileSync('page-templates/approval-with-answer/3-open-button.yaml', 'utf8').includes(
+      'pcfApproval:',
+    ),
     `Update SKILL.md after a change in ${answer}.`,
   );
 });

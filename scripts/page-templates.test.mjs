@@ -55,18 +55,15 @@ const TEMPLATES = [
     name: 'Approval with answer',
     id: 'mdt_approvalwithanswer_76873',
     page: readFileSync(
-      'page-templates-with-controls/solution/src/CanvasApps/mdt_approvalwithanswer_76873_DocumentUri.msapp',
+      'page-templates/solution/src/CanvasApps/mdt_approvalwithanswer_76873_DocumentUri.msapp',
     ),
     meta: readFileSync(
-      'page-templates-with-controls/solution/src/CanvasApps/mdt_approvalwithanswer_76873.meta.xml',
+      'page-templates/solution/src/CanvasApps/mdt_approvalwithanswer_76873.meta.xml',
       'utf8',
     ),
-    solution: readFileSync('page-templates-with-controls/solution/src/Other/Solution.xml', 'utf8'),
-    formulas: readFileSync(
-      'page-templates-with-controls/approval-with-answer/1-formulas.txt',
-      'utf8',
-    ),
-    screen: readFileSync('page-templates-with-controls/approval-with-answer/2-screen.yaml', 'utf8'),
+    solution: readFileSync('page-templates/solution/src/Other/Solution.xml', 'utf8'),
+    formulas: readFileSync('page-templates/approval-with-answer/1-formulas.txt', 'utf8'),
+    screen: readFileSync('page-templates/approval-with-answer/2-screen.yaml', 'utf8'),
     control: 'mdt_ModelDrivenToolkit.DialogResult',
   },
 ];
@@ -89,7 +86,10 @@ for (const { name, id, page, meta, solution, formulas, screen, control } of TEMP
   test(`the solution contains the page ${name} and names what it needs`, () => {
     assert.ok(solution.includes(`type="300" schemaName="${id}"`));
     assert.ok(meta.includes(`<Name>${id}</Name>`));
-    assert.equal(solution.includes('<MissingDependency>'), control !== undefined);
+    assert.equal(
+      solution.includes(`<Dependent type="300" schemaName="${id}"`),
+      control !== undefined,
+    );
     if (control) {
       assert.ok(solution.includes(`<Required type="66" schemaName="${control}"`));
       assert.ok(screen.includes(`ComponentName: ${control}`));

@@ -35,7 +35,7 @@ The toolkit consists of modules, each in its own solution. Check which ones are 
 - `ModelDrivenToolkitFormActions`: Form Actions, for model-driven forms.
 - `ModelDrivenToolkitCommandActions`: Command Actions, for buttons on a command bar.
 - `ModelDrivenToolkitFormBlocks`: Form Blocks, for messages and steps on a model-driven form.
-- `ModelDrivenToolkitPageTemplates`: templates to copy. A copy works without this solution.
+- `ModelDrivenToolkitPageTemplates`: templates to copy, only in development. It needs `ModelDrivenToolkitCustomPageControls` there. A copy works without this solution.
 - `ModelDrivenToolkitFormControls`: Form Controls, for columns on a model-driven form.
 - `ModelDrivenToolkitCustomPageControls`: the controls, for custom pages. An older version is in the solution `ModelDrivenToolkit`, and its control names start with `PowerThomas`.
 
@@ -212,7 +212,7 @@ The buttons are two Command Actions with `openCenterDialog`, the same page, the 
 
 ### Approval with answer
 
-Use this template only when another custom page asks for the approval and handles the answer. In all other cases use **Approval**, because it needs no control. Check that `ModelDrivenToolkitCustomPageControls` 2.0.0 or newer is in the environment. The template is in the solution `ModelDrivenToolkitPageTemplatesWithControls`. The complete text:
+Use this template only when another custom page asks for the approval and handles the answer. In all other cases use **Approval**, because it needs no control. Check that `ModelDrivenToolkitCustomPageControls` 2.0.0 or newer is in the environment. The complete text:
 
 - [references/approval-with-answer-formulas.txt](references/approval-with-answer-formulas.txt), for the property **Formulas** of App.
 - [references/approval-with-answer-screen.yaml](references/approval-with-answer-screen.yaml), the screen with Dialog Result.

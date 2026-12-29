@@ -55,14 +55,14 @@ copyFileSync(
   'skills/model-driven-toolkit/references/approval-screen.yaml',
 );
 copyFileSync(
-  'page-templates-with-controls/approval-with-answer/1-formulas.txt',
+  'page-templates/approval-with-answer/1-formulas.txt',
   'skills/model-driven-toolkit/references/approval-with-answer-formulas.txt',
 );
 copyFileSync(
-  'page-templates-with-controls/approval-with-answer/2-screen.yaml',
+  'page-templates/approval-with-answer/2-screen.yaml',
   'skills/model-driven-toolkit/references/approval-with-answer-screen.yaml',
 );
 copyFileSync(
-  'page-templates-with-controls/approval-with-answer/3-open-button.yaml',
+  'page-templates/approval-with-answer/3-open-button.yaml',
   'skills/model-driven-toolkit/references/approval-with-answer-open-button.yaml',
 );

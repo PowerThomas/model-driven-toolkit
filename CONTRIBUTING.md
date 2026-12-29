@@ -48,7 +48,6 @@ Every module has its own version, workflow and release. Run the workflow on `mai
 | Command Actions         | `command-actions/solution/src/Other/Solution.xml`                                                                           | `docs/releases/command-actions-v<version>.md`         | **Package modules**         |
 | Form Blocks         | `form-blocks/solution/src/Other/Solution.xml`                                                                           | `docs/releases/form-blocks-v<version>.md`         | **Package modules**         |
 | Page Templates         | `page-templates/solution/src/Other/Solution.xml`                                                                           | `docs/releases/page-templates-v<version>.md`         | **Package modules**         |
-| Page Templates with controls | `page-templates-with-controls/solution/src/Other/Solution.xml` | `docs/releases/page-templates-with-controls-v<version>.md` | **Package modules** |
 | Form Controls | `form-controls/solution/src/Other/Solution.xml` and the control manifests | `docs/releases/form-controls-v<version>.md` | **Package modules** |
 
 The other modules are published as pre-releases, so Custom Page Controls stays the latest release.
@@ -62,4 +61,4 @@ A template is an exported page, so change it in Power Apps Studio and not in the
 3. Update the two texts of the template in `page-templates`. A test checks that they match the page.
 4. Does `Properties.json` in the `.msapp` contain the address of your environment? Replace it with `contoso.crm.dynamics.com`. A test checks this.
 
-A template that uses a control belongs in `page-templates-with-controls`, so the other templates stay free of dependencies.
+A template that uses a control also needs a line in `MissingDependencies` of the solution.

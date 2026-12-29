@@ -5,7 +5,7 @@ Page Templates are ready-made custom pages with the look of a model-driven app. 
 > [!NOTE]
 > This is a preview. Try it in a development environment first, and tell us what you miss in an [issue](https://github.com/PowerThomas/model-driven-toolkit/issues).
 
-| Template                                          | Use it for                                                                                 | Needs                                          |
+| Template                                          | Use it for                                                                                 | Your copy needs                                |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------- |
 | [**Approval**](#approval)                         | Approve or reject a record from a button. **The page saves the decision itself**            | Nothing extra                                  |
 | [**Approval with answer**](#approval-with-answer) | Approve or reject from your own custom page. **Your page gets the answer** and decides what happens | [Custom Page Controls](maker-experience.md) 2.0.0 |
@@ -16,10 +16,11 @@ Not sure which one? Take **Approval**.
 
 ### 1. Import the templates
 
-1. Download the solution from the newest pre-release on the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases):
-   - **Approval:** `ModelDrivenToolkitPageTemplates_managed.zip`
-   - **Approval with answer:** `ModelDrivenToolkitPageTemplatesWithControls_managed.zip`. First import Custom Page Controls.
-2. Import it in Power Apps under **Solutions**, in your development environment only.
+You only do this in your development environment. The templates never go to test or production.
+
+1. Import [Custom Page Controls](maker-experience.md#install) 2.0.0 or newer. One of the templates uses it, so Power Apps asks for it.
+2. Download `ModelDrivenToolkitPageTemplates_managed.zip` from the newest **Page Templates** pre-release on the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases).
+3. Import it in Power Apps under **Solutions**.
 
 ### 2. Make your own copy
 
@@ -33,11 +34,11 @@ Not sure which one? Take **Approval**.
 5. Go back to your solution. Your copy is there, with your own prefix. Select the template and choose **Remove** > **Remove from this solution**. Otherwise your solution depends on the toolkit.
 6. Add your page to your app in the app designer, and publish.
 
-Your copy works on its own. You can delete the solution with the templates afterwards. A copy of **Approval with answer** still needs Custom Page Controls, also in test and production.
+You can delete the solution with the templates afterwards. A copy of **Approval** needs nothing from the toolkit. A copy of **Approval with answer** needs Custom Page Controls, also in test and production.
 
 ### Or copy the text
 
-Every template is also in the repository as text: [Approval](../page-templates/approval) and [Approval with answer](../page-templates-with-controls/approval-with-answer). Use them when you work with AI, or when you already have a page:
+Every template is also in the repository as text: [Approval](../page-templates/approval) and [Approval with answer](../page-templates/approval-with-answer). Use them when you work with AI, or when you already have a page:
 
 - **1-formulas.txt**: your data and your logic, for the property **Formulas** of App.
 - **2-screen.yaml**: the screen, made with modern controls.
@@ -137,7 +138,7 @@ Use it when your own custom page asks for the approval. For example a page with 
 - The user can also choose **Cancel** or X. Your page then gets no answer.
 - When the answer cannot be sent, the dialog stays open and shows why.
 
-The text: [1-formulas.txt](../page-templates-with-controls/approval-with-answer/1-formulas.txt), [2-screen.yaml](../page-templates-with-controls/approval-with-answer/2-screen.yaml) and [3-open-button.yaml](../page-templates-with-controls/approval-with-answer/3-open-button.yaml)
+The text: [1-formulas.txt](../page-templates/approval-with-answer/1-formulas.txt), [2-screen.yaml](../page-templates/approval-with-answer/2-screen.yaml) and [3-open-button.yaml](../page-templates/approval-with-answer/3-open-button.yaml)
 
 ### Use your own table
 
@@ -146,7 +147,7 @@ Change the first part of **App** > **Formulas**, the same as for [Approval](#use
 ### Open it from your page
 
 1. Open your own custom page. Add **Page Dialog** with **Insert** > **Get more components** > **Code**.
-2. Copy the text of [3-open-button.yaml](../page-templates-with-controls/approval-with-answer/3-open-button.yaml). Open the menu with the three dots next to your screen and choose **Paste**. You get a button and a Page Dialog.
+2. Copy the text of [3-open-button.yaml](../page-templates/approval-with-answer/3-open-button.yaml). Open the menu with the three dots next to your screen and choose **Paste**. You get a button and a Page Dialog.
 3. Change these properties of `pcfApproval`:
 
    | Property    | Fill in                                                                                                    |

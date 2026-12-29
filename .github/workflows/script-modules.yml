@@ -5,7 +5,7 @@ on:
       release:
         description: Publish a pre-release of this module (main only)
         type: choice
-        options: [none, form-actions, command-actions, form-blocks, page-templates, page-templates-with-controls, form-controls]
+        options: [none, form-actions, command-actions, form-blocks, page-templates, form-controls]
         default: none
   pull_request:
 permissions:
@@ -34,8 +34,6 @@ jobs:
             solution: ModelDrivenToolkitFormBlocks
           - module: page-templates
             solution: ModelDrivenToolkitPageTemplates
-          - module: page-templates-with-controls
-            solution: ModelDrivenToolkitPageTemplatesWithControls
           - module: form-controls
             solution: ModelDrivenToolkitFormControls
     env:
@@ -53,7 +51,7 @@ jobs:
       - run: npm run build:scripts
       # Page Templates are exported pages, and dotnet builds the Form Controls.
       - name: Put the web resources in the solution
-        if: ${{ !startsWith(matrix.module, 'page-templates') && matrix.module != 'form-controls' }}
+        if: matrix.module != 'page-templates' && matrix.module != 'form-controls'
         run: cp "out/$MODULE/"* "$MODULE/solution/src/WebResources/mdt_/"
       - name: Build managed and unmanaged solutions
         run: dotnet build "$MODULE/solution" --configuration Release

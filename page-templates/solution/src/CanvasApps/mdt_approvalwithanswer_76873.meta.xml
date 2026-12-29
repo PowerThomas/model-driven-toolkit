@@ -23,7 +23,7 @@
   <BypassConsent>0</BypassConsent>
   <AdminControlBypassConsent>0</AdminControlBypassConsent>
   <EmbeddedApp xsi:nil="true"></EmbeddedApp>
-  <IntroducedVersion>0.1.0</IntroducedVersion>
+  <IntroducedVersion>0.2.0</IntroducedVersion>
   <CdsDependencies>{"cdsdependencies":[{"dependencyid":"","logicalname":"mdt_ModelDrivenToolkit.DialogResult","componenttype":66,"componenttypeplatformname":"CustomControl"}]}</CdsDependencies>
   <IsCustomizable>1</IsCustomizable>
   <BackgroundImageUri>/CanvasApps/mdt_approvalwithanswer_76873_BackgroundImageUri</BackgroundImageUri>
