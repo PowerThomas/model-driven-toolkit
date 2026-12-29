@@ -145,7 +145,7 @@ Copy the folder `skills/model-driven-toolkit`, or download `model-driven-toolkit
 ## Before you use it in production
 
 > [!IMPORTANT]
-> Custom Page Controls use dialog, side pane and progress methods that Microsoft does not support in a PCF control. A platform update can remove that access. The other modules do not call these methods. Only the template **Approval with answer** uses one of these controls.
+> Custom Page Controls use dialog, side pane and progress methods that Microsoft does not support in a PCF control. A platform update can remove that access. The other modules do not depend on this, except the template **Approval with answer**: it uses one of these controls.
 
 Three measures limit the impact:
 
