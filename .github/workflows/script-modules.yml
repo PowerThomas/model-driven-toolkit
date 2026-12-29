@@ -1,11 +1,11 @@
-name: Package script modules
+name: Package modules
 on:
   workflow_dispatch:
     inputs:
       release:
         description: Publish a pre-release of this module (main only)
         type: choice
-        options: [none, form-actions, command-actions, form-blocks]
+        options: [none, form-actions, command-actions, form-blocks, page-templates]
         default: none
   pull_request:
 permissions:
@@ -32,6 +32,8 @@ jobs:
             solution: ModelDrivenToolkitCommandActions
           - module: form-blocks
             solution: ModelDrivenToolkitFormBlocks
+          - module: page-templates
+            solution: ModelDrivenToolkitPageTemplates
     env:
       MODULE: ${{ matrix.module }}
       SOLUTION: ${{ matrix.solution }}
@@ -45,7 +47,9 @@ jobs:
           package-manager-cache: false
       - run: npm ci
       - run: npm run build:scripts
+      # Page Templates are exported pages, so there is nothing to build.
       - name: Put the web resources in the solution
+        if: matrix.module != 'page-templates'
         run: cp "out/$MODULE/"* "$MODULE/solution/src/WebResources/mdt_/"
       - name: Build managed and unmanaged solutions
         run: dotnet build "$MODULE/solution" --configuration Release
@@ -58,10 +62,14 @@ jobs:
           cd packages
           for package in "$SOLUTION.zip" "${SOLUTION}_managed.zip"; do
             # Every web resource in the package is exactly the file that was built.
-            for file in "../out/$MODULE/"*; do
+            for file in $(find "../out/$MODULE" -type f 2>/dev/null); do
               data="../$MODULE/solution/src/WebResources/mdt_/$(basename "$file").data.xml"
               name=$(sed -n 's:.*<FileName>/\(.*\)</FileName>.*:\1:p' "$data")
               unzip -p "$package" "$name" | cmp - "$file"
+            done
+            # Every exported page in the package is exactly the file in the repository.
+            for file in $(find "../$MODULE/solution/src/CanvasApps" -name '*.msapp' 2>/dev/null); do
+              unzip -p "$package" "CanvasApps/$(basename "$file")" | cmp - "$file"
             done
             unzip -p "$package" solution.xml | grep -E '<Managed>|<Version>|<RootComponent '
           done

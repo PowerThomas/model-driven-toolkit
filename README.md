@@ -27,7 +27,7 @@ You install only the modules that you need. Each one is its own solution.
 | [**Form Actions**](docs/form-actions.md) (preview)    | Form logic without code                             | [Pre-release](https://github.com/PowerThomas/model-driven-toolkit/releases?q=form-actions)                 |
 | [**Command Actions**](docs/command-actions.md) (preview) | Open a page as a dialog from a button on the command bar | [Pre-release](https://github.com/PowerThomas/model-driven-toolkit/releases?q=command-actions) |
 | [**Form Blocks**](docs/form-blocks.md) (preview) | Messages and process steps on a form | [Pre-release](https://github.com/PowerThomas/model-driven-toolkit/releases?q=form-blocks) |
-| [**Page Templates**](docs/page-templates.md) (preview) | Start with a custom page that already works | [Copy a template](docs/page-templates.md#add-a-template-to-your-page) |
+| [**Page Templates**](docs/page-templates.md) (preview) | Start with a custom page that already works | [Pre-release](https://github.com/PowerThomas/model-driven-toolkit/releases?q=page-templates) |
 
 Controls for forms are [planned](https://github.com/PowerThomas/model-driven-toolkit/issues/34).
 
@@ -94,7 +94,7 @@ The blocks look like the app and use the color of your theme. See the [Form Bloc
 
 ## Page Templates (preview)
 
-Ready-made custom pages with the look of a model-driven app. You copy two texts into Power Apps Studio and replace the example data with your own table. The first template is **Approval**:
+Ready-made custom pages with the look of a model-driven app. You make a copy with **Save as** and replace the example data with your own table. The first template is **Approval**:
 
 ![A dialog to reject an order](docs/images/template-approval.png)
 
