@@ -45,7 +45,7 @@ writeFileSync(
 );
 writeFileSync('docs/images/badge-form-controls.svg', formControlsBadge());
 
-// The skill has the complete template, so an assistant without access to GitHub can use it too.
+// The skill has the complete templates, so an assistant without access to GitHub can use them too.
 copyFileSync(
   'page-templates/approval/1-formulas.txt',
   'skills/model-driven-toolkit/references/approval-formulas.txt',
@@ -53,4 +53,16 @@ copyFileSync(
 copyFileSync(
   'page-templates/approval/2-screen.yaml',
   'skills/model-driven-toolkit/references/approval-screen.yaml',
+);
+copyFileSync(
+  'page-templates-with-controls/approval-with-answer/1-formulas.txt',
+  'skills/model-driven-toolkit/references/approval-with-answer-formulas.txt',
+);
+copyFileSync(
+  'page-templates-with-controls/approval-with-answer/2-screen.yaml',
+  'skills/model-driven-toolkit/references/approval-with-answer-screen.yaml',
+);
+copyFileSync(
+  'page-templates-with-controls/approval-with-answer/3-open-button.yaml',
+  'skills/model-driven-toolkit/references/approval-with-answer-open-button.yaml',
 );

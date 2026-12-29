@@ -94,7 +94,7 @@ The blocks look like the app and use the color of your theme. See the [Form Bloc
 
 ## Page Templates (preview)
 
-Ready-made custom pages with the look of a model-driven app. You make a copy with **Save as** and replace the example data with your own table. The first template is **Approval**:
+Ready-made custom pages with the look of a model-driven app. You make a copy with **Save as** and replace the example data with your own table. The templates are **Approval** and **Approval with answer**:
 
 ![A dialog to reject an order](docs/images/template-approval.png)
 
@@ -112,7 +112,7 @@ They use the colors of your options or your theme. See the [Form Controls guide]
 
 The toolkit has a [skill](skills/model-driven-toolkit/SKILL.md) that tells an AI assistant how to use all modules. The assistant only fills in settings, so you can read and change the result yourself.
 
-Copy the folder `skills/model-driven-toolkit`, or download `model-driven-toolkit-skill.zip` from any pre-release. Put it in the place where your assistant reads its skills.
+Copy the folder `skills/model-driven-toolkit`, or download `model-driven-toolkit-skill.zip` from the newest pre-release. Put it in the place where your assistant reads its skills.
 
 ## Before you use it in production
 

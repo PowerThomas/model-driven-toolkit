@@ -3,24 +3,29 @@
 Page Templates are ready-made custom pages with the look of a model-driven app. You make a copy, put in your own table, and change what is different. After that the page is yours: it does not depend on the toolkit.
 
 > [!NOTE]
-> This is a preview with one template. Try it in a development environment first, and tell us what you miss in an [issue](https://github.com/PowerThomas/model-driven-toolkit/issues).
+> This is a preview. Try it in a development environment first, and tell us what you miss in an [issue](https://github.com/PowerThomas/model-driven-toolkit/issues).
 
-| Template                  | Use it for                                                     | Needs          |
-| ------------------------- | -------------------------------------------------------------- | -------------- |
-| [**Approval**](#approval) | Approve or reject a record in a dialog, with a comment         | Nothing extra  |
+| Template                                          | Use it for                                                                                 | Needs                                          |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| [**Approval**](#approval)                         | Approve or reject a record from a button. **The page saves the decision itself**            | Nothing extra                                  |
+| [**Approval with answer**](#approval-with-answer) | Approve or reject from your own custom page. **Your page gets the answer** and decides what happens | [Custom Page Controls](maker-experience.md) 2.0.0 |
+
+Not sure which one? Take **Approval**.
 
 ## Get a template
 
 ### 1. Import the templates
 
-1. Download `ModelDrivenToolkitPageTemplates_managed.zip` from the newest **Page Templates** pre-release on the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases).
+1. Download the solution from the newest pre-release on the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases):
+   - **Approval:** `ModelDrivenToolkitPageTemplates_managed.zip`
+   - **Approval with answer:** `ModelDrivenToolkitPageTemplatesWithControls_managed.zip`. First import Custom Page Controls.
 2. Import it in Power Apps under **Solutions**, in your development environment only.
 
 ### 2. Make your own copy
 
 1. Open your own unmanaged solution and choose **Add existing** > **App** > **Page**.
 2. Select the template, such as **Template: Approval**, and choose **Add**.
-3. Select the name of the template. It opens in Power Apps Studio. Do you get a message about a missing privilege? Wait a few minutes after the import and refresh the page.
+3. Select the name of the template. It opens in Power Apps Studio. Do you get a message about a missing privilege? Wait a few minutes after the import and refresh the page. A template with controls first shows **This app may contain unsafe code**, with the name of the control. Power Apps shows this for every control that is not from Microsoft. Choose **Open app**.
 4. Open the menu next to the **Save** icon and choose **Save as**. Give your page a name.
 
    ![The menu next to the Save icon, with Save as](images/page-templates-save-as.png)
@@ -28,14 +33,16 @@ Page Templates are ready-made custom pages with the look of a model-driven app. 
 5. Go back to your solution. Your copy is there, with your own prefix. Select the template and choose **Remove** > **Remove from this solution**. Otherwise your solution depends on the toolkit.
 6. Add your page to your app in the app designer, and publish.
 
-Your copy works on its own. You can delete the solution with the templates afterwards.
+Your copy works on its own. You can delete the solution with the templates afterwards. A copy of **Approval with answer** still needs Custom Page Controls, also in test and production.
 
 ### Or copy the text
 
-Every template is also in the [repository](../page-templates) as two texts. Use them when you work with AI, or when you already have a page:
+Every template is also in the repository as text: [Approval](../page-templates/approval) and [Approval with answer](../page-templates-with-controls/approval-with-answer). Use them when you work with AI, or when you already have a page:
 
 - **1-formulas.txt**: your data and your logic, for the property **Formulas** of App.
 - **2-screen.yaml**: the screen, made with modern controls.
+
+Does the template need a control? First add it to your page: **Insert** > **Get more components** > **Code** > **Dialog Result** > **Import**.
 
 1. Open your page in Power Apps Studio. Select **App** in the tree view and choose the property **Formulas**. Paste the text of `1-formulas.txt` in the formula bar.
 2. Copy the text of `2-screen.yaml`. Open the menu with the three dots next to **Screen1** and choose **Paste**.
@@ -119,10 +126,74 @@ Do you use your own script? Then send `<record ID>,approve` as `recordId`.
 > [!IMPORTANT]
 > The page does not decide who may approve. Check that in Dataverse, with security roles or server logic.
 
+## Approval with answer
+
+![A dialog to approve an order, after a click on Reject without a reason](images/template-approval-with-answer.png)
+
+Use it when your own custom page asks for the approval. For example a page with a list of orders, where you handle the answer in your own way.
+
+- It looks and works the same as **Approval**, but it saves nothing.
+- [Dialog Result](maker-experience.md#dialog-result) sends the choice and the comment back and closes the dialog.
+- The user can also choose **Cancel** or X. Your page then gets no answer.
+- When the answer cannot be sent, the dialog stays open and shows why.
+
+The text: [1-formulas.txt](../page-templates-with-controls/approval-with-answer/1-formulas.txt), [2-screen.yaml](../page-templates-with-controls/approval-with-answer/2-screen.yaml) and [3-open-button.yaml](../page-templates-with-controls/approval-with-answer/3-open-button.yaml)
+
+### Use your own table
+
+Change the first part of **App** > **Formulas**, the same as for [Approval](#use-your-own-table).
+
+### Open it from your page
+
+1. Open your own custom page. Add **Page Dialog** with **Insert** > **Get more components** > **Code**.
+2. Copy the text of [3-open-button.yaml](../page-templates-with-controls/approval-with-answer/3-open-button.yaml). Open the menu with the three dots next to your screen and choose **Paste**. You get a button and a Page Dialog.
+3. Change these properties of `pcfApproval`:
+
+   | Property    | Fill in                                                                                                    |
+   | ----------- | ---------------------------------------------------------------------------------------------------------- |
+   | `PageName`  | The [logical name](maker-experience.md#logical-names-and-ids) of your copy, such as `"contoso_approval_ab12c"` |
+   | `TableName` | The logical name of your table, such as `"contoso_order"`                                                   |
+   | `RecordId`  | The ID of the record, such as `Text(galOrders.Selected.Order)`                                              |
+   | `Title`     | The title of the dialog                                                                                    |
+
+4. Save the decision in `OnCompleted` of `pcfApproval`. Replace the example:
+
+   ```powerfx
+   If(
+       !IsBlank(Self.ResultText),
+       With(
+           { answer: ParseJSON(Self.ResultText) },
+           Patch(Orders, galOrders.Selected, {
+               Status: If(Text(answer.outcome) = "approve", 'Status (Orders)'.Approved, 'Status (Orders)'.Rejected),
+               'Status note': Text(answer.reason)
+           })
+       )
+   )
+   ```
+
+`outcome` is `approve` or `reject`. Keep the check on `IsBlank`: a closed dialog is not a decision. Fill in `RecordId`, because without a record **Cancel** does not close the dialog.
+
+### Send more than the choice and the comment
+
+Add it to `AnswerFor` in the second part of **App** > **Formulas**. You read it on your page as `answer.` and the name.
+
+```powerfx
+AnswerFor(Outcome: Text, Reason: Text): Text = JSON({
+    outcome: Outcome,
+    reason: Reason,
+    amount: CurrentRecord.Amount
+});
+```
+
+> [!IMPORTANT]
+> The answer is not proof of an approval. Save it in Dataverse, and check there who may approve.
+
 ## Let AI do it
 
-Give your assistant the two files and tell it which table and columns to use. It only has to change part 1 and 2 of `1-formulas.txt`.
+Give your assistant the files and tell it which table and columns to use. It only has to change part 1 and 2 of `1-formulas.txt`.
 
 ## Tested
 
 Tested on 2026-12-29 in a published model-driven app, desktop browser: **Save as** from the managed solution, pasting both texts into a page, approve and reject from a button, both choices on the page, a missing reason, saving to a real table, and an error while saving: the dialog stays open and shows it. Not tested: a side dialog, and the mobile app.
+
+**Approval with answer**, tested on the same day: **Save as** from the managed solution, pasting all texts, both choices, a missing reason, a comment with quotes, Cancel, saving the answer to a table from the other page, and opening it without Page Dialog: the dialog shows that nobody gets the answer. Not tested: a side dialog, and the mobile app.

@@ -35,35 +35,72 @@ const lines = (text) =>
     .map((line) => line.trim())
     .filter((line) => line !== '');
 
-test('the Approval page in the solution has the same formulas as the text file', () => {
-  const page = readFileSync(
-    'page-templates/solution/src/CanvasApps/mdt_approval_ced2e_DocumentUri.msapp',
-  );
-  const app = lines(unzip(page, 'Src/App.pa.yaml'));
-  const start = app.findIndex((line) => line.startsWith('Formulas:')) + 1;
-  const end = app.findIndex((line) => line.startsWith('Theme:'));
-  const [first, ...rest] = app.slice(start, end);
-  const formulas = lines(readFileSync('page-templates/approval/1-formulas.txt', 'utf8'));
-  assert.deepEqual([first.replace(/^=/, ''), ...rest], formulas);
-});
+const TEMPLATES = [
+  {
+    name: 'Approval',
+    id: 'mdt_approval_ced2e',
+    page: readFileSync(
+      'page-templates/solution/src/CanvasApps/mdt_approval_ced2e_DocumentUri.msapp',
+    ),
+    meta: readFileSync(
+      'page-templates/solution/src/CanvasApps/mdt_approval_ced2e.meta.xml',
+      'utf8',
+    ),
+    solution: readFileSync('page-templates/solution/src/Other/Solution.xml', 'utf8'),
+    formulas: readFileSync('page-templates/approval/1-formulas.txt', 'utf8'),
+    screen: readFileSync('page-templates/approval/2-screen.yaml', 'utf8'),
+    control: undefined,
+  },
+  {
+    name: 'Approval with answer',
+    id: 'mdt_approvalwithanswer_76873',
+    page: readFileSync(
+      'page-templates-with-controls/solution/src/CanvasApps/mdt_approvalwithanswer_76873_DocumentUri.msapp',
+    ),
+    meta: readFileSync(
+      'page-templates-with-controls/solution/src/CanvasApps/mdt_approvalwithanswer_76873.meta.xml',
+      'utf8',
+    ),
+    solution: readFileSync('page-templates-with-controls/solution/src/Other/Solution.xml', 'utf8'),
+    formulas: readFileSync(
+      'page-templates-with-controls/approval-with-answer/1-formulas.txt',
+      'utf8',
+    ),
+    screen: readFileSync('page-templates-with-controls/approval-with-answer/2-screen.yaml', 'utf8'),
+    control: 'mdt_ModelDrivenToolkit.DialogResult',
+  },
+];
 
-test('the Approval page in the solution has the same controls as the text file', () => {
-  const page = readFileSync(
-    'page-templates/solution/src/CanvasApps/mdt_approval_ced2e_DocumentUri.msapp',
-  );
-  const controls = (text) => lines(text).filter((line) => /^- \w+:$/.test(line));
-  assert.deepEqual(
-    controls(unzip(page, 'Src/Approval.pa.yaml')),
-    controls(readFileSync('page-templates/approval/2-screen.yaml', 'utf8')),
-  );
-});
+const controls = (text) => lines(text).filter((line) => /^- \w+:$/.test(line));
 
-test('the solution contains the page of every template', () => {
-  const solution = readFileSync('page-templates/solution/src/Other/Solution.xml', 'utf8');
-  const page = readFileSync(
-    'page-templates/solution/src/CanvasApps/mdt_approval_ced2e.meta.xml',
-    'utf8',
-  );
-  assert.ok(solution.includes('type="300" schemaName="mdt_approval_ced2e"'));
-  assert.ok(page.includes('<Name>mdt_approval_ced2e</Name>'));
-});
+for (const { name, id, page, meta, solution, formulas, screen, control } of TEMPLATES) {
+  test(`the page ${name} in the solution has the same formulas as the text file`, () => {
+    const app = lines(unzip(page, 'Src/App.pa.yaml'));
+    const start = app.findIndex((line) => line.startsWith('Formulas:')) + 1;
+    const end = app.findIndex((line) => line.startsWith('Theme:'));
+    const [first, ...rest] = app.slice(start, end);
+    assert.deepEqual([first.replace(/^=/, ''), ...rest], lines(formulas));
+  });
+
+  test(`the page ${name} in the solution has the same controls as the text file`, () => {
+    assert.deepEqual(controls(unzip(page, `Src/${name}.pa.yaml`)), controls(screen));
+  });
+
+  test(`the solution contains the page ${name} and names what it needs`, () => {
+    assert.ok(solution.includes(`type="300" schemaName="${id}"`));
+    assert.ok(meta.includes(`<Name>${id}</Name>`));
+    assert.equal(solution.includes('<MissingDependency>'), control !== undefined);
+    if (control) {
+      assert.ok(solution.includes(`<Required type="66" schemaName="${control}"`));
+      assert.ok(screen.includes(`ComponentName: ${control}`));
+    }
+  });
+
+  test(`the page ${name} does not contain the address of an environment`, () => {
+    const addresses = unzip(page, 'Properties.json').match(/[\w-]+\.crm\d*\.dynamics\.com/g) ?? [];
+    assert.deepEqual(
+      addresses.filter((address) => address !== 'contoso.crm.dynamics.com'),
+      [],
+    );
+  });
+}
