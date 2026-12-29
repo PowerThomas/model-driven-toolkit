@@ -198,4 +198,6 @@ Tested on 2026-12-29 in a published model-driven app, desktop browser.
 | Generative page with an extra input                                  | Opens. Reading `data` on the page is not tested    |
 | Wrong size, and a page name with a typo                              | A clear error                                      |
 
-Not tested in an app yet: subgrids, `list` after closing, and the mobile app. Selecting several rows and `list` are covered by automated tests.
+In the mobile app on an iPhone, a button on a form saves the record and opens the page as a dialog.
+
+Not tested in an app yet: subgrids and `list` after closing. Selecting several rows and `list` are covered by automated tests.

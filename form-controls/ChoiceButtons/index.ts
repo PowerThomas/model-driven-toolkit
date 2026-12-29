@@ -1,5 +1,6 @@
+import type { Theme } from '@fluentui/react-components';
 import * as React from 'react';
-import { Buttons } from './Buttons';
+import { ThemedButtons } from './Buttons';
 import { IInputs, IOutputs } from './generated/ManifestTypes';
 import {
   ChoiceProperty,
@@ -23,12 +24,13 @@ export class ChoiceButtons implements ComponentFramework.ReactControl<IInputs, I
   public updateView({
     parameters: { Choice, Layout, ButtonWidth, Colors },
     mode,
+    fluentDesignLanguage,
   }: ComponentFramework.Context<IInputs>): React.ReactElement {
     // The column can be a choice or choices, so the generated type is too general.
     const choice = Choice as unknown as ChoiceProperty;
     this.selection = readSelection(choice.raw);
     this.isMultiple = isMultipleChoice(choice);
-    return React.createElement(Buttons, {
+    return React.createElement(ThemedButtons, {
       label: mode.label,
       options:
         Colors.raw === 'theme'
@@ -41,6 +43,7 @@ export class ChoiceButtons implements ComponentFramework.ReactControl<IInputs, I
       isHidden: choice.security?.readable === false,
       isVertical: Layout.raw === 'vertical',
       isFullWidth: ButtonWidth.raw === 'full',
+      theme: fluentDesignLanguage?.tokenTheme as Theme | undefined,
       onChange: (selection) => {
         this.selection = selection;
         this.notifyOutputChanged();
