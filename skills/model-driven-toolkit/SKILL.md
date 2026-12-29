@@ -1,6 +1,6 @@
 ---
 name: model-driven-toolkit
-description: Sets up the Model-Driven Toolkit in Power Apps. Use it to show or hide a tab on a model-driven form based on a choice, to show a message, an empty state or process steps on a model-driven form, to open a custom page or generative page as a dialog from a command bar button, or to give a custom page the native lookup window, side panes, dialogs, an answer from a dialog, a progress indicator or a file download.
+description: Sets up the Model-Driven Toolkit in Power Apps. Use it to show or hide a tab on a model-driven form based on a choice, to show a message, an empty state or process steps on a model-driven form, to start with a ready-made custom page for an approval, to open a custom page or generative page as a dialog from a command bar button, or to give a custom page the native lookup window, side panes, dialogs, an answer from a dialog, a progress indicator or a file download.
 ---
 
 # Model-Driven Toolkit
@@ -19,6 +19,7 @@ The toolkit replaces custom code with settings. Your job is to fill in those set
 | Show a message, an explanation or an empty state on a form | Form Block Message Bar or Empty State |
 | Show where a record is in a process, on a form             | Form Block Stepper |
 | Open a page as a dialog from a button on the command bar | Command Action `openSideDialog` or `openCenterDialog` |
+| A custom page to approve or reject a record              | Page Template Approval |
 | Select records in the native lookup window                 | Record Picker                                   |
 | Open a pane next to the page                               | Side Pane Manager                               |
 | Open a form or page as a dialog from a custom page         | Page Dialog                                     |
@@ -127,6 +128,17 @@ In the form XML, a block is one cell. Every ID is a new GUID, and the name after
 ```
 
 Check it in the published app: a new record, the first save, and a change of the column. A text that starts with "Message Bar:" or "Stepper:" tells what to fix.
+
+## Page Templates
+
+A template is a complete custom page in two files: `1-formulas.txt` for the property **Formulas** of App, and `2-screen.yaml` for the screen. Get them from [page-templates](https://github.com/PowerThomas/model-driven-toolkit/tree/main/page-templates), and read the [guide](https://github.com/PowerThomas/model-driven-toolkit/blob/main/docs/page-templates.md).
+
+- Change only the parts **YOUR DATA** and **YOUR LOGIC** of the formulas. Leave the screen as it is, unless the maker asks for something else on it.
+- Look up the names of the table, the columns and the choices. Do not guess them. The table must be added to the page.
+- `Value` in `RecordDetails` is always a text, so put `Text()` around dates, numbers and choices.
+- Keep `true` as the last line of `SaveDecision`.
+- The title of the dialog comes from the button. Do not repeat it on the page.
+- Give the maker both files to paste, with the steps of the guide.
 
 ## Command Actions
 
