@@ -53,6 +53,43 @@ test('the skill references match the catalog and the manifests', () => {
   );
 });
 
+test('the skill has the same template as the repository', () => {
+  assert.equal(
+    readFileSync('skills/model-driven-toolkit/references/approval-formulas.txt', 'utf8'),
+    readFileSync('page-templates/approval/1-formulas.txt', 'utf8'),
+    OUTDATED,
+  );
+  assert.equal(
+    readFileSync('skills/model-driven-toolkit/references/approval-screen.yaml', 'utf8'),
+    readFileSync('page-templates/approval/2-screen.yaml', 'utf8'),
+    OUTDATED,
+  );
+});
+
+test('the names that the skill explains exist in the template', () => {
+  const skill = readFileSync('skills/model-driven-toolkit/SKILL.md', 'utf8');
+  const words = (text) => new Set(text.match(/\w+/g));
+  const formulas = words(readFileSync('page-templates/approval/1-formulas.txt', 'utf8'));
+  const screen = words(readFileSync('page-templates/approval/2-screen.yaml', 'utf8'));
+  const inFormulas = [
+    'CurrentRecord',
+    'RecordId',
+    'Subtitle',
+    'RecordDetails',
+    'Label',
+    'Value',
+    'ReasonIsRequired',
+    'ReasonLabel',
+    'SaveDecision',
+  ];
+  for (const name of [...inFormulas, 'btnApprove']) {
+    assert.ok(skill.includes(name), `SKILL.md no longer explains ${name}. Update this test.`);
+  }
+  const missing = inFormulas.filter((name) => !formulas.has(name));
+  assert.deepEqual(missing, [], 'Update the part Page Templates of SKILL.md.');
+  assert.ok(screen.has('btnApprove'), 'Update the part Page Templates of SKILL.md.');
+});
+
 test('every example fits the parameters of its action', () => {
   for (const action of readCatalog().actions) {
     const required = action.parameters.length;

@@ -28,6 +28,12 @@ Dutch for Dutch users, English for everybody else.
 info | Save first. | Then add lines. [1043] Sla eerst op. | Voeg dan regels toe.
 ```
 
+Both together. The part until saved belongs to the first text, so it comes before the other languages and counts for all of them.
+
+```text
+info | Save first. | Then add lines. | until saved [1043] Sla eerst op. | Voeg dan regels toe.
+```
+
 - The intent is info, success, warning or error.
 - Leave the title or the body empty if you do not need it, but keep the |.
 - Add | until saved after the body to hide the block as soon as the record is saved. The empty space disappears too.

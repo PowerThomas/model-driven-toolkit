@@ -11,7 +11,8 @@ The toolkit replaces custom code with settings. Your job is to fill in those set
 
 1. Can the platform do it? Use that: a business rule on a form, Power Fx on a custom page.
 2. Is there a part of the toolkit for it? Use that.
-3. Is there nothing? Say so. Offer custom code as a separate choice, and do not present it as part of the toolkit.
+3. Does one wish need both, such as a tab that only shows for contracts and a contract number that is then required? Use the toolkit for the tab, and give the maker the steps for the business rule.
+4. Is there nothing? Say so. Offer custom code as a separate choice, and do not present it as part of the toolkit.
 
 | The maker wants                                            | Use                                             |
 | ---------------------------------------------------------- | ----------------------------------------------- |
@@ -33,6 +34,7 @@ The toolkit consists of modules, each in its own solution. Check which ones are 
 - `ModelDrivenToolkitFormActions`: Form Actions, for model-driven forms.
 - `ModelDrivenToolkitCommandActions`: Command Actions, for buttons on a command bar.
 - `ModelDrivenToolkitFormBlocks`: Form Blocks, for messages and steps on a model-driven form.
+- `ModelDrivenToolkitPageTemplates`: templates to copy. A copy works without this solution.
 - `ModelDrivenToolkitFormControls`: Form Controls, for columns on a model-driven form.
 - `ModelDrivenToolkitCustomPageControls`: the controls, for custom pages. An older version is in the solution `ModelDrivenToolkit`, and its control names start with `PowerThomas`.
 
@@ -50,7 +52,7 @@ Form Actions are a preview in their own solution, `ModelDrivenToolkitFormActions
 
 Look these up. Do not guess them.
 
-- The **name** of the tab, not the label. A tab can have no name; then give it one, such as `tab_financial`.
+- The **name** of the tab, not the label. A tab can have no name; then give it one, such as `tab_financial`. In the form XML this is the attribute `name` of `tab`.
 - The **logical name** and the type of the column. The column must be on the form. It may be hidden.
 - The **number and label** of every choice.
 - The event handlers that are already on the form. If one already changes the same tab, change that one or ask.
@@ -101,6 +103,7 @@ Tell the maker:
 Read [references/form-blocks.md](references/form-blocks.md) for the blocks and their parameter. This module is a preview too. Check that the web resource of the block, such as `mdt_/messagebar.html`, is in the environment.
 
 - A block is an HTML web resource on the form. Everything is in **Custom parameter data**. Do not add a script or an event handler.
+- Put a block that belongs to the whole form in its own section without a label, at the top of the first tab. A block is only visible on its own tab. Put a message about a subgrid in the section of that subgrid.
 - Hide the label. Use a height of 1 row for one line of text or a Stepper, 2 or more for a longer text, and 2 or 3 for an Empty State.
 - Add `| until saved` to a text that only matters on a new record, such as a message above a subgrid.
 - A Stepper needs its column on the form. Look up its logical name and the numbers of the options. Do not guess them.
@@ -137,6 +140,7 @@ Read [references/form-controls.md](references/form-controls.md) for the controls
 
 - Choice Buttons is for choice and choices columns with a few options. Keep the standard field for more than about seven options.
 - The names, the order and the colors of the options come from the column. Do not put them anywhere else.
+- **Full width** fills the field. The label stays in front of it. Hide the label only if the maker asks for it, and the options say enough without it.
 - Use **Colors of the options** when the color means something, such as a priority. Use **Color of the theme** in all other cases.
 - In the form designer: select the column, then **Components** > **+ Component** > **Choice Buttons**.
 
@@ -163,14 +167,47 @@ The values are `horizontal` or `vertical`, `fit` or `full`, and `choice` or `the
 
 ## Page Templates
 
-A maker gets a template with **Save as** from the solution `ModelDrivenToolkitPageTemplates`. Do not change the template itself, only the copy. The same page is also available as two texts: `1-formulas.txt` for the property **Formulas** of App, and `2-screen.yaml` for the screen. Get them from [page-templates](https://github.com/PowerThomas/model-driven-toolkit/tree/main/page-templates), and read the [guide](https://github.com/PowerThomas/model-driven-toolkit/blob/main/docs/page-templates.md).
+The template **Approval** is a complete custom page to approve or reject one record. A maker gets it with **Save as** from the solution `ModelDrivenToolkitPageTemplates`. Never change the template itself, only the copy.
 
-- Change only the parts **YOUR DATA** and **YOUR LOGIC** of the formulas. Leave the screen as it is, unless the maker asks for something else on it.
-- Look up the names of the table, the columns and the choices. Do not guess them. The table must be added to the page.
-- `Value` in `RecordDetails` is always a text, so put `Text()` around dates, numbers and choices.
-- Keep `true` as the last line of `SaveDecision`.
+The complete text is in this skill:
+
+- [references/approval-formulas.txt](references/approval-formulas.txt), for the property **Formulas** of App.
+- [references/approval-screen.yaml](references/approval-screen.yaml), the screen. It has the names that the screen uses.
+
+**Is a page a copy of the template?** Then the property **Formulas** of App has the parts YOUR DATA, YOUR LOGIC and HOW IT WORKS, and the screen has the button `btnApprove`. If you cannot see the page, ask the maker. If it is a copy, give only the new text for **Formulas**. Otherwise give both texts, and the steps to paste them: select **App** > **Formulas** and paste the first text, use **Paste** in the menu of a screen for the second text, and delete the empty screen.
+
+Change only the parts YOUR DATA and YOUR LOGIC. Keep every name in them, because the screen uses them: `Subtitle`, `RecordDetails` with `Label` and `Value`, `ReasonIsRequired`, `ReasonLabel` and `SaveDecision`. Leave the screen as it is, unless the maker asks for something else on it. This is an example for a table Orders:
+
+```powerfx
+CurrentRecord = LookUp(Orders, Order = RecordId);
+Subtitle = CurrentRecord.Name;
+RecordDetails = Table(
+    { Label: "Supplier", Value: CurrentRecord.Supplier },
+    { Label: "Amount", Value: Text(CurrentRecord.Amount, "#,##0.00") },
+    { Label: "Urgency", Value: Text(CurrentRecord.Urgency) }
+);
+
+SaveDecision(Outcome: Text, Reason: Text): Boolean = {
+    Patch(Orders, CurrentRecord, {
+        Status: If(Outcome = "approve", 'Status (Orders)'.Approved, 'Status (Orders)'.Rejected),
+        'Status note': Reason
+    });
+    true
+};
+```
+
+- Look up the names of the table, the columns and the choices. Do not guess them. Power Fx uses display names. The unique ID column normally has the display name of the table, such as `Order` in the table Orders. A choice that belongs to one table is called `'Status (Orders)'`. A global choice only has its own name. If you cannot look up a name, say which names the maker has to check.
+- Give the maker the steps in this order: **Add data** with the table, paste the formulas, check that there are no errors, publish the page, add the page to the app, publish the app.
+- `Value` is always a text, so put `Text()` around dates, numbers and choices.
 - The title of the dialog comes from the button. Do not repeat it on the page.
-- Does the maker have a copy of the template? Then give only the new text for **Formulas**. Otherwise give both texts to paste, with the steps of the guide.
+- Keep `true` as the last line of `SaveDecision`. When saving fails, the page still shows the error and stays open. This is tested.
+- The page already splits the extra input from the record ID. Do not change the part HOW IT WORKS.
+- The reason can have 2000 characters. Check that the column is long enough.
+- The texts on the page and the title of the dialog have one language. Ask which one. Without an answer, use the base language of the environment and say so.
+- The template does not check who may decide, or if the record is ready for a decision. Tell the maker, and ask if the buttons must hide in some phases. Real protection is in security roles or server logic.
+- In a Power Apps Studio with a decimal comma, such as Dutch, these texts give errors. Tell the maker to set the language of the browser to English while pasting.
+
+The buttons are two Command Actions with `openCenterDialog`, the same page, the size `560px x 420px` and the extra input `approve` or `reject`.
 
 ## Command Actions
 
@@ -180,13 +217,14 @@ First check if you need it: to open a custom page full screen, use `Navigate` in
 
 - Look up the logical name of the custom page, such as `contoso_approve_ab12c`. For a generative page, look up its ID. Do not guess them.
 - Make sure that the page is in the same app as the button. If it is not, the button shows an error that the page did not open.
+- The maker adds a command in the app designer: the table > **Edit command bar** > **Main form**, or a view or subgrid > **New command**.
 - One command has one action: **Run JavaScript**, the library, the function, and one row per parameter.
 - Choose **PrimaryControl** on a form and **SelectedControl** on a view or subgrid. All other parameters are **String**.
 - Always add a note that says what the value is, such as `Approve // title` or `600px // width`. The designer only shows "Parameter 3", so without a note the maker cannot see what it means.
 - Two buttons that do almost the same, such as Approve and Reject, can share one page. Give each button its own extra input (parameter 6), and change how the page reads `Param("recordId")`: with an extra input it is more than an ID.
 - Leave out the last parameters that the maker does not need. A shorter command is easier to change.
 - On a view or subgrid, set **Visibility** to the formula `CountRows(Self.Selected.AllItems) = 1`. With only **Show**, the button disappears as soon as the user selects a row.
-- The page must handle a missing record: `If(IsBlank(Param("recordId")), ...)`.
+- The page must handle a missing record: `If(IsBlank(Param("recordId")), ...)`. The Approval template opens from a saved form, so there it always has a record.
 
 Test in the published app: click the button with a changed form, with one selected row, and close the dialog.
 

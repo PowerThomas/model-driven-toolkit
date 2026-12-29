@@ -1,4 +1,4 @@
-import { writeFileSync } from 'node:fs';
+import { copyFileSync, writeFileSync } from 'node:fs';
 import {
   commandActionsBadge,
   customPageControlsBadge,
@@ -44,3 +44,13 @@ writeFileSync(
   formControlsReference(readFormControls()),
 );
 writeFileSync('docs/images/badge-form-controls.svg', formControlsBadge());
+
+// The skill has the complete template, so an assistant without access to GitHub can use it too.
+copyFileSync(
+  'page-templates/approval/1-formulas.txt',
+  'skills/model-driven-toolkit/references/approval-formulas.txt',
+);
+copyFileSync(
+  'page-templates/approval/2-screen.yaml',
+  'skills/model-driven-toolkit/references/approval-screen.yaml',
+);

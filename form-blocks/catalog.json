@@ -18,6 +18,10 @@
         {
           "sentence": "Dutch for Dutch users, English for everybody else.",
           "data": "info | Save first. | Then add lines. [1043] Sla eerst op. | Voeg dan regels toe."
+        },
+        {
+          "sentence": "Both together. The part until saved belongs to the first text, so it comes before the other languages and counts for all of them.",
+          "data": "info | Save first. | Then add lines. | until saved [1043] Sla eerst op. | Voeg dan regels toe."
         }
       ],
       "rules": [

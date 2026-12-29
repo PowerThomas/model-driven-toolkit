@@ -125,4 +125,4 @@ Give your assistant the two files and tell it which table and columns to use. It
 
 ## Tested
 
-Tested on 2026-12-29 in a published model-driven app, desktop browser: **Save as** from the managed solution, pasting both texts into a page, approve and reject from a button, both choices on the page, a missing reason, and saving to a real table. Not tested: an error while saving, a side dialog, and the mobile app.
+Tested on 2026-12-29 in a published model-driven app, desktop browser: **Save as** from the managed solution, pasting both texts into a page, approve and reject from a button, both choices on the page, a missing reason, saving to a real table, and an error while saving: the dialog stays open and shows it. Not tested: a side dialog, and the mobile app.

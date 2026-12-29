@@ -42,6 +42,22 @@ export async function formAround(): Promise<HostForm | undefined> {
   return undefined;
 }
 
+/** Some moments after opening, in milliseconds. */
+const CHECKS = [1000, 3000, 8000];
+
+/**
+ * Updates the block now, and every time the form loads. The first time that a table opens, the form
+ * can get its values without telling the block. So the block also looks a few times after opening.
+ * After that it only listens, because looking all the time costs performance.
+ */
+export function followForm(form: HostForm, update: () => void): void {
+  update();
+  form.data.addOnLoad(update);
+  for (const moment of CHECKS) {
+    setTimeout(update, moment);
+  }
+}
+
 /** The form hides the block, so the empty space disappears too. */
 export async function hideBlock(form: HostForm): Promise<void> {
   for (const item of form.getControl()) {
