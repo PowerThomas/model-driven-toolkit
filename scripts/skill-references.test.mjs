@@ -1,0 +1,41 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import {
+  controlsReference,
+  formActionsReference,
+  parameterText,
+  readCatalog,
+  readControls,
+} from './skill-references.mjs';
+
+const OUTDATED = 'Run npm run write:skill and commit the result.';
+
+test('the skill references match the catalog and the manifests', () => {
+  assert.equal(
+    readFileSync('skills/model-driven-toolkit/references/form-actions.md', 'utf8'),
+    formActionsReference(readCatalog()),
+    OUTDATED,
+  );
+  assert.equal(
+    readFileSync('skills/model-driven-toolkit/references/controls.md', 'utf8'),
+    controlsReference(readControls()),
+    OUTDATED,
+  );
+});
+
+test('every example fits the parameters of its action', () => {
+  for (const action of readCatalog().actions) {
+    const required = action.parameters.length;
+    for (const example of action.examples) {
+      assert.ok(example.parameters.length >= required, example.sentence);
+      for (const value of example.parameters.slice(required - 1)) {
+        assert.match(value, /^\d+ \S/);
+      }
+    }
+  }
+});
+
+test('parameters are written in straight quotes', () => {
+  assert.equal(parameterText(['tab_a', '1 Yes']), '"tab_a", "1 Yes"');
+});

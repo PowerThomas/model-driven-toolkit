@@ -1,0 +1,58 @@
+{
+  "library": "formactions.js",
+  "namespace": "PowerThomas.FormActions",
+  "actions": [
+    {
+      "name": "showTabWhen",
+      "summary": "Shows a tab when a column has one of the values you list. Otherwise the tab is hidden.",
+      "event": "On Load",
+      "parameters": [
+        {
+          "name": "tab",
+          "description": "The name of the tab. This is **Name** in the properties of the tab, not the label.",
+          "kind": "tab",
+          "example": "tab_financial"
+        },
+        {
+          "name": "column",
+          "description": "The logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden.",
+          "kind": "column",
+          "example": "contoso_type"
+        },
+        {
+          "name": "values",
+          "description": "One or more values. Start with the number of the choice, and add the label to keep it readable. For yes/no, use 1 for yes and 0 for no.",
+          "kind": "choice",
+          "repeat": true,
+          "example": "100000001 Corporate"
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Show the tab Financial when the type is Corporate.",
+          "parameters": ["tab_financial", "contoso_type", "100000001 Corporate"]
+        },
+        {
+          "sentence": "Show the tab Financial when the type is Corporate or Government.",
+          "parameters": [
+            "tab_financial",
+            "contoso_type",
+            "100000001 Corporate",
+            "100000002 Government"
+          ]
+        },
+        {
+          "sentence": "Show the tab Delivery when Needs delivery is yes.",
+          "parameters": ["tab_delivery", "contoso_needsdelivery", "1 Yes"]
+        }
+      ],
+      "notes": [
+        "An empty column hides the tab.",
+        "With a choices column, one matching option is enough.",
+        "Use one rule per tab. Two rules for the same tab overrule each other.",
+        "Do not combine it with a script or business rule that changes the same tab.",
+        "A required column that is only on a hidden tab does not stop the user from saving. The column stays empty."
+      ]
+    }
+  ]
+}

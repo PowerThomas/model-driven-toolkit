@@ -17,6 +17,18 @@ The [Engineering Standards](https://github.com/PowerThomas/engineering-standards
 
 A green check does not prove that a control works in the app. Test changes in a published model-driven app and describe what you tested in the pull request.
 
+### Form Actions and the skill
+
+`form-actions/catalog.json` describes every action. The reference files of the skill are generated from it and from the control manifests. After a change, run:
+
+```sh
+npm run write:skill
+```
+
+The tests fail when these files are out of date, or when an action is missing in the catalog. Never change how an existing action behaves: makers have rules that depend on it. Add a new action instead.
+
+`npm run build:form-actions` writes the script to `out/form-actions/formactions.js`.
+
 ## Release
 
 1. Set the new version in `package.json`, `package-lock.json`, the control manifests and `Solution.xml`.

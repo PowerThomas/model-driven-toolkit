@@ -41,6 +41,22 @@ Six PCF controls that give custom pages the lookup window, side panes, dialogs, 
 
 The **[maker guide](docs/maker-experience.md)** has every property with examples, a complete example page and a troubleshooting table.
 
+## Form Actions (preview)
+
+Ready-made JavaScript functions for model-driven forms. You choose a function in an event handler and fill in the parameters. No code to write, and the rule stays readable in the form designer:
+
+```text
+"tab_financial", "contoso_type", "100000001 Corporate"
+```
+
+This shows the tab Financial when the type is Corporate. The first function works, but is not in a release yet. See the [Form Actions guide](docs/form-actions.md) and the [roadmap](https://github.com/PowerThomas/model-driven-toolkit/issues/35).
+
+## Let AI set it up
+
+The toolkit has a [skill](skills/model-driven-toolkit/SKILL.md) that tells an AI assistant how to use the controls and Form Actions. The assistant only fills in settings, so you can read and change the result yourself.
+
+Copy the folder `skills/model-driven-toolkit` to the place where your assistant reads its skills.
+
 ## Before you use it in production
 
 > [!IMPORTANT]
