@@ -5,13 +5,57 @@ Form Actions are ready-made JavaScript functions for model-driven forms. You cho
 > [!NOTE]
 > This is a preview. Try it in a development environment first, and tell us what you miss in the [roadmap](https://github.com/PowerThomas/model-driven-toolkit/issues/35).
 
-First look at a [business rule](https://learn.microsoft.com/power-apps/maker/data-platform/data-platform-create-business-rule). Use a Form Action for what a business rule cannot do, such as showing a tab.
+There are two kinds.
 
-| Function                                                                          | What it does                                       |
-| --------------------------------------------------------------------------------- | -------------------------------------------------- |
+**Rules that are always right.** You put them on **On Load** of the form. They follow every change by themselves.
+
+| Function | What it does |
+| --- | --- |
 | [`showTabWhen`](../skills/model-driven-toolkit/references/form-actions.md#showtabwhen) | Shows a tab when a column has one of the values |
+| [`showSectionWhen`](../skills/model-driven-toolkit/references/form-actions.md#showsectionwhen) | Shows a section when a column has one of the values |
+| [`lockFieldWhen`](../skills/model-driven-toolkit/references/form-actions.md#lockfieldwhen) | Makes a field read-only when a column has one of the values |
+| [`lockSectionWhen`](../skills/model-driven-toolkit/references/form-actions.md#locksectionwhen) | Makes all fields of a section read-only when a column has one of the values |
+
+**Actions at one moment.** You choose the trigger: **On Change** of a column, **On Save**, or **On Load** for a new record.
+
+| Function | What it does |
+| --- | --- |
+| [`setValue`](../skills/model-driven-toolkit/references/form-actions.md#setvalue) | Fills in a column |
+| [`setValueWhen`](../skills/model-driven-toolkit/references/form-actions.md#setvaluewhen) | Fills in a column, only when another column has one of the values |
+| [`clearValue`](../skills/model-driven-toolkit/references/form-actions.md#clearvalue) | Empties one or more columns |
+| [`clearValueWhen`](../skills/model-driven-toolkit/references/form-actions.md#clearvaluewhen) | Empties a column, only when another column has one of the values |
 
 The [reference](../skills/model-driven-toolkit/references/form-actions.md) has every parameter with examples.
+
+## Business rule, Form Action or something else?
+
+First decide **where** the logic must apply.
+
+| It must apply | Use |
+| --- | --- |
+| Always, also for an import, a flow or another app | Logic on the server: a [business rule](https://learn.microsoft.com/power-apps/maker/data-platform/data-platform-create-business-rule) with the scope **Entity**, a real-time workflow, a plug-in or, when it may happen a moment later, a Power Automate flow |
+| Only for the user on the form | A business rule or a Form Action, see below |
+
+A Form Action runs in the browser of the user. It helps the user, but it does not protect your data.
+
+For logic on the form:
+
+| You want to | Business rule | Form Action |
+| --- | --- | --- |
+| Show, hide or lock a column, or make it required, based on its current values | **Yes** | Not needed, and there is no Form Action to make a column required |
+| Use several conditions together, or a formula | **Yes** | No, one condition per rule |
+| Show an error and stop saving | **Yes** | No |
+| Show or hide a tab or a section | No | **Yes** |
+| Lock a whole section in one rule | No, one action per column | **Yes** |
+| Lock one field, when the same column is on the form more than once | No | **Yes** |
+| Use a choices column (multi-select) in the condition | No | **Yes** |
+| Do something only when the user changes a column | No, it also runs when the form opens | **Yes**, On Change |
+| Do something when the user saves | No | **Yes**, On Save |
+| Fill in today, now or the current user | No | **Yes** |
+
+A business rule has no trigger. It runs when the form opens and after a change, so you have to put every exception in the condition. Does your rule need more and more conditions to stop it from running? Then use a Form Action with the right event.
+
+Do you want to do several things at the same moment? Add several event handlers below each other. Each one does one thing, and you can read, change and switch it off on its own.
 
 ## Install
 
@@ -43,9 +87,40 @@ The example shows the tab Financial when the type is Corporate or Government.
 
 ![The event handler in the form designer](images/form-actions-event-handler.png)
 
-One event handler is enough. The rule also runs when the column changes, after saving and after a refresh.
+One event handler is enough. The rule also runs when the column changes, after saving and after a refresh. `showSectionWhen`, `lockFieldWhen` and `lockSectionWhen` work in the same way.
 
 To change the rule later, open the same event handler and change the parameters. Does the rule use another column now? Then also update **Table Column Dependencies**.
+
+## Do something when a column changes
+
+The example fills in the end date when the user chooses the phase Completed.
+
+1. Open the form in the form designer and select the column that must start the action, here **Phase**.
+2. Open **Events** and add an event handler to **On Change**.
+3. Choose `mdt_/formactions.js` as the library.
+4. Enter the function: `ModelDrivenToolkit.FormActions.setValueWhen`
+5. Select **Pass execution context as first parameter**.
+6. Enter the parameters: the column to fill in, the value, and the condition.
+
+   ```text
+   "contoso_enddate", "today", "contoso_phase", "100000003 // Completed"
+   ```
+
+7. Select **Done**, then **Save and publish**.
+
+Must it happen when the user saves? Add the same event handler to **On Save** of the form.
+
+Must it happen when a user starts a new record? Add it to **On Load** of the form. On Load does nothing on an existing record. Otherwise only opening a record would already change it.
+
+## Lock one of several fields
+
+A column can be on the form more than once, for example in two sections and in the header. The value is always the same everywhere, but you can lock one of the fields:
+
+| Parameter | What it locks |
+| --- | --- |
+| `"contoso_address"` | All fields of the column |
+| `"sec_delivery/contoso_address"` | Only the field in the section `sec_delivery` |
+| `"header/contoso_address"` | Only the field in the header |
 
 ## How to write the parameters
 
@@ -53,6 +128,10 @@ To change the rule later, open the same event handler and change the parameters.
 - Put a comma between the values.
 - For a choice, enter its number. You find it in the properties of the choice.
 - For yes/no, use `"1 // Yes"` and `"0 // No"`.
+- For a date, use `"today"`, `"today + 14"`, `"now"` or a date such as `"2027-01-31"`.
+- For the current user, use `"me"`.
+
+The [list of values](../skills/model-driven-toolkit/references/form-actions.md#values) has every type of column.
 
 ### Notes
 
@@ -68,17 +147,21 @@ Everything after a space and `//` is a note. Notes are optional: `"100000001"` a
 
 ## Good to know
 
-- **It is not security.** A hidden tab hides data on this form only. Use security roles or column security to protect data.
-- **Required columns.** If a required column is only on a hidden tab, the user can save the record without it. The column stays empty.
-- **One rule per tab.** Two rules for the same tab overrule each other.
+- **It is not security.** A hidden tab or a locked field only works on this form. Use security roles or column security to protect data.
+- **Required columns.** If a required column is only on a hidden tab or section, the user can save the record without it. The column stays empty.
+- **One rule per tab or section.** Two rules that show the same tab overrule each other. Two rules may lock the same field: it opens again when no rule locks it.
+- **Locked fields.** A rule can fill in a locked field, and the value is saved. A field that you made read-only in the form designer stays read-only. A deactivated record stays closed and is not changed.
+- **Rules start each other.** When a rule fills in a column, the other rules on that column run too. Rules cannot keep starting each other: a column that is already being changed is skipped.
+- **On Change after saving.** Power Apps also runs On Change when the server changed the column during saving.
 
 ## Something does not work
 
 | What you see                                                 | What to do                                                                                                                                             |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| A yellow message that starts with **Form Actions**           | The message tells you what to change. The tab stays as you designed it.                                                                                |
+| A yellow message that starts with **Form Actions**           | The message tells you what to change. The form stays as you designed it.                                                                               |
 | **Script Error** with "Pass execution context"               | Select **Pass execution context as first parameter** in the event handler.                                                                             |
 | **Script Error** with "is not defined"                       | A value has no quotes. Fix this first: in our test it also stopped the other rules on the form. If all quotes are there, check the library and the name of the function. |
+| An action on **On Load** does nothing                       | It only runs for a new record. Use **On Change** or **On Save** for an existing record. |
 | The old rule still runs after publishing                     | Refresh the app with Ctrl+F5. You may have to do it twice.                                                                                             |
 
 ## Tested
@@ -99,4 +182,18 @@ Tested on 2026-12-29 in a published model-driven app, on a main form with two ta
 | Rule changed and published in the form designer                        | The new rule runs                                             |
 | Column checked under **Table Column Dependencies** | The designer locks the column and offers no **Delete** for it, the rule keeps working |
 
-Not tested in an app yet: yes/no and status columns, quick create forms and the mobile app. Yes/no is covered by automated tests.
+Tested on 2026-12-29 for version 0.2.0, on a form with a supplier column in three sections and in the header.
+
+| Test | Result |
+| --- | --- |
+| Open an existing record | The rules apply, nothing is changed and nothing has to be saved |
+| Section with a yes/no column | Shows with yes, hides with no value |
+| Lock one of four fields of the same column, in a section and in the header | Only that field is locked |
+| Two values that lock a section | All fields in it are locked, and open again with another value |
+| A user chooses another phase with the keyboard | The date is emptied, the section is locked |
+| Fill in a date in a locked field, then save | The date is saved |
+| On Save fills in the date and time | It is saved in the same save |
+| New record: fill in the current user | Filled in and saved |
+| Deactivated record | All fields stay closed, and a changed value does not start an action |
+
+Not tested in an app yet: quick create forms, editable grids and the mobile app. The other types of columns and the messages for mistakes are covered by automated tests.

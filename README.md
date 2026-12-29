@@ -29,7 +29,7 @@ Choose what you need. You do not have to install the rest.
 | -------------------------------------------------------- | ----------------------------------------------------------- |
 | Show a message, or the steps of a process                | [**Form Blocks**](docs/form-blocks.md)                  |
 | Show the options of a choice as buttons                  | [**Form Controls**](docs/form-controls.md)                  |
-| Show a tab only when a choice has a certain value        | [**Form Actions**](docs/form-actions.md)                    |
+| Show, lock or fill in something at the right moment      | [**Form Actions**](docs/form-actions.md)                    |
 | Open a page as a dialog from a button on the command bar | [**Command Actions**](docs/command-actions.md)              |
 
 **On a custom page**
@@ -82,7 +82,7 @@ Ready-made JavaScript functions for model-driven forms. You choose a function in
 "tab_financial", "contoso_type", "100000001 // Corporate"
 ```
 
-This shows the tab Financial when the type is Corporate. See the [Form Actions guide](docs/form-actions.md) and the [roadmap](https://github.com/PowerThomas/model-driven-toolkit/issues/35).
+This shows the tab Financial when the type is Corporate. Other functions show a section, lock a field or a section, and fill in or empty a column. You choose the moment: when the form opens, when a column changes or when the user saves. See the [Form Actions guide](docs/form-actions.md) and the [roadmap](https://github.com/PowerThomas/model-driven-toolkit/issues/35).
 
 ## Command Actions (preview)
 
