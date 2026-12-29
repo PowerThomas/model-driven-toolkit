@@ -80,6 +80,13 @@ export const readControls = () => [
   },
 ];
 
+export const readFormControls = () => [
+  {
+    manifest: readFileSync('form-controls/ChoiceButtons/ControlManifest.Input.xml', 'utf8'),
+    resx: readFileSync('form-controls/ChoiceButtons/strings/ChoiceButtons.1033.resx', 'utf8'),
+  },
+];
+
 export const readCatalog = () => JSON.parse(readFileSync('form-actions/catalog.json', 'utf8'));
 
 export const readCommandCatalog = () =>
@@ -195,16 +202,25 @@ function controlSection({ manifest, resx }) {
         options.map((option) => labels.get(option.get('display-name-key'))).join(', '),
       ]),
     ),
-    '',
-    ...table(
-      ['Output', 'Description'],
-      outputs.map(({ item }) => [code(item.get('name')), describe(item)]),
-    ),
-    '',
-    `Events: ${events.map((event) => code(event.get('name'))).join(', ')}`,
+    ...(outputs.length
+      ? [
+          '',
+          ...table(
+            ['Output', 'Description'],
+            outputs.map(({ item }) => [code(item.get('name')), describe(item)]),
+          ),
+        ]
+      : []),
+    ...(events.length
+      ? ['', `Events: ${events.map((event) => code(event.get('name'))).join(', ')}`]
+      : []),
   ];
 }
 
 export function controlsReference(controls) {
   return `${[NOTE, '# Controls reference', ...controls.flatMap(controlSection)].join('\n')}\n`;
+}
+
+export function formControlsReference(controls) {
+  return `${[NOTE, '# Form Controls reference', ...controls.flatMap(controlSection)].join('\n')}\n`;
 }

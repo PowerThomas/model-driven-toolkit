@@ -7,17 +7,20 @@ import {
   customPageControlsBadge,
   formActionsBadge,
   formBlocksBadge,
+  formControlsBadge,
 } from './module-badges.mjs';
 import {
   commandActionsReference,
   controlsReference,
   formActionsReference,
   formBlocksReference,
+  formControlsReference,
   parameterText,
   readBlockCatalog,
   readCatalog,
   readCommandCatalog,
   readControls,
+  readFormControls,
 } from './skill-references.mjs';
 
 const OUTDATED = 'Run npm run write:skill and commit the result.';
@@ -41,6 +44,11 @@ test('the skill references match the catalog and the manifests', () => {
   assert.equal(
     readFileSync('skills/model-driven-toolkit/references/controls.md', 'utf8'),
     controlsReference(readControls()),
+    OUTDATED,
+  );
+  assert.equal(
+    readFileSync('skills/model-driven-toolkit/references/form-controls.md', 'utf8'),
+    formControlsReference(readFormControls()),
     OUTDATED,
   );
 });
@@ -112,6 +120,7 @@ test('the badges show the current number of controls and functions', () => {
     [readFileSync('docs/images/badge-form-actions.svg', 'utf8'), formActionsBadge()],
     [readFileSync('docs/images/badge-command-actions.svg', 'utf8'), commandActionsBadge()],
     [readFileSync('docs/images/badge-form-blocks.svg', 'utf8'), formBlocksBadge()],
+    [readFileSync('docs/images/badge-form-controls.svg', 'utf8'), formControlsBadge()],
   ];
   for (const [committed, current] of badges) {
     assert.equal(committed, current, OUTDATED);

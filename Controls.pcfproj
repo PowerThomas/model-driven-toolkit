@@ -20,4 +20,11 @@
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.Common.targets" />
   <Import Project="$(PowerAppsTargetsPath)\Microsoft.PowerApps.VisualStudio.Pcf.targets" Condition="Exists('$(PowerAppsTargetsPath)\Microsoft.PowerApps.VisualStudio.Pcf.targets')" />
+  <!-- pcf-scripts builds every control in the repository. Each solution gets only its own. -->
+  <Target Name="KeepOwnControls" AfterTargets="Build">
+    <ItemGroup>
+      <OtherControl Include="ChoiceButtons" />
+    </ItemGroup>
+    <RemoveDir Directories="@(OtherControl->'$(OutputPath)\%(Identity)')" />
+  </Target>
 </Project>

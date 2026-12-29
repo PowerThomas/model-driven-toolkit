@@ -1,4 +1,4 @@
-![Model-Driven Toolkit: Custom Page Controls, Form Actions, Command Actions, and Form Controls as planned](docs/images/banner.png)
+![Model-Driven Toolkit: Custom Page Controls, Form Actions, Command Actions and Form Controls](docs/images/banner.png)
 
 # Model-Driven Toolkit
 
@@ -6,6 +6,7 @@
 [![Form Actions](docs/images/badge-form-actions.svg)](docs/form-actions.md)
 [![Command Actions](docs/images/badge-command-actions.svg)](docs/command-actions.md)
 [![Form Blocks](docs/images/badge-form-blocks.svg)](docs/form-blocks.md)
+[![Form Controls](docs/images/badge-form-controls.svg)](docs/form-controls.md)
 
 [![Quality gate](https://github.com/PowerThomas/model-driven-toolkit/actions/workflows/engineering.yml/badge.svg?branch=main)](https://github.com/PowerThomas/model-driven-toolkit/actions/workflows/engineering.yml)
 [![Platform watch](https://github.com/PowerThomas/model-driven-toolkit/actions/workflows/platform-watch.yml/badge.svg)](https://github.com/PowerThomas/model-driven-toolkit/actions/workflows/platform-watch.yml)
@@ -28,8 +29,7 @@ You install only the modules that you need. Each one is its own solution.
 | [**Command Actions**](docs/command-actions.md) (preview) | Open a page as a dialog from a button on the command bar | [Pre-release](https://github.com/PowerThomas/model-driven-toolkit/releases?q=command-actions) |
 | [**Form Blocks**](docs/form-blocks.md) (preview) | Messages and process steps on a form | [Pre-release](https://github.com/PowerThomas/model-driven-toolkit/releases?q=form-blocks) |
 | [**Page Templates**](docs/page-templates.md) (preview) | Start with a custom page that already works | [Pre-release](https://github.com/PowerThomas/model-driven-toolkit/releases?q=page-templates) |
-
-Controls for forms are [planned](https://github.com/PowerThomas/model-driven-toolkit/issues/34).
+| [**Form Controls**](docs/form-controls.md) (preview) | Show the options of a choice as buttons | [Pre-release](https://github.com/PowerThomas/model-driven-toolkit/releases?q=form-controls) |
 
 ## Custom Page Controls
 
@@ -99,6 +99,14 @@ Ready-made custom pages with the look of a model-driven app. You make a copy wit
 ![A dialog to reject an order](docs/images/template-approval.png)
 
 See the [Page Templates guide](docs/page-templates.md).
+
+## Form Controls (preview)
+
+Controls that replace the standard field of a column. The first one is **Choice Buttons**, for choice and choices columns:
+
+![A choice and a choices column, first as a standard field and then as buttons](docs/images/choice-buttons.png)
+
+They use the colors of your options or your theme. See the [Form Controls guide](docs/form-controls.md).
 
 ## Let AI set it up
 

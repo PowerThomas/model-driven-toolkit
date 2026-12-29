@@ -1,0 +1,49 @@
+import * as React from 'react';
+import { Buttons } from './Buttons';
+import { IInputs, IOutputs } from './generated/ManifestTypes';
+import { ChoiceProperty, isMultipleChoice, readOptions, readSelection } from './selection';
+
+/** Shows all options of a choice or choices column as buttons. */
+export class ChoiceButtons implements ComponentFramework.ReactControl<IInputs, IOutputs> {
+  private selection: number[] = [];
+  private isMultiple = false;
+  private notifyOutputChanged: () => void = () => undefined;
+
+  public init(_context: ComponentFramework.Context<IInputs>, notifyOutputChanged: () => void) {
+    this.notifyOutputChanged = notifyOutputChanged;
+  }
+
+  public updateView({
+    parameters: { Choice, Layout, ButtonWidth, Colors },
+    mode,
+  }: ComponentFramework.Context<IInputs>): React.ReactElement {
+    // The column can be a choice or choices, so the generated type is too general.
+    const choice = Choice as unknown as ChoiceProperty;
+    this.selection = readSelection(choice.raw);
+    this.isMultiple = isMultipleChoice(choice);
+    return React.createElement(Buttons, {
+      label: mode.label,
+      options: readOptions(choice, Colors.raw !== 'theme'),
+      selection: this.selection,
+      isMultiple: this.isMultiple,
+      isRequired: (choice.attributes?.RequiredLevel ?? 0) > 0,
+      isDisabled: mode.isControlDisabled || choice.security?.editable === false,
+      isHidden: choice.security?.readable === false,
+      isVertical: Layout.raw === 'vertical',
+      isFullWidth: ButtonWidth.raw === 'full',
+      onChange: (selection) => {
+        this.selection = selection;
+        this.notifyOutputChanged();
+      },
+    });
+  }
+
+  public getOutputs(): IOutputs {
+    const value = this.isMultiple ? this.selection : this.selection[0];
+    return { Choice: value } as unknown as IOutputs;
+  }
+
+  public destroy(): void {
+    // The host removes the control.
+  }
+}

@@ -8,6 +8,11 @@ const CONTROLS = {
     manifest: readFileSync('BusyOverlay/ControlManifest.Input.xml', 'utf8'),
     labels: readFileSync('BusyOverlay/strings/BusyOverlay.1033.resx', 'utf8'),
   },
+  ChoiceButtons: {
+    code: readFileSync('form-controls/ChoiceButtons/index.ts', 'utf8'),
+    manifest: readFileSync('form-controls/ChoiceButtons/ControlManifest.Input.xml', 'utf8'),
+    labels: readFileSync('form-controls/ChoiceButtons/strings/ChoiceButtons.1033.resx', 'utf8'),
+  },
   DialogResult: {
     code: readFileSync('DialogResult/index.ts', 'utf8'),
     manifest: readFileSync('DialogResult/ControlManifest.Input.xml', 'utf8'),
@@ -63,7 +68,7 @@ function matches(text: string, pattern: RegExp): string[] {
 for (const [name, { code, manifest, labels }] of Object.entries(CONTROLS)) {
   test(`${name} code, manifest and labels agree`, () => {
     const inputs = matches(manifest, /<property name="(\w+)"[^>]*usage="input"/g);
-    const used = matches(code, /(?:inputs|parameters)\.(\w+)\.raw/g);
+    const used = matches(code, /\b([A-Z]\w+)\.raw/g);
     assert.deepEqual(
       used,
       inputs.filter((input) => input !== 'RequestId'),
