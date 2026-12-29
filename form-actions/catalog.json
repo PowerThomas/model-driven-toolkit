@@ -53,7 +53,312 @@
         "Do not combine it with a script or business rule that changes the same tab.",
         "A required column that is only on a hidden tab does not stop the user from saving. The column stays empty."
       ]
+    },
+    {
+      "name": "showSectionWhen",
+      "summary": "Shows a section when a column has one of the values you list. Otherwise the section is hidden.",
+      "event": "On Load",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "The name of the section. This is **Name** in the properties of the section, not the label.",
+          "kind": "section",
+          "example": "sec_delivery"
+        },
+        {
+          "name": "column",
+          "description": "The logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden.",
+          "kind": "column",
+          "example": "contoso_type"
+        },
+        {
+          "name": "values",
+          "description": "One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no.",
+          "kind": "choice",
+          "repeat": true,
+          "example": "100000001 // Corporate"
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Show the section Delivery when Needs delivery is yes.",
+          "parameters": ["sec_delivery", "contoso_needsdelivery", "1 // Yes"]
+        }
+      ],
+      "notes": [
+        "An empty column hides the section.",
+        "With a choices column, one matching option is enough.",
+        "Use one rule per section. Two rules for the same section overrule each other.",
+        "Is the tab of the section hidden? Then the section stays hidden too.",
+        "A required column that is only on a hidden section does not stop the user from saving. The column stays empty."
+      ]
+    },
+    {
+      "name": "lockFieldWhen",
+      "summary": "Makes a field read-only when a column has one of the values you list. Otherwise the user can change it.",
+      "event": "On Load",
+      "parameters": [
+        {
+          "name": "field",
+          "description": "The logical name of the column to lock. This locks all fields of that column. Is the column on the form more than once? Put the name of the section and a slash in front to lock only that field: `sec_delivery/contoso_address`. Use `header/` for the field in the header.",
+          "kind": "field",
+          "example": "contoso_address"
+        },
+        {
+          "name": "column",
+          "description": "The logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden.",
+          "kind": "column",
+          "example": "contoso_type"
+        },
+        {
+          "name": "values",
+          "description": "One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no.",
+          "kind": "choice",
+          "repeat": true,
+          "example": "100000001 // Corporate"
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Lock the address when the phase is Sent.",
+          "parameters": ["contoso_address", "contoso_phase", "100000002 // Sent"]
+        },
+        {
+          "sentence": "Lock only the address in the section Delivery. The other address fields stay open.",
+          "parameters": ["sec_delivery/contoso_address", "contoso_phase", "100000002 // Sent"]
+        }
+      ],
+      "notes": [
+        "Two rules may lock the same field. It opens again when no rule locks it.",
+        "A field that is read-only in the form designer stays read-only.",
+        "It is not security. Use column security to protect data.",
+        "A rule can still fill in a locked field, and the value is saved."
+      ]
+    },
+    {
+      "name": "lockSectionWhen",
+      "summary": "Makes every field of a section read-only when a column has one of the values you list. Otherwise the user can change them.",
+      "event": "On Load",
+      "parameters": [
+        {
+          "name": "section",
+          "description": "The name of the section, not the label.",
+          "kind": "section",
+          "example": "sec_order"
+        },
+        {
+          "name": "column",
+          "description": "The logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden.",
+          "kind": "column",
+          "example": "contoso_type"
+        },
+        {
+          "name": "values",
+          "description": "One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no.",
+          "kind": "choice",
+          "repeat": true,
+          "example": "100000001 // Corporate"
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Lock the section Order when the phase is Approved or Rejected.",
+          "parameters": [
+            "sec_order",
+            "contoso_phase",
+            "100000002 // Approved",
+            "100000003 // Rejected"
+          ]
+        }
+      ],
+      "notes": [
+        "It does not lock subgrids and web resources.",
+        "Do not put the column of the rule in the same section, unless the user may not undo the choice.",
+        "Two rules may lock the same field. It opens again when no rule locks it.",
+        "A field that is read-only in the form designer stays read-only."
+      ]
+    },
+    {
+      "name": "setValue",
+      "summary": "Fills in a column, at the moment you choose.",
+      "event": "On Change of a column, On Save, or On Load",
+      "parameters": [
+        {
+          "name": "column",
+          "description": "The logical name of the column to fill in. It must be on the form. It may be hidden or read-only.",
+          "kind": "column",
+          "example": "contoso_enddate"
+        },
+        {
+          "name": "value",
+          "description": "The new value. See **Values** at the top of this page.",
+          "kind": "value",
+          "example": "today"
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Fill in today when the user chooses another phase.",
+          "event": "On Change of `contoso_phase`",
+          "parameters": ["contoso_phasedate", "today"]
+        },
+        {
+          "sentence": "Fill in the current user on a new record.",
+          "event": "On Load",
+          "parameters": ["contoso_requestedby", "me // Current user"]
+        }
+      ],
+      "notes": [
+        "On Load, it only runs for a new record. Otherwise opening an existing record would change it.",
+        "It replaces a value that is already there. Is the default always the same? Then set the default in the column itself.",
+        "Other rules that follow the column also run. A column that is already being changed by a rule is skipped, so rules cannot keep starting each other.",
+        "On Change also runs when the server changed the column during saving."
+      ]
+    },
+    {
+      "name": "setValueWhen",
+      "summary": "Fills in a column at the moment you choose, but only when another column has one of the values you list.",
+      "event": "On Change of a column, On Save, or On Load",
+      "parameters": [
+        {
+          "name": "column",
+          "description": "The logical name of the column to fill in. It must be on the form. It may be hidden or read-only.",
+          "kind": "column",
+          "example": "contoso_enddate"
+        },
+        {
+          "name": "value",
+          "description": "The new value. See **Values** at the top of this page.",
+          "kind": "value",
+          "example": "today"
+        },
+        {
+          "name": "when",
+          "description": "The condition: the logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden.",
+          "kind": "column",
+          "example": "contoso_type"
+        },
+        {
+          "name": "values",
+          "description": "One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no.",
+          "kind": "choice",
+          "repeat": true,
+          "example": "100000001 // Corporate"
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Fill in the end date when the user chooses the phase Completed.",
+          "event": "On Change of `contoso_phase`",
+          "parameters": ["contoso_enddate", "today", "contoso_phase", "100000003 // Completed"]
+        },
+        {
+          "sentence": "Set the priority to High when the type becomes Complaint.",
+          "event": "On Change of `contoso_type`",
+          "parameters": [
+            "contoso_priority",
+            "100000002 // High",
+            "contoso_type",
+            "100000004 // Complaint"
+          ]
+        }
+      ],
+      "notes": [
+        "The condition is only checked at that moment. Nothing is undone when it is no longer true.",
+        "On Load, it only runs for a new record. Otherwise opening an existing record would change it.",
+        "Other rules that follow the column also run. A column that is already being changed by a rule is skipped, so rules cannot keep starting each other."
+      ]
+    },
+    {
+      "name": "clearValue",
+      "summary": "Empties one or more columns, at the moment you choose.",
+      "event": "On Change of a column, On Save, or On Load",
+      "parameters": [
+        {
+          "name": "columns",
+          "description": "The logical name of one or more columns to empty. They must be on the form. They may be hidden or read-only.",
+          "kind": "column",
+          "repeat": true,
+          "example": "contoso_subtype"
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Empty the subtype when the user changes the type.",
+          "event": "On Change of `contoso_type`",
+          "parameters": ["contoso_subtype"]
+        }
+      ],
+      "notes": [
+        "A yes/no column cannot be empty. Use `setValue`.",
+        "On Load, it only runs for a new record. Otherwise opening an existing record would change it.",
+        "Other rules that follow the column also run. A column that is already being changed by a rule is skipped, so rules cannot keep starting each other."
+      ]
+    },
+    {
+      "name": "clearValueWhen",
+      "summary": "Empties a column at the moment you choose, but only when another column has one of the values you list.",
+      "event": "On Change of a column, On Save, or On Load",
+      "parameters": [
+        {
+          "name": "column",
+          "description": "The logical name of the column to empty. It must be on the form. It may be hidden or read-only.",
+          "kind": "column",
+          "example": "contoso_deliverydate"
+        },
+        {
+          "name": "when",
+          "description": "The condition: the logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden.",
+          "kind": "column",
+          "example": "contoso_type"
+        },
+        {
+          "name": "values",
+          "description": "One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no.",
+          "kind": "choice",
+          "repeat": true,
+          "example": "100000001 // Corporate"
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Empty the delivery date when the user sets Needs delivery to no.",
+          "event": "On Change of `contoso_needsdelivery`",
+          "parameters": ["contoso_deliverydate", "contoso_needsdelivery", "0 // No"]
+        }
+      ],
+      "notes": [
+        "A yes/no column cannot be empty. Use `setValueWhen`.",
+        "The condition is only checked at that moment.",
+        "On Load, it only runs for a new record. Otherwise opening an existing record would change it.",
+        "Other rules that follow the column also run. A column that is already being changed by a rule is skipped, so rules cannot keep starting each other."
+      ]
     }
   ],
-  "notes": "Everything after a space and // is a note. Notes are optional and the action does not use them. Use them for the label of a choice."
+  "notes": "Everything after a space and // is a note. Notes are optional and the action does not use them. Use them for the label of a choice.",
+  "groups": [
+    {
+      "title": "Rules that are always right",
+      "event": "On Load",
+      "text": "Put them on **On Load** of the form. They follow every change of their column by themselves."
+    },
+    {
+      "title": "Actions at one moment",
+      "text": "The event you choose is the trigger: **On Change** of a column, **On Save**, or **On Load** for a new record."
+    }
+  ],
+  "values": [
+    ["Choice, status reason", "The number", "100000001 // Corporate"],
+    [
+      "Choices",
+      "One or more numbers with a comma. They replace the current options",
+      "100000001, 100000002 // Corporate, Government"
+    ],
+    ["Yes/no", "1 or 0", "1 // Yes"],
+    ["Text", "The text", "Sent to the customer"],
+    ["Number, currency", "A number with a point, without thousand separators", "1250.50"],
+    ["Date", "`today`, a number of days from today, or a fixed date", "today + 14 // two weeks"],
+    ["Date and time", "The same, or `now`", "now"],
+    ["Lookup to a user, owner", "Only `me`, the current user", "me"]
+  ]
 }

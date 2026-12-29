@@ -136,8 +136,12 @@ test('every example fits the parameters of its action', () => {
     const required = action.parameters.length;
     for (const example of action.examples) {
       assert.ok(example.parameters.length >= required, example.sentence);
-      for (const value of example.parameters.slice(required - 1)) {
-        assert.match(value, /^\d+ \/\/ \S/);
+      const last = action.parameters.at(-1);
+      assert.ok(last.repeat || example.parameters.length === required, example.sentence);
+      if (last.kind === 'choice') {
+        for (const value of example.parameters.slice(required - 1)) {
+          assert.match(value, /^\d+ \/\/ \S/);
+        }
       }
     }
   }
