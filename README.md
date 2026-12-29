@@ -18,18 +18,40 @@ Ready-made building blocks for model-driven apps in Power Apps. They add what th
 
 ![A custom page that uses the controls, with a customer form open in a side pane](docs/images/demo-page.webp)
 
-## Modules
+## What do you want to do?
 
-You install only the modules that you need. Each one is its own solution.
+Choose what you need. You do not have to install the rest.
 
-| Module                                                | Use it for                                          | Download                                                                                    |
-| ----------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------- |
-| [**Custom Page Controls**](docs/maker-experience.md)  | Dialogs, side panes and more on custom pages        | [Latest release](https://github.com/PowerThomas/model-driven-toolkit/releases/latest)       |
-| [**Form Actions**](docs/form-actions.md) (preview)    | Form logic without code                             | [Pre-release](https://github.com/PowerThomas/model-driven-toolkit/releases?q=form-actions)                 |
-| [**Command Actions**](docs/command-actions.md) (preview) | Open a page as a dialog from a button on the command bar | [Pre-release](https://github.com/PowerThomas/model-driven-toolkit/releases?q=command-actions) |
-| [**Form Blocks**](docs/form-blocks.md) (preview) | Messages and process steps on a form | [Pre-release](https://github.com/PowerThomas/model-driven-toolkit/releases?q=form-blocks) |
-| [**Page Templates**](docs/page-templates.md) (preview) | Start with a custom page that already works | [Pre-release](https://github.com/PowerThomas/model-driven-toolkit/releases?q=page-templates) |
-| [**Form Controls**](docs/form-controls.md) (preview) | Show the options of a choice as buttons | [Pre-release](https://github.com/PowerThomas/model-driven-toolkit/releases?q=form-controls) |
+**On a form**
+
+| I want to                                                | Use                                                         |
+| -------------------------------------------------------- | ----------------------------------------------------------- |
+| Show a message, or the steps of a process                | [**Form Blocks**](docs/form-blocks.md)                  |
+| Show the options of a choice as buttons                  | [**Form Controls**](docs/form-controls.md)                  |
+| Show a tab only when a choice has a certain value        | [**Form Actions**](docs/form-actions.md)                    |
+| Open a page as a dialog from a button on the command bar | [**Command Actions**](docs/command-actions.md)              |
+
+**On a custom page**
+
+| I want to                                                | Use                                                         |
+| -------------------------------------------------------- | ----------------------------------------------------------- |
+| Start with a page that already works                     | [**Page Templates**](docs/page-templates.md)                |
+| Add dialogs, side panes, a lookup window and more        | [**Custom Page Controls**](docs/maker-experience.md)        |
+
+## Install
+
+Each part is a solution. [Download](https://github.com/PowerThomas/model-driven-toolkit/releases) the file that ends with `_managed.zip` and import it under **Solutions**.
+
+| Solution             | Development          | Test and production                      | Download                                       |
+| -------------------- | -------------------- | ---------------------------------------- | ---------------------------------------------- |
+| Custom Page Controls | If you use it        | If you use it                            | [Latest release](https://github.com/PowerThomas/model-driven-toolkit/releases/latest)                   |
+| Form Blocks          | If you use it        | If you use it                            | [Preview](https://github.com/PowerThomas/model-driven-toolkit/releases?q=form-blocks)                   |
+| Form Controls        | If you use it        | If you use it                            | [Preview](https://github.com/PowerThomas/model-driven-toolkit/releases?q=form-controls)                 |
+| Form Actions         | If you use it        | If you use it                            | [Preview](https://github.com/PowerThomas/model-driven-toolkit/releases?q=form-actions)                  |
+| Command Actions      | If you use it        | If you use it                            | [Preview](https://github.com/PowerThomas/model-driven-toolkit/releases?q=command-actions)               |
+| Page Templates       | To copy a template, together with Custom Page Controls | **Never.** Your copy is part of your own solution | [Preview](https://github.com/PowerThomas/model-driven-toolkit/releases?q=page-templates) |
+
+How the parts are divided is in [modules](docs/modules.md).
 
 ## Custom Page Controls
 
@@ -94,7 +116,7 @@ The blocks look like the app and use the color of your theme. See the [Form Bloc
 
 ## Page Templates (preview)
 
-Ready-made custom pages with the look of a model-driven app. You make a copy with **Save as** and replace the example data with your own table. The first template is **Approval**:
+Ready-made custom pages with the look of a model-driven app. You make a copy with **Save as** and replace the example data with your own table. The templates are **Approval** and **Approval with answer**:
 
 ![A dialog to reject an order](docs/images/template-approval.png)
 
@@ -112,7 +134,7 @@ They use the colors of your options or your theme. See the [Form Controls guide]
 
 The toolkit has a [skill](skills/model-driven-toolkit/SKILL.md) that tells an AI assistant how to use all modules. The assistant only fills in settings, so you can read and change the result yourself.
 
-Copy the folder `skills/model-driven-toolkit`, or download `model-driven-toolkit-skill.zip` from any pre-release. Put it in the place where your assistant reads its skills.
+Copy the folder `skills/model-driven-toolkit`, or download `model-driven-toolkit-skill.zip` from the newest pre-release. Put it in the place where your assistant reads its skills.
 
 ## Before you use it in production
 

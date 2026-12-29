@@ -1,0 +1,38 @@
+- btnAskApproval:
+    Control: ModernButton@1.0.0
+    Properties:
+      Appearance: =ButtonAppearance.Primary
+      OnSelect: =Set(varAskApproval, Text(GUID()))
+      Text: ="Ask for approval"
+      Width: =160
+- pcfApproval:
+    Control: CodeComponent
+    ComponentName: mdt_ModelDrivenToolkit.PageDialog
+    Properties:
+      DialogHeight: =420
+      DialogWidth: =560
+      Height: =1
+      OnCompleted: |-
+        =// The user closed the dialog without a choice? Then ResultText is blank.
+        If(
+            !IsBlank(Self.ResultText),
+            With(
+                { answer: ParseJSON(Self.ResultText) },
+                // This is an example. Save the decision here, for example with Patch.
+                Notify(Text(answer.outcome) & ": " & Text(answer.reason), NotificationType.Success)
+            )
+        )
+      OnFailed: =Notify(Self.ErrorMessage, NotificationType.Error)
+      OpenAs: ='ModelDrivenToolkit.PageDialog.OpenAs'.Centerdialog
+      PageName: |-
+        =// The logical name of your copy of Approval with answer.
+        "contoso_approval_ab12c"
+      RecordId: |-
+        =// The ID of the record, for example Text(galOrders.Selected.Order).
+        ""
+      RequestId: =varAskApproval
+      TableName: |-
+        =// The logical name of your table.
+        "contoso_order"
+      Title: ="Approve order"
+      Width: =1

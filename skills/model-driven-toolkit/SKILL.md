@@ -22,6 +22,7 @@ The toolkit replaces custom code with settings. Your job is to fill in those set
 | Show the options of a choice column as buttons | Form Control Choice Buttons |
 | Open a page as a dialog from a button on the command bar | Command Action `openSideDialog` or `openCenterDialog` |
 | A custom page to approve or reject a record              | Page Template Approval |
+| Ask for an approval from another custom page, and use the answer there | Page Template Approval with answer |
 | Select records in the native lookup window                 | Record Picker                                   |
 | Open a pane next to the page                               | Side Pane Manager                               |
 | Open a form or page as a dialog from a custom page         | Page Dialog                                     |
@@ -34,7 +35,7 @@ The toolkit consists of modules, each in its own solution. Check which ones are 
 - `ModelDrivenToolkitFormActions`: Form Actions, for model-driven forms.
 - `ModelDrivenToolkitCommandActions`: Command Actions, for buttons on a command bar.
 - `ModelDrivenToolkitFormBlocks`: Form Blocks, for messages and steps on a model-driven form.
-- `ModelDrivenToolkitPageTemplates`: templates to copy. A copy works without this solution.
+- `ModelDrivenToolkitPageTemplates`: templates to copy, only in development. It needs `ModelDrivenToolkitCustomPageControls` there. A copy works without this solution.
 - `ModelDrivenToolkitFormControls`: Form Controls, for columns on a model-driven form.
 - `ModelDrivenToolkitCustomPageControls`: the controls, for custom pages. An older version is in the solution `ModelDrivenToolkit`, and its control names start with `PowerThomas`.
 
@@ -208,6 +209,22 @@ SaveDecision(Outcome: Text, Reason: Text): Boolean = {
 - In a Power Apps Studio with a decimal comma, such as Dutch, these texts give errors. Tell the maker to set the language of the browser to English while pasting.
 
 The buttons are two Command Actions with `openCenterDialog`, the same page, the size `560px x 420px` and the extra input `approve` or `reject`.
+
+### Approval with answer
+
+Use this template only when another custom page asks for the approval and handles the answer. In all other cases use **Approval**, because it needs no control. Check that `ModelDrivenToolkitCustomPageControls` 2.0.0 or newer is in the environment. The complete text:
+
+- [references/approval-with-answer-formulas.txt](references/approval-with-answer-formulas.txt), for the property **Formulas** of App.
+- [references/approval-with-answer-screen.yaml](references/approval-with-answer-screen.yaml), the screen with Dialog Result.
+- [references/approval-with-answer-open-button.yaml](references/approval-with-answer-open-button.yaml), a button and Page Dialog for the page that opens the dialog.
+
+You recognize a copy by the control `pcfAnswer`. The part YOUR DATA is the same as in Approval. The differences:
+
+- It saves nothing. `AnswerFor` makes the answer, with `outcome` (`approve` or `reject`) and `reason`. Add a value there if the other page needs it.
+- The other page saves the decision in `OnCompleted` of `pcfApproval`. Read the values with `ParseJSON`, and keep the check on `IsBlank`: without an answer the user closed the dialog.
+- Fill in `PageName`, `TableName` and `RecordId` of `pcfApproval`. Without a record, **Cancel** does not close the dialog.
+- The user always sees both buttons. The page that opens it cannot choose approve or reject in advance.
+- Before the maker pastes a text with a control, the control must be on that page: **Insert** > **Get more components** > **Code**. The template needs Dialog Result, and the page that opens it needs Page Dialog.
 
 ## Command Actions
 
