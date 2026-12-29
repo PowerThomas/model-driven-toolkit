@@ -12,6 +12,13 @@ const table = (header, rows) => [row(header), row(header.map(() => '---')), ...r
 /** The text for the parameters box: every value in straight quotes, separated by commas. */
 export const parameterText = (values) => values.map((value) => `"${value}"`).join(', ');
 
+/** Every column that a rule reads must stay on the form. */
+const columnParameters = (action) =>
+  action.parameters
+    .filter((parameter) => parameter.kind === 'column')
+    .map((parameter) => code(parameter.name))
+    .join(' and ');
+
 function actionSection(catalog, action) {
   return [
     `## ${action.name}`,
@@ -22,6 +29,7 @@ function actionSection(catalog, action) {
     `- **Library:** ${code(catalog.library)}`,
     `- **Function:** ${code(`${catalog.namespace}.${action.name}`)}`,
     '- **Pass execution context as first parameter:** yes',
+    `- **Table column dependencies:** the column in ${columnParameters(action)}`,
     '',
     ...table(
       ['Parameter', 'What to fill in', 'Example'],
