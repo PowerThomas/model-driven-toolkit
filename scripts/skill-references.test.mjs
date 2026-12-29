@@ -68,9 +68,9 @@ test('the skill has the same template as the repository', () => {
 
 test('the names that the skill explains exist in the template', () => {
   const skill = readFileSync('skills/model-driven-toolkit/SKILL.md', 'utf8');
-  const words = (file) => new Set(readFileSync(file, 'utf8').match(/\w+/g));
-  const formulas = words('page-templates/approval/1-formulas.txt');
-  const screen = words('page-templates/approval/2-screen.yaml');
+  const words = (text) => new Set(text.match(/\w+/g));
+  const formulas = words(readFileSync('page-templates/approval/1-formulas.txt', 'utf8'));
+  const screen = words(readFileSync('page-templates/approval/2-screen.yaml', 'utf8'));
   const inFormulas = [
     'CurrentRecord',
     'RecordId',
