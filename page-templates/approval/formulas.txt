@@ -8,8 +8,10 @@ CurrentRecord = {
     RequestedBy: "Megan Bowen"
 };
 
-// What the user sees. Add, remove or change a line. Value is always a text.
-RecordTitle = CurrentRecord.Name;
+// What the user sees. The title of the dialog comes from the button, so do not repeat it here.
+Subtitle = CurrentRecord.Name;
+
+// Add, remove or change a line. Value is always a text.
 RecordDetails = Table(
     { Label: "Supplier", Value: CurrentRecord.Supplier },
     { Label: "Amount", Value: Text(CurrentRecord.Amount, "€ #,##0.00") },
@@ -19,6 +21,7 @@ RecordDetails = Table(
 // ============ 2. YOUR LOGIC ============
 // When must the user give a reason?
 ReasonIsRequired(Outcome: Text): Boolean = Outcome = "reject";
+ReasonLabel = If(ReasonIsRequired(Decision), "Reason", "Comment");
 
 // What happens after the click. This is an example. Replace Notify with your own table:
 // Patch(Orders, CurrentRecord, {
