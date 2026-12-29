@@ -141,6 +141,28 @@ test('a view or subgrid passes the selected row and refreshes', async () => {
   ]);
 });
 
+test('the extra input follows the record ID on a custom page', async () => {
+  const json = '{"action":"approve","note":"a, b"}';
+  await actions.openSideDialog(form(), PAGE, '', '', 'nothing', 'approve // extra input');
+  await actions.openSideDialog(form(), PAGE, '', '', 'nothing', json);
+  await actions.openSideDialog(grid(), PAGE, '', '', 'nothing', 'approve');
+  await actions.openSideDialog(form(), PAGE, '', '', 'nothing', '');
+  assert.deepEqual(
+    log.map((entry) => (entry as unknown[])[1]),
+    [page(`${PLAIN_ID},approve`), page(`${PLAIN_ID},${json}`), page(',approve'), page(PLAIN_ID)],
+  );
+});
+
+test('a generative page gets the extra input as data', async () => {
+  for (const extra of ['{"action":"approve"}', 'approve', '3', '[1]']) {
+    await actions.openSideDialog(grid(), PLAIN_ID, '', '', 'nothing', extra);
+  }
+  assert.deepEqual(
+    log.map((entry) => ((entry as unknown[])[1] as { data: unknown }).data),
+    [{ action: 'approve' }, { value: 'approve' }, { value: '3' }, { value: '[1]' }],
+  );
+});
+
 const mistakes: [string, unknown[], RegExp][] = [
   ['the wrong first parameter', ['', PAGE], /first parameter must be PrimaryControl/],
   ['no control', [null, PAGE], /first parameter must be PrimaryControl/],

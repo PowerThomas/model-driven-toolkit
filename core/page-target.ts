@@ -7,7 +7,13 @@ export type PageInput =
   | { pageType: 'entitylist'; entityName: string; viewId?: string }
   | { pageType: 'dashboard'; dashboardId?: string }
   | { pageType: 'webresource'; webresourceName: string; data?: string }
-  | { pageType: 'generative'; pageId: string; entityName?: string; recordId?: string };
+  | {
+      pageType: 'generative';
+      pageId: string;
+      entityName?: string;
+      recordId?: string;
+      data?: object;
+    };
 
 export type PageType = PageInput['pageType'];
 

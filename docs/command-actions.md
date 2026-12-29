@@ -50,6 +50,7 @@ Only the first two parameters are required.
 | 3   | Title         | String                            | The title of the dialog                                                                                               |
 | 4   | Size          | String                            | The width, such as `600px` or `50%`, or the width and height, such as `600px x 400px`                                 |
 | 5   | After closing | String                            | `refresh` refreshes the form, view or subgrid, `list` goes to the list of the table, `nothing` does nothing. Without a value it refreshes |
+| 6   | Extra input | String | Your own value for the page, such as `approve`, so one page can serve several buttons. See [below](#one-page-for-several-buttons) |
 
 Do you want to skip one in the middle? Add it as String and leave the value empty. 
 
@@ -62,6 +63,7 @@ contoso_approve_ab12c // page
 Approve // title
 600px x 400px // size
 refresh // after closing
+approve // extra input
 ```
 
 Notes are optional. The button works the same without them.
@@ -77,15 +79,69 @@ Notes are optional. The button works the same without them.
 
 Without this formula the button disappears as soon as the user selects a row. That is how Power Apps works. Select **Create component library to enable Power Fx** in the formula bar first, if you see that text there. Create the button after that: a button from before may not get the option.
 
-## Use the record on your page
+## What your custom page receives
 
-The page gets the record of the form, or the selected row:
+A custom page reads its inputs with `Param`. It gets the record of the form, or the selected row:
 
 ```powerfx
 LookUp(Orders, Order = GUID(Param("recordId")))
 ```
 
-The name of the table is in `Param("entityName")`. Without a selected row, `Param("recordId")` is blank.
+| On the page           | What you get                                                                                  |
+| --------------------- | --------------------------------------------------------------------------------------------- |
+| `Param("recordId")`   | The ID of the record. Blank when no row is selected                                           |
+| `Param("entityName")` | The logical name of the table, such as `account`. Use it when one page works for several tables |
+| `Param("id")`         | The same as `recordId`                                                                        |
+| `Param("etn")`        | The same as `entityName`                                                                      |
+
+Use `recordId` and `entityName`. Microsoft [documents](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation/navigateto) those two. The short names work too, but they are not documented.
+
+This page works for two tables:
+
+```powerfx
+Switch(
+    Param("entityName"),
+    "account", LookUp(Accounts, Account = GUID(Param("recordId"))).'Account Name',
+    "contact", LookUp(Contacts, Contact = GUID(Param("recordId"))).'Full Name'
+)
+```
+
+## One page for several buttons
+
+Do you have an **Approve** and a **Reject** button? You do not need two pages. Give each button its own **extra input**, parameter 6:
+
+| Button  | Parameter 6                |
+| ------- | -------------------------- |
+| Approve | `approve // extra input` |
+| Reject  | `reject // extra input`  |
+
+A custom page has no input of its own for this. So the extra input comes after the record ID, with a comma: `3f2504e0-…,approve`. Split it on your page:
+
+```powerfx
+// The record
+GUID(First(Split(Param("recordId"), ",")).Value)
+
+// The extra input: "approve" or "reject"
+IfError(Index(Split(Param("recordId"), ","), 2).Value, "")
+```
+
+> [!IMPORTANT]
+> With an extra input, `GUID(Param("recordId"))` no longer works, because there is more in it than the ID. Change the page first, and then the button. The formulas above also work for a button without an extra input.
+
+**More than one value?** Use commas: `approve,high`. The second value is `Index(…, 3)`.
+
+**Values with a name?** Use JSON, such as `{"action":"approve","priority":"high"}`:
+
+```powerfx
+With(
+    { input: Param("recordId") },
+    Text(ParseJSON(Mid(input, Find(",", input) + 1)).action)
+)
+```
+
+**A generative page** has its own place for this. JSON arrives as an object in `data`, and other text as `data.value`. The page must be [set up to accept it](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/generative-page-external-tools).
+
+Do not use the extra input to protect anything. A user can change it in the browser, so check rights in Dataverse.
 
 ## Good to know
 
@@ -100,6 +156,7 @@ The name of the table is in `Param("entityName")`. Without a selected row, `Para
 | An error that starts with **Command Actions** | The message tells you what to change. |
 | An error that the page **did not open** | The logical name is wrong, or the page is not in the app. Power Apps itself says nothing about this, so the function checks it for you. |
 | The button disappears when you select a row             | Set the visibility formula, see [above](#button-on-a-view-or-subgrid).                 |
+| The page shows no record after you added an extra input | The page still reads `GUID(Param("recordId"))`, see [above](#one-page-for-several-buttons) |
 | The old button is still there after publishing          | Refresh the app with Ctrl+F5. You may have to do it twice.                             |
 
 ## Move from PowerAppsCustomPagesLib
@@ -120,6 +177,8 @@ The name of the table is in `Param("entityName")`. Without a selected row, `Para
 | 13. refreshOnClose                | Parameter 5: `refresh`                                               |
 | 14. navigateToOverviewOnClose     | Parameter 5: `list`                                                  |
 
+Did your page get a list with commas in `recordId`? Put the part after the ID in parameter 6. The page receives the same text.
+
 Your old buttons keep working. Move them one at a time.
 
 ## Tested
@@ -135,6 +194,8 @@ Tested on 2026-12-29 in a published model-driven app, desktop browser.
 | Generative page by ID                                                | Opens in the dialog                                |
 | View without a selected row, and with one row                        | Opens without a record, and with the selected row  |
 | Button made in the command designer with the visibility formula      | Stays visible when one row is selected             |
+| Two buttons on one custom page, with a word and with JSON            | The page reads the record and the extra input, also full screen |
+| Generative page with an extra input                                  | Opens. Reading `data` on the page is not tested    |
 | Wrong size, and a page name with a typo                              | A clear error                                      |
 
 Not tested in an app yet: subgrids, `list` after closing, and the mobile app. Selecting several rows and `list` are covered by automated tests.

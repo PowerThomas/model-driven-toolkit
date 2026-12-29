@@ -101,6 +101,7 @@ First check if you need it: to open a custom page full screen, use `Navigate` in
 - One command has one action: **Run JavaScript**, the library, the function, and one row per parameter.
 - Choose **PrimaryControl** on a form and **SelectedControl** on a view or subgrid. All other parameters are **String**.
 - Always add a note that says what the value is, such as `Approve // title` or `600px // width`. The designer only shows "Parameter 3", so without a note the maker cannot see what it means.
+- Two buttons that do almost the same, such as Approve and Reject, can share one page. Give each button its own extra input (parameter 6), and change how the page reads `Param("recordId")`: with an extra input it is more than an ID.
 - Leave out the last parameters that the maker does not need. A shorter command is easier to change.
 - On a view or subgrid, set **Visibility** to the formula `CountRows(Self.Selected.AllItems) = 1`. With only **Show**, the button disappears as soon as the user selects a row.
 - The page must handle a missing record: `If(IsBlank(Param("recordId")), ...)`.
