@@ -36,7 +36,7 @@ Version 2.0.0 has new names for the solution and the controls, so your pages do 
 
    Then copy the result.
 5. Delete the old controls. The page shows errors now, that is normal.
-6. Select the screen and paste with Ctrl+V. The controls keep their names and settings, so the errors disappear.
+6. Select the screen and paste with Ctrl+V. The controls keep their names and settings, so the errors disappear. Does Studio say that something is wrong with the pasted code? Then a new control is not imported yet, see step 2.
 7. Is there still an error? Look for `'PowerThomas.` in the other formulas on the page and change it the same way.
 8. Save, publish and test the page in the app.
 9. When no page uses the old controls anymore, delete the old solution **Model-Driven Toolkit**.
