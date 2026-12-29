@@ -1,0 +1,23 @@
+{
+  "__Version": "0.1",
+  "App": "bf2f6d2f-7576-402e-b862-acf7faebe7eb",
+  "Test_7F478737223C4B69": "7ba99a85-f334-49c1-b68e-8a189e0d241f",
+  "Host": "59c6ed2c-b107-4939-bfa1-a12e06d13f97",
+  "Approval": "82f8b24c-856a-4128-952a-709b9f0d26fe",
+  "conPage": "2b980401-df05-44a7-8b70-13a053b7fbb2",
+  "conBody": "f96a6b9b-72b2-475e-92fd-effe4697e032",
+  "txtSubtitle": "63cce036-bea1-4652-95a4-ac85f0b38a88",
+  "galDetails": "24fc7b95-3fec-4876-9181-c933fe3c76cf",
+  "af77389f-558b-49d4-94bd-4983cd0129eb": "5fc2d145-801f-4c5b-87e1-1aa0555b14ea",
+  "txtLabel": "612b73f0-0679-44d3-a3e9-ac991c88f4a5",
+  "txtValue": "ab3295c4-28a7-43cc-ab9e-0f2370e4391b",
+  "conReasonLabel": "ea75173a-ffcc-4fbe-bdfa-decbc517e2f9",
+  "txtReasonLabel": "c3211104-f51e-4053-9cef-481b48ab9d06",
+  "txtReasonRequired": "3376b0f6-4dc1-426b-bfcc-c01230b7eaa4",
+  "inpReason": "31616b74-b884-495e-9c22-1f76a8cb1429",
+  "txtReasonMissing": "848bd3c8-0f24-4ce0-811a-02c2f6a62ec0",
+  "conButtons": "7c09a6d4-8190-414d-92dc-a2c5becef6a6",
+  "btnApprove": "83127c02-7574-4f40-81c9-11c7d62683cf",
+  "btnReject": "92e5155d-e71c-4644-9884-b877a100e361",
+  "btnCancel": "108979bb-fe6e-4d63-9086-4b25e2eb87a5"
+}

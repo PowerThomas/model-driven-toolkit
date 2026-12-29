@@ -29,7 +29,7 @@ npm run write:skill
 
 The tests fail when these files are out of date, or when an action is missing in the catalog. Never change how an existing action behaves: makers have rules that depend on it. Add a new action instead.
 
-`npm run build:scripts` writes the scripts to `out`. The **Package script modules** workflow puts them in their solutions. Never rename the script or the solution: every rule on a form points to them.
+`npm run build:scripts` writes the scripts to `out`. The **Package modules** workflow puts them in their solutions. Never rename the script or the solution: every rule on a form points to them.
 
 ## Release
 
@@ -38,8 +38,17 @@ Every module has its own version, workflow and release. Run the workflow on `mai
 | Module               | Set the version in                                                                                                       | Release notes                                      | Workflow                         |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- | -------------------------------- |
 | Custom Page Controls | `package.json`, `package-lock.json`, the control manifests and `solution/src/Other/Solution.xml`                         | `docs/releases/custom-page-controls-v<version>.md` | **Package Custom Page Controls** |
-| Form Actions         | `form-actions/solution/src/Other/Solution.xml`                                                                           | `docs/releases/form-actions-v<version>.md`         | **Package script modules**         |
-| Command Actions         | `command-actions/solution/src/Other/Solution.xml`                                                                           | `docs/releases/command-actions-v<version>.md`         | **Package script modules**         |
-| Form Blocks         | `form-blocks/solution/src/Other/Solution.xml`                                                                           | `docs/releases/form-blocks-v<version>.md`         | **Package script modules**         |
+| Form Actions         | `form-actions/solution/src/Other/Solution.xml`                                                                           | `docs/releases/form-actions-v<version>.md`         | **Package modules**         |
+| Command Actions         | `command-actions/solution/src/Other/Solution.xml`                                                                           | `docs/releases/command-actions-v<version>.md`         | **Package modules**         |
+| Form Blocks         | `form-blocks/solution/src/Other/Solution.xml`                                                                           | `docs/releases/form-blocks-v<version>.md`         | **Package modules**         |
+| Page Templates         | `page-templates/solution/src/Other/Solution.xml`                                                                           | `docs/releases/page-templates-v<version>.md`         | **Package modules**         |
 
 The script modules are published as pre-releases, so Custom Page Controls stays the latest release.
+
+## Change a page template
+
+A template is an exported page, so change it in Power Apps Studio and not in the file.
+
+1. Import the unmanaged solution in a development environment, change the page, publish it and export the solution.
+2. Replace the `.msapp` in `page-templates/solution/src/CanvasApps`.
+3. Update the two texts of the template in `page-templates`. A test checks that they match the page.

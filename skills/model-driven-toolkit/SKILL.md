@@ -131,14 +131,14 @@ Check it in the published app: a new record, the first save, and a change of the
 
 ## Page Templates
 
-A template is a complete custom page in two files: `1-formulas.txt` for the property **Formulas** of App, and `2-screen.yaml` for the screen. Get them from [page-templates](https://github.com/PowerThomas/model-driven-toolkit/tree/main/page-templates), and read the [guide](https://github.com/PowerThomas/model-driven-toolkit/blob/main/docs/page-templates.md).
+A maker gets a template with **Save as** from the solution `ModelDrivenToolkitPageTemplates`. Do not change the template itself, only the copy. The same page is also available as two texts: `1-formulas.txt` for the property **Formulas** of App, and `2-screen.yaml` for the screen. Get them from [page-templates](https://github.com/PowerThomas/model-driven-toolkit/tree/main/page-templates), and read the [guide](https://github.com/PowerThomas/model-driven-toolkit/blob/main/docs/page-templates.md).
 
 - Change only the parts **YOUR DATA** and **YOUR LOGIC** of the formulas. Leave the screen as it is, unless the maker asks for something else on it.
 - Look up the names of the table, the columns and the choices. Do not guess them. The table must be added to the page.
 - `Value` in `RecordDetails` is always a text, so put `Text()` around dates, numbers and choices.
 - Keep `true` as the last line of `SaveDecision`.
 - The title of the dialog comes from the button. Do not repeat it on the page.
-- Give the maker both files to paste, with the steps of the guide.
+- Does the maker have a copy of the template? Then give only the new text for **Formulas**. Otherwise give both texts to paste, with the steps of the guide.
 
 ## Command Actions
 

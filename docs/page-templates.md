@@ -1,6 +1,6 @@
 # Page Templates
 
-Page Templates are ready-made custom pages with the look of a model-driven app. You copy a template into your own page, put in your own table, and change what is different. After that the page is yours: it does not depend on the toolkit.
+Page Templates are ready-made custom pages with the look of a model-driven app. You make a copy, put in your own table, and change what is different. After that the page is yours: it does not depend on the toolkit.
 
 > [!NOTE]
 > This is a preview with one template. Try it in a development environment first, and tell us what you miss in an [issue](https://github.com/PowerThomas/model-driven-toolkit/issues).
@@ -9,21 +9,40 @@ Page Templates are ready-made custom pages with the look of a model-driven app. 
 | ------------------------- | -------------------------------------------------------------- | -------------- |
 | [**Approval**](#approval) | Approve or reject a record in a dialog, with a comment         | Nothing extra  |
 
-Every template has two files:
+## Get a template
 
-- **1-formulas.txt**: your data and your logic. This is the only file that you have to change.
+### 1. Import the templates
+
+1. Download `ModelDrivenToolkitPageTemplates_managed.zip` from the newest **Page Templates** pre-release on the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases).
+2. Import it in Power Apps under **Solutions**, in your development environment only.
+
+### 2. Make your own copy
+
+1. Open your own unmanaged solution and choose **Add existing** > **App** > **Page**.
+2. Select the template, such as **Template: Approval**, and choose **Add**.
+3. Select the name of the template. It opens in Power Apps Studio. Do you get a message about a missing privilege? Wait a few minutes after the import and refresh the page.
+4. Open the menu next to the **Save** icon and choose **Save as**. Give your page a name.
+
+   ![The menu next to the Save icon, with Save as](images/page-templates-save-as.png)
+
+5. Go back to your solution. Your copy is there, with your own prefix. Select the template and choose **Remove** > **Remove from this solution**. Otherwise your solution depends on the toolkit.
+6. Add your page to your app in the app designer, and publish.
+
+Your copy works on its own. You can delete the solution with the templates afterwards.
+
+### Or copy the text
+
+Every template is also in the [repository](../page-templates) as two texts. Use them when you work with AI, or when you already have a page:
+
+- **1-formulas.txt**: your data and your logic, for the property **Formulas** of App.
 - **2-screen.yaml**: the screen, made with modern controls.
 
-## Add a template to your page
-
-1. Open your app in the app designer and choose **Add page** > **Custom page**. Give it a name.
-2. In Power Apps Studio, select **App** in the tree view and choose the property **Formulas**. Copy the text of `1-formulas.txt` and paste it in the formula bar.
-3. Copy the text of `2-screen.yaml`. Open the menu with the three dots next to **Screen1** and choose **Paste**. A new screen appears, with the name of the template.
-4. Delete the empty **Screen1**. Otherwise your page opens empty.
-5. Save and publish. The page works now, with example data.
+1. Open your page in Power Apps Studio. Select **App** in the tree view and choose the property **Formulas**. Paste the text of `1-formulas.txt` in the formula bar.
+2. Copy the text of `2-screen.yaml`. Open the menu with the three dots next to **Screen1** and choose **Paste**.
+3. Delete the empty **Screen1**. Otherwise your page opens empty.
 
 > [!TIP]
-> Do you see errors after step 2? In languages with a decimal comma, such as Dutch, Power Apps uses `;` where these files use `,`. Set the language of your browser to English while you paste. Power Apps translates the formulas afterwards.
+> Do you see errors after step 1? In languages with a decimal comma, such as Dutch, Power Apps uses `;` where these files use `,`. Set the language of your browser to English while you paste. With **Save as** you do not have this problem.
 
 ## Approval
 
@@ -36,7 +55,7 @@ What it already does:
 - A reason is required to reject, with a clear message when it is missing.
 - It saves, closes the dialog, and stays open when saving fails.
 
-Files: [1-formulas.txt](../page-templates/approval/1-formulas.txt) and [2-screen.yaml](../page-templates/approval/2-screen.yaml)
+The text: [1-formulas.txt](../page-templates/approval/1-formulas.txt) and [2-screen.yaml](../page-templates/approval/2-screen.yaml)
 
 ### Use your own table
 
@@ -106,4 +125,4 @@ Give your assistant the two files and tell it which table and columns to use. It
 
 ## Tested
 
-Tested on 2026-12-29 in a published model-driven app, desktop browser: pasting both files into a page, approve and reject from a button, both choices on the page, a missing reason, and saving to a real table. Not tested: an error while saving, a side dialog, and the mobile app.
+Tested on 2026-12-29 in a published model-driven app, desktop browser: **Save as** from the managed solution, pasting both texts into a page, approve and reject from a button, both choices on the page, a missing reason, and saving to a real table. Not tested: an error while saving, a side dialog, and the mobile app.
