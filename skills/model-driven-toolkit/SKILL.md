@@ -36,7 +36,7 @@ Never invent a function, parameter or property. Only what is in the references e
 
 Read [references/form-actions.md](references/form-actions.md) for the functions and their parameters.
 
-Form Actions are a preview in their own solution, `ModelDrivenToolkitFormActions`. Check that the web resource `powtho_/modeldriventoolkit/formactions.js` is in the environment. If it is not, stop and say that the maker has to import `ModelDrivenToolkitFormActions_managed.zip` from the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases) first.
+Form Actions are a preview in their own solution, `ModelDrivenToolkitFormActions`. Check that the web resource `mdt_/formactions.js` is in the environment. If it is not, stop and say that the maker has to import `ModelDrivenToolkitFormActions_managed.zip` from the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases) first.
 
 ### Collect the facts
 
@@ -60,12 +60,12 @@ If you can edit the form XML, this is one rule. Every ID is a new GUID. Keep all
 
 ```xml
 <formLibraries>
-  <Library name="powtho_/modeldriventoolkit/formactions.js" libraryUniqueId="{GUID}" />
+  <Library name="mdt_/formactions.js" libraryUniqueId="{GUID}" />
 </formLibraries>
 <events>
   <event name="onload" application="false" active="false">
     <Handlers>
-      <Handler functionName="ModelDrivenToolkit.FormActions.showTabWhen" libraryName="powtho_/modeldriventoolkit/formactions.js" handlerUniqueId="{GUID}" enabled="true" passExecutionContext="true" parameters="&quot;tab_financial&quot;, &quot;contoso_type&quot;, &quot;100000001 // Corporate&quot;" />
+      <Handler functionName="ModelDrivenToolkit.FormActions.showTabWhen" libraryName="mdt_/formactions.js" handlerUniqueId="{GUID}" enabled="true" passExecutionContext="true" parameters="&quot;tab_financial&quot;, &quot;contoso_type&quot;, &quot;100000001 // Corporate&quot;" />
     </Handlers>
     <dependencies>
       <dependency id="contoso_type" />

@@ -33,7 +33,7 @@ jobs:
       - run: npm ci
       - run: npm run build:form-actions
       - name: Put the script in the solution
-        run: cp out/form-actions/formactions.js form-actions/solution/src/WebResources/powtho_/modeldriventoolkit/
+        run: cp out/form-actions/formactions.js form-actions/solution/src/WebResources/mdt_/
       - name: Build managed and unmanaged solutions
         run: dotnet build form-actions/solution --configuration Release
       - name: Collect and check the packages

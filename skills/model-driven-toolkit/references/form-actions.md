@@ -8,7 +8,7 @@
 Shows a tab when a column has one of the values you list. Otherwise the tab is hidden.
 
 - **Event:** On Load
-- **Library:** `powtho_/modeldriventoolkit/formactions.js`
+- **Library:** `mdt_/formactions.js`
 - **Function:** `ModelDrivenToolkit.FormActions.showTabWhen`
 - **Pass execution context as first parameter:** yes
 - **Table column dependencies:** the column in `column`
