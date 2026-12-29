@@ -1,5 +1,15 @@
 # Architecture and API coverage
 
+This page is mainly about Custom Page Controls, because they need the most from the platform. The [modules](modules.md) page shows all parts. The other modules work like this:
+
+| Module          | How it reaches the platform                                                                                                  |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Form Actions    | The form context that Power Apps gives to an event handler                                                                   |
+| Command Actions | The form or list that Power Apps gives to a command, and the Client API                                                      |
+| Form Blocks     | `parent.Xrm.Page`, the route Microsoft documents for an HTML web resource on a form. Only in `core/host/platform-access.ts`  |
+| Form Controls   | The PCF API only, no Client API. React and Fluent come from Power Apps                                                        |
+| Page Templates  | Power Fx only. Approval with answer also uses Dialog Result                                                                  |
+
 ## Reference implementations
 
 Source inspected 2026-12-26. These demonstrate different approaches, not a proof of current runtime compatibility. No upstream code copied.
@@ -124,11 +134,6 @@ Results for 1.0.0, same environment and date:
 - [x] Page Dialog: a new record returns `SavedRecordId` in lower case without braces, `SavedRecordName` and `SavedRecordTable`.
 - [x] Short check of the other four controls: select a record, open a pane, download a file, show and close the progress indicator.
 
-To test for 1.1.0:
-
-- [ ] The solution imports as an upgrade from 1.0.0, including the new control Dialog Result.
-- [ ] Dialog Result: `OnFailed` when the opening page is gone.
-
 Results for 1.1.0, published app, desktop browser, 2026-12-28:
 
 - [x] Studio updates all five existing controls from 1.0.0.
@@ -140,6 +145,8 @@ Results for 1.1.0, published app, desktop browser, 2026-12-28:
 - [x] Dialog Result: `IsAvailable` is false when the page is opened directly, also after leaving the app with an open dialog.
 
 - [x] Complete example: choosing a time in a center dialog (460 by 380) returns the text, starts the progress indicator and shows the chosen time.
+
+Not tested for 1.1.0: `OnFailed` of Dialog Result when the opening page is gone.
 
 The JSON, X and `IsAvailable` checks ran on a separate test build with the same code, before the release package existed. The complete example ran on a local build of `main` with a higher version number for Page Dialog; see the finding about equal version numbers.
 

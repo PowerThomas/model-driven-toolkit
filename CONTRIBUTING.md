@@ -15,13 +15,13 @@ python .engineering/engineering.py format
 python .engineering/engineering.py verify
 ```
 
-The [Engineering Standards](https://github.com/PowerThomas/engineering-standards) govern this repository, and every pull request runs the same checks. Access to the global Client API is approved there as `EXC-0001`, for `core/host/platform-access.ts` only and with an expiry date.
+The [Engineering Standards](https://github.com/PowerThomas/engineering-standards) govern this repository, and every pull request runs the same checks. Two exceptions are approved there, for `core/host/platform-access.ts` only and with an expiry date: `EXC-0001` for the global Client API and `EXC-0002` for `window.parent` in Form Blocks.
 
 A green check does not prove that a control works in the app. Test changes in a published model-driven app and describe what you tested in the pull request.
 
-### Form Actions, Command Actions and the skill
+### Form Actions, Command Actions, Form Blocks and the skill
 
-`form-actions/catalog.json`, `command-actions/catalog.json` and `form-blocks/catalog.json` describe every action and block. The reference files of the skill are generated from it and from the control manifests. After a change, run:
+`form-actions/catalog.json`, `command-actions/catalog.json` and `form-blocks/catalog.json` describe every action and block. The reference files of the skill are generated from these files and from the control manifests. The badges and the copies of the page templates in the skill are generated too. After a change, run:
 
 ```sh
 npm run write:skill
@@ -44,11 +44,11 @@ Every module has its own version, workflow and release. Run the workflow on `mai
 | Module               | Set the version in                                                                                                       | Release notes                                      | Workflow                         |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- | -------------------------------- |
 | Custom Page Controls | `package.json`, `package-lock.json`, the control manifests and `solution/src/Other/Solution.xml`                         | `docs/releases/custom-page-controls-v<version>.md` | **Package Custom Page Controls** |
-| Form Actions         | `form-actions/solution/src/Other/Solution.xml`                                                                           | `docs/releases/form-actions-v<version>.md`         | **Package modules**         |
-| Command Actions         | `command-actions/solution/src/Other/Solution.xml`                                                                           | `docs/releases/command-actions-v<version>.md`         | **Package modules**         |
-| Form Blocks         | `form-blocks/solution/src/Other/Solution.xml`                                                                           | `docs/releases/form-blocks-v<version>.md`         | **Package modules**         |
-| Page Templates         | `page-templates/solution/src/Other/Solution.xml`                                                                           | `docs/releases/page-templates-v<version>.md`         | **Package modules**         |
-| Form Controls | `form-controls/solution/src/Other/Solution.xml` and the control manifests | `docs/releases/form-controls-v<version>.md` | **Package modules** |
+| Form Actions         | `form-actions/solution/src/Other/Solution.xml`                                                                           | `docs/releases/form-actions-v<version>.md`         | **Package modules**              |
+| Command Actions      | `command-actions/solution/src/Other/Solution.xml`                                                                        | `docs/releases/command-actions-v<version>.md`      | **Package modules**              |
+| Form Blocks          | `form-blocks/solution/src/Other/Solution.xml`                                                                            | `docs/releases/form-blocks-v<version>.md`          | **Package modules**              |
+| Page Templates       | `page-templates/solution/src/Other/Solution.xml`                                                                         | `docs/releases/page-templates-v<version>.md`       | **Package modules**              |
+| Form Controls        | `form-controls/solution/src/Other/Solution.xml` and the control manifests                                                | `docs/releases/form-controls-v<version>.md`        | **Package modules**              |
 
 The other modules are published as pre-releases, so Custom Page Controls stays the latest release.
 
@@ -58,7 +58,7 @@ A template is an exported page, so change it in Power Apps Studio and not in the
 
 1. Import the unmanaged solution in a development environment, change the page, publish it and export the solution.
 2. Replace the `.msapp` in `page-templates/solution/src/CanvasApps`.
-3. Update the two texts of the template in `page-templates`. A test checks that they match the page.
+3. Update the texts of the template in `page-templates` and run `npm run write:skill`. A test checks that they match the page.
 4. Does `Properties.json` in the `.msapp` contain the address of your environment? Replace it with `contoso.crm.dynamics.com`. A test checks this.
 
 A template that uses a control also needs a line in `MissingDependencies` of the solution.

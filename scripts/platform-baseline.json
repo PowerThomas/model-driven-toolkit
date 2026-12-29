@@ -7,6 +7,10 @@
   "https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/navigation": "7d83e8175f306c5a",
   "https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/utility": "9cf52fb286a51d20",
   "https://learn.microsoft.com/en-us/power-apps/developer/component-framework/limitations": "2f9ebcdd0d340ab3",
+  "https://learn.microsoft.com/en-us/power-apps/maker/data-platform/powerapps-checker/rules/web/use-client-context": "8d6f420c643c5115",
+  "https://learn.microsoft.com/en-us/power-apps/developer/component-framework/react-controls-platform-libraries": "0280a000f96661e6",
+  "https://learn.microsoft.com/en-us/power-apps/developer/component-framework/fluent-modern-theming": "12365b67f5fdeac2",
+  "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/modern-theme-overrides": "d03e780a14f5a051",
   "https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/page-powerfx-in-model-app": "f29c82e05d0a056c",
   "https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-download": "c79e91f964e80377"
 }

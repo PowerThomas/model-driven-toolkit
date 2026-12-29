@@ -5,6 +5,7 @@ import {
   formActionsBadge,
   formBlocksBadge,
   formControlsBadge,
+  pageTemplatesBadge,
 } from './module-badges.mjs';
 import {
   commandActionsReference,
@@ -44,6 +45,7 @@ writeFileSync(
   formControlsReference(readFormControls()),
 );
 writeFileSync('docs/images/badge-form-controls.svg', formControlsBadge());
+writeFileSync('docs/images/badge-page-templates.svg', pageTemplatesBadge());
 
 // The skill has the complete templates, so an assistant without access to GitHub can use them too.
 copyFileSync(
