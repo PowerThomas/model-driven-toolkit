@@ -52,7 +52,7 @@ export interface FormTab {
 
 export interface FormContext {
   getAttribute(name: string): EditableColumn | null;
-  data: { addOnLoad(handler: () => void): void };
+  data: { addOnLoad(handler: () => void): void; entity: { getEntityName(): string } };
   ui: {
     getFormType(): number;
     tabs: { get(): FormTab[] };

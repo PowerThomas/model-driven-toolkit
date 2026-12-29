@@ -22,6 +22,8 @@ export interface TableColumn {
   AttributeTypeName: string;
   /** Only a choice has options, by number. */
   OptionSet?: Record<string, { text: string; value: number }> | null;
+  /** Not documented, so it can be missing. It is the only place that tells which options are hidden. */
+  attributeDescriptor?: { OptionSet?: { Value: number; IsHidden?: boolean }[] | null };
 }
 
 interface ClientApi {

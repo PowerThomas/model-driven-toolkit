@@ -141,6 +141,7 @@ Read [references/form-blocks.md](references/form-blocks.md) for the blocks and t
 
 - A block is an HTML web resource on the form. Everything is in **Custom parameter data**. Do not add a script or an event handler.
 - Put a block that belongs to the whole form in its own section without a label, at the top of the first tab. A block is only visible on its own tab. Put a message about a subgrid in the section of that subgrid.
+- A block works on a main form. Power Apps does not allow it on a quick create form. Use a business rule or a Form Action there.
 - Hide the label. Use a height of 1 row for one line of text or a Stepper, 2 or more for a longer text, and 2 or 3 for an Empty State.
 - Add `| until saved` to a text that only matters on a new record, such as a message above a subgrid.
 - A Stepper needs its column on the form. Look up its logical name and the numbers of the options. Do not guess them.

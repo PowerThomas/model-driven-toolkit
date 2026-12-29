@@ -1,4 +1,13 @@
-import { Button, makeStyles, mergeClasses, shorthands, tokens } from '@fluentui/react-components';
+import {
+  Button,
+  FluentProvider,
+  makeStyles,
+  mergeClasses,
+  shorthands,
+  Theme,
+  tokens,
+  webLightTheme,
+} from '@fluentui/react-components';
 import * as React from 'react';
 import { equalColumns, Option, select, textOn } from './selection';
 
@@ -13,6 +22,8 @@ export interface ButtonsProps {
   isFullWidth: boolean;
   /** The user may not read the column. The platform then gives an empty value. */
   isHidden: boolean;
+  /** The theme of the app. The mobile app does not give one. */
+  theme?: Theme;
   onChange: (selection: number[]) => void;
 }
 
@@ -30,6 +41,8 @@ const useStyles = makeStyles({
     justifyContent: 'flex-start',
     maxWidth: '100%',
     fontWeight: tokens.fontWeightRegular,
+    // Large enough for a finger, on a phone or tablet.
+    '@media (pointer: coarse)': { minHeight: '44px' },
   },
   /** Buttons that do not fit continue on the next row. Only a text wider than the field is cut off. */
   text: { ...shorthands.overflow('hidden'), textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
@@ -52,6 +65,7 @@ const useStyles = makeStyles({
       ...shorthands.borderColor(tokens.colorBrandBackgroundPressed),
     },
   },
+  themed: { width: '100%', backgroundColor: 'transparent' },
   dot: {
     display: 'inline-block',
     width: '10px',
@@ -99,6 +113,28 @@ function useSelection(
     onChange(next);
   };
   return [pending ?? selection, change];
+}
+
+/** The mobile app does not put the theme around a control. Without it, buttons have no border and are too low. */
+export function ThemedButtons(props: ButtonsProps) {
+  const styles = useStyles();
+  const probe = React.useRef<HTMLDivElement>(null);
+  const [isThemeMissing, setIsThemeMissing] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const element = probe.current;
+    if (element && !getComputedStyle(element).getPropertyValue('--colorBrandBackground')) {
+      setIsThemeMissing(true);
+    }
+  }, []);
+  return isThemeMissing ? (
+    <FluentProvider theme={props.theme ?? webLightTheme} className={styles.themed}>
+      <Buttons {...props} />
+    </FluentProvider>
+  ) : (
+    <div ref={probe} className={styles.themed}>
+      <Buttons {...props} />
+    </div>
+  );
 }
 
 export function Buttons(props: ButtonsProps) {

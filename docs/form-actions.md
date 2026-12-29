@@ -237,7 +237,11 @@ Tested on 2026-12-29 for version 0.3.0:
 | A record that opens with a filter | The filter works, nothing has to be saved |
 | Lookup filtered by a lookup on the form | Only the contacts of that account. No filter when the account is empty |
 | Lookup filtered by three last names, only for a contract | Three contacts, and no filter for another type |
+| A choice with an option that the maker has hidden (version 0.3.1) | The option stays hidden when the filter stops |
+| A customer lookup, with a filter on the contacts only (version 0.3.1) | Contacts are filtered, accounts are not |
+| A quick create form: filter options and a lookup, show a section, fill in the user and save | Same as on a main form |
+| The mobile app on an iPhone: tab, section, locked fields, filters, messages and On Save | Same as on a computer |
 | Two filters on the same lookup | Only the contact that fits both |
 | A column that does not exist, a value that is not a choice, or two columns of a different type | A yellow message tells what to change, and the lookup works without the filter |
 
-Not tested in an app yet: lookups to more than one table, quick create forms, editable grids and the mobile app. The other types of columns and the messages for mistakes are covered by automated tests.
+Not tested in an app yet: editable grids. The other types of columns and the messages for mistakes are covered by automated tests.
