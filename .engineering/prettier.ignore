@@ -7,5 +7,6 @@
 **/generated/**
 **/obj/**
 **/bin/**
+**/.astro/**
 **/.engineering/**
 package-lock.json
