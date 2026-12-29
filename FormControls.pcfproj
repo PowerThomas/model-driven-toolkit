@@ -8,7 +8,7 @@
   <PropertyGroup>
     <Name>FormControls</Name>
     <ProjectGuid>c1f0c7de-3a43-4c63-9a0f-6a7c6d1b8e25</ProjectGuid>
-    <OutputPath>$(MSBuildThisFileDirectory)out\controls-form</OutputPath>
+    <OutputPath>$(MSBuildThisFileDirectory)out\controls</OutputPath>
     <TargetFrameworkVersion>v4.6.2</TargetFrameworkVersion>
     <TargetFramework>net462</TargetFramework>
     <RestoreProjectStyle>PackageReference</RestoreProjectStyle>

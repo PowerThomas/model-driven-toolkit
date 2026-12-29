@@ -20,11 +20,12 @@ const useStyles = makeStyles({
   group: {
     display: 'flex',
     flexWrap: 'wrap',
+    width: '100%',
     ...shorthands.gap(tokens.spacingVerticalS, tokens.spacingHorizontalS),
   },
   /** Without the full width, all buttons are as wide as the longest one. */
   vertical: { flexDirection: 'column', alignItems: 'stretch', maxWidth: 'fit-content' },
-  fullWidth: { width: '100%', maxWidth: 'none' },
+  fullWidth: { maxWidth: 'none' },
   button: {
     justifyContent: 'flex-start',
     maxWidth: '100%',
