@@ -13,21 +13,50 @@ const NOT_OPENED = 250;
 
 const AFTER_CLOSE = ['refresh', 'list', 'nothing'];
 
+type DialogPage = { pageType: 'custom'; name: string } | { pageType: 'generative'; pageId: string };
+
 /** A custom page has a logical name and a generative page has an ID, so the value tells which one. */
-function dialogPage(page: string) {
+function dialogPage(page: string): DialogPage {
   if (isGuid(page)) {
-    return { pageType: 'generative', pageId: page } as const;
+    return { pageType: 'generative', pageId: page };
   }
   if (/^\w+$/.test(page)) {
-    return { pageType: 'custom', name: page } as const;
+    return { pageType: 'custom', name: page };
   }
   throw new SettingError(
     'the second parameter must be the logical name of a custom page, for example "contoso_approve_ab12c", or the ID of a generative page.',
   );
 }
 
+/** The extra value for a generative page, which takes an object. */
+function jsonObject(value: string): object {
+  try {
+    const parsed: unknown = JSON.parse(value);
+    if (typeof parsed === 'object' && parsed && !Array.isArray(parsed)) {
+      return parsed;
+    }
+  } catch {
+    // It is plain text.
+  }
+  return { value };
+}
+
+/**
+ * A custom page only receives a record ID and a table name, so the extra value follows the ID
+ * after a comma. Without an extra value the ID stays as it is.
+ */
+function pageRecord(page: DialogPage, recordId: string | undefined, extra: string) {
+  if (!extra) {
+    return recordId ? { recordId } : {};
+  }
+  return page.pageType === 'custom'
+    ? { recordId: `${recordId ?? ''},${extra}` }
+    : { ...(recordId && { recordId }), data: jsonObject(extra) };
+}
+
 function readSettings(parameters: unknown[]) {
-  const [pageName = '', title = '', size = '', afterClose = ''] = parameters.map(withoutNote);
+  const [pageName = '', title = '', size = '', afterClose = '', extra = ''] =
+    parameters.map(withoutNote);
   if (afterClose && !AFTER_CLOSE.includes(afterClose)) {
     throw new SettingError(`"${afterClose}" must be "refresh", "list" or "nothing".`);
   }
@@ -36,6 +65,7 @@ function readSettings(parameters: unknown[]) {
     title,
     size: dialogSize(size),
     afterClose: afterClose || 'refresh',
+    extra,
   };
 }
 
@@ -45,14 +75,14 @@ async function openDialog(position: 1 | 2, control: unknown, parameters: unknown
     throw unavailable('Opening a dialog');
   }
   const context: CommandContext = commandContext(control);
-  const { page, title, size, afterClose } = readSettings(parameters);
+  const { page, title, size, afterClose, extra } = readSettings(parameters);
   const record = await context.prepareRecord();
   if (!record) {
     return;
   }
   const opened = performance.now();
   await navigateTo(
-    { ...page, entityName: context.tableName, ...record },
+    { ...page, entityName: context.tableName, ...pageRecord(page, record.recordId, extra) },
     { target: 2, position, ...(title && { title }), ...size },
   );
   if (performance.now() - opened < NOT_OPENED) {

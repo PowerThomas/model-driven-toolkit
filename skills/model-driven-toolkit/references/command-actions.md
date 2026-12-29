@@ -17,9 +17,12 @@ Both functions have the same parameters, in this order:
 | 3 | title | String | no | The title of the dialog. Leave it out for no title. | `Approve // title` |
 | 4 | size | String | no | The width, or the width and height, in px or %. Leave it out for the default size. | `600px x 400px // size` |
 | 5 | after closing | String | no | What happens when the dialog closes, also when the user cancels. **refresh** refreshes the form, view or subgrid. **list** goes to the list of the table. **nothing** does nothing. Leave it out for refresh. | `refresh // after closing` |
+| 6 | extra input | String | no | Your own value for the page, so one page can serve several buttons. Use a word, a list with commas or JSON. Leave it out if the page does not need it. | `approve // extra input` |
 
 - The order is fixed. To skip a parameter in the middle, add it as String and leave the value empty.
 - On a form, the record is saved first. If the user still has to fill in something, the form shows it and the dialog does not open.
 - On a view or subgrid, the dialog opens for one selected row. With more rows, the user is asked to select one. Without a row, the page opens without a record.
-- A custom page reads the record with Param("recordId") and the table with Param("entityName").
+- A custom page reads the record with Param("recordId") and the table with Param("entityName"). Param("id") and Param("etn") give the same values, but Microsoft does not document those two.
+- With an extra input, Param("recordId") on a custom page is the record ID, a comma and the extra input. Read the record ID with First(Split(Param("recordId"), ",")).Value and a word with Index(Split(Param("recordId"), ","), 2).Value.
+- A generative page gets the extra input in data. JSON arrives as an object. Other text arrives as data.value.
 - Everything after a space and // is a note. Notes are optional and the action does not use them. Power Apps only shows Parameter 1, 2 and 3, so use a note to say what each value is.
