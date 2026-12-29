@@ -8,6 +8,7 @@ import {
   formActionsBadge,
   formBlocksBadge,
   formControlsBadge,
+  pageTemplatesBadge,
 } from './module-badges.mjs';
 import {
   commandActionsReference,
@@ -191,13 +192,14 @@ test('the Form Blocks solution contains every block of the catalog', () => {
   }
 });
 
-test('the badges show the current number of controls and functions', () => {
+test('the badges show the current number of parts in every module', () => {
   const badges = [
     [readFileSync('docs/images/badge-custom-page-controls.svg', 'utf8'), customPageControlsBadge()],
     [readFileSync('docs/images/badge-form-actions.svg', 'utf8'), formActionsBadge()],
     [readFileSync('docs/images/badge-command-actions.svg', 'utf8'), commandActionsBadge()],
     [readFileSync('docs/images/badge-form-blocks.svg', 'utf8'), formBlocksBadge()],
     [readFileSync('docs/images/badge-form-controls.svg', 'utf8'), formControlsBadge()],
+    [readFileSync('docs/images/badge-page-templates.svg', 'utf8'), pageTemplatesBadge()],
   ];
   for (const [committed, current] of badges) {
     assert.equal(committed, current, OUTDATED);

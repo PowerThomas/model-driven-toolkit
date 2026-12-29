@@ -56,6 +56,12 @@ export const DOCUMENTS = [
   `${LEARN}developer/component-framework/reference/navigation`,
   `${LEARN}developer/component-framework/reference/utility`,
   `${LEARN}developer/component-framework/limitations`,
+  // Form Blocks reach the form through parent.Xrm.Page.
+  `${LEARN}maker/data-platform/powerapps-checker/rules/web/use-client-context`,
+  // Form Controls use React and Fluent from Power Apps, and follow the theme of the app.
+  `${LEARN}developer/component-framework/react-controls-platform-libraries`,
+  `${LEARN}developer/component-framework/fluent-modern-theming`,
+  `${LEARN}maker/model-driven-apps/modern-theme-overrides`,
   // Power Fx gains a feature here: the matching control may no longer be needed.
   `${LEARN}maker/model-driven-apps/page-powerfx-in-model-app`,
   'https://learn.microsoft.com/en-us/power-platform/power-fx/reference/function-download',
@@ -103,7 +109,7 @@ export function report(findings, failures) {
       ? ['## Could not be checked', ...failures.map((line) => `- ${line}`), '']
       : []),
     '## What to do',
-    '1. Read the change and test the affected control in a non-production app.',
+    '1. Read the change and test the affected part in a non-production app.',
     '2. Fix `core/host/platform-access.ts` if access changed. No other file touches the platform.',
     '3. Run `npm run watch:accept` and commit the new baseline to confirm the review.',
   ].join('\n');

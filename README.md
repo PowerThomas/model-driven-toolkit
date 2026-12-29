@@ -1,18 +1,19 @@
-![Model-Driven Toolkit: Custom Page Controls, Form Actions, Command Actions and Form Controls](docs/images/banner.png)
+![Model-Driven Toolkit: Form Blocks, Form Controls, Form Actions and Command Actions for forms and command bars, Page Templates and Custom Page Controls for custom pages](docs/images/banner.png)
 
 # Model-Driven Toolkit
 
-[![Custom Page Controls](docs/images/badge-custom-page-controls.svg)](docs/maker-experience.md)
-[![Form Actions](docs/images/badge-form-actions.svg)](docs/form-actions.md)
-[![Command Actions](docs/images/badge-command-actions.svg)](docs/command-actions.md)
 [![Form Blocks](docs/images/badge-form-blocks.svg)](docs/form-blocks.md)
 [![Form Controls](docs/images/badge-form-controls.svg)](docs/form-controls.md)
+[![Form Actions](docs/images/badge-form-actions.svg)](docs/form-actions.md)
+[![Command Actions](docs/images/badge-command-actions.svg)](docs/command-actions.md)
+[![Page Templates](docs/images/badge-page-templates.svg)](docs/page-templates.md)
+[![Custom Page Controls](docs/images/badge-custom-page-controls.svg)](docs/maker-experience.md)
 
 [![Quality gate](https://github.com/PowerThomas/model-driven-toolkit/actions/workflows/engineering.yml/badge.svg?branch=main)](https://github.com/PowerThomas/model-driven-toolkit/actions/workflows/engineering.yml)
 [![Platform watch](https://github.com/PowerThomas/model-driven-toolkit/actions/workflows/platform-watch.yml/badge.svg)](https://github.com/PowerThomas/model-driven-toolkit/actions/workflows/platform-watch.yml)
 [![License: MIT](docs/images/badge-license.svg)](LICENSE)
 
-Ready-made building blocks for model-driven apps in Power Apps. They add what the platform misses: native dialogs and side panes on custom pages, form logic for tabs, messages and steps on a form, and buttons that open a page as a dialog. You only fill in settings, so you and your AI assistant can both read and change them later.
+Ready-made building blocks for model-driven apps in Power Apps. They add what the platform misses: messages, steps and choice buttons on a form, buttons that open a page as a dialog, and pages, dialogs and side panes for custom pages. You only fill in settings, so you and your AI assistant can both read and change them later.
 
 **[Download](https://github.com/PowerThomas/model-driven-toolkit/releases)** · **[Blog post](https://powerthomas.com/blog/custom-pages-in-the-age-of-ai/)** · **[Report an issue](https://github.com/PowerThomas/model-driven-toolkit/issues)**
 
@@ -42,16 +43,70 @@ Choose what you need. You do not have to install the rest.
 
 Each part is a solution. [Download](https://github.com/PowerThomas/model-driven-toolkit/releases) the file that ends with `_managed.zip` and import it under **Solutions**.
 
-| Solution             | Development          | Test and production                      | Download                                       |
-| -------------------- | -------------------- | ---------------------------------------- | ---------------------------------------------- |
-| Custom Page Controls | If you use it        | If you use it                            | [Latest release](https://github.com/PowerThomas/model-driven-toolkit/releases/latest)                   |
-| Form Blocks          | If you use it        | If you use it                            | [Preview](https://github.com/PowerThomas/model-driven-toolkit/releases?q=form-blocks)                   |
-| Form Controls        | If you use it        | If you use it                            | [Preview](https://github.com/PowerThomas/model-driven-toolkit/releases?q=form-controls)                 |
-| Form Actions         | If you use it        | If you use it                            | [Preview](https://github.com/PowerThomas/model-driven-toolkit/releases?q=form-actions)                  |
-| Command Actions      | If you use it        | If you use it                            | [Preview](https://github.com/PowerThomas/model-driven-toolkit/releases?q=command-actions)               |
-| Page Templates       | To copy a template, together with Custom Page Controls | **Never.** Your copy is part of your own solution | [Preview](https://github.com/PowerThomas/model-driven-toolkit/releases?q=page-templates) |
+| Solution             | Where                                            | Download                                             |
+| -------------------- | ------------------------------------------------ | ---------------------------------------------------- |
+| Form Blocks          | Every environment that uses it                   | [Preview](https://github.com/PowerThomas/model-driven-toolkit/releases?q=form-blocks)     |
+| Form Controls        | Every environment that uses it                   | [Preview](https://github.com/PowerThomas/model-driven-toolkit/releases?q=form-controls)   |
+| Form Actions         | Every environment that uses it                   | [Preview](https://github.com/PowerThomas/model-driven-toolkit/releases?q=form-actions)    |
+| Command Actions      | Every environment that uses it                   | [Preview](https://github.com/PowerThomas/model-driven-toolkit/releases?q=command-actions) |
+| Page Templates       | **Development only**, with Custom Page Controls. Your copy is part of your own solution | [Preview](https://github.com/PowerThomas/model-driven-toolkit/releases?q=page-templates)  |
+| Custom Page Controls | Every environment that uses it                   | [Latest release](https://github.com/PowerThomas/model-driven-toolkit/releases/latest)     |
 
 How the parts are divided is in [modules](docs/modules.md).
+
+## Form Blocks (preview)
+
+Ready-made blocks for a model-driven form, such as a message bar or a stepper. You add a web resource and fill in one parameter:
+
+```text
+info | Save the order first. | Then you can add order lines. | until saved
+```
+
+![A message bar, a stepper and an empty state on a form](docs/images/form-blocks.png)
+
+The blocks look like the app and use the color of your theme. See the [Form Blocks guide](docs/form-blocks.md).
+
+## Form Controls (preview)
+
+Controls that replace the standard field of a column. The first one is **Choice Buttons**, for choice and choices columns:
+
+![A choice and a choices column, first as a standard field and then as buttons](docs/images/choice-buttons.png)
+
+They use the colors of your options or your theme. See the [Form Controls guide](docs/form-controls.md).
+
+## Form Actions (preview)
+
+Ready-made JavaScript functions for model-driven forms. You choose a function in an event handler and fill in the parameters. No code to write, and the rule stays readable in the form designer:
+
+```text
+"tab_financial", "contoso_type", "100000001 // Corporate"
+```
+
+This shows the tab Financial when the type is Corporate. See the [Form Actions guide](docs/form-actions.md) and the [roadmap](https://github.com/PowerThomas/model-driven-toolkit/issues/35).
+
+## Command Actions (preview)
+
+Ready-made JavaScript functions for buttons on a command bar. Two parameters are enough to open a custom page or generative page as a dialog, with the current record:
+
+```text
+PrimaryControl
+contoso_approve_ab12c // page
+```
+
+The form is saved first and refreshed afterwards. A mistake shows an error that tells you what to change. See the [Command Actions guide](docs/command-actions.md).
+
+## Page Templates (preview)
+
+Ready-made custom pages with the look of a model-driven app. You make a copy with **Save as** and replace the example data with your own table.
+
+![A dialog to reject an order](docs/images/template-approval.png)
+
+| Template                                                                  | Use it for                                                              |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| [**Approval**](docs/page-templates.md#approval)                           | Approve or reject a record. The page saves the decision itself          |
+| [**Approval with answer**](docs/page-templates.md#approval-with-answer)   | Approve or reject from your own custom page. Your page gets the answer  |
+
+See the [Page Templates guide](docs/page-templates.md).
 
 ## Custom Page Controls
 
@@ -66,7 +121,7 @@ How the parts are divided is in [modules](docs/modules.md).
 
 **One rule:** if Power Fx can do it, it does not belong here. Use `Navigate` to open a page full screen, `Launch` for a URL, `Download` for a file with a URL and `Confirm` to ask for confirmation.
 
-## Quick start: a control on a custom page
+### Your first control
 
 1. Import `ModelDrivenToolkitCustomPageControls_managed.zip` from the [latest release](https://github.com/PowerThomas/model-driven-toolkit/releases/latest). The environment needs [code components for canvas apps](docs/maker-experience.md#install) turned on.
 2. Add the **Record Picker** to a custom page. Set `Tables` to `"account"` and `RequestId` to `ctxPick`.
@@ -81,55 +136,6 @@ How the parts are divided is in [modules](docs/modules.md).
 
 The **[maker guide](docs/maker-experience.md)** has every property with examples, a complete example page and a troubleshooting table.
 
-## Form Actions (preview)
-
-Ready-made JavaScript functions for model-driven forms. You choose a function in an event handler and fill in the parameters. No code to write, and the rule stays readable in the form designer:
-
-```text
-"tab_financial", "contoso_type", "100000001 // Corporate"
-```
-
-This shows the tab Financial when the type is Corporate. Form Actions are a separate [module](docs/modules.md), available as a pre-release on the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases). See the [Form Actions guide](docs/form-actions.md) and the [roadmap](https://github.com/PowerThomas/model-driven-toolkit/issues/35).
-
-## Command Actions (preview)
-
-Ready-made JavaScript functions for buttons on a command bar. Two parameters are enough to open a custom page or generative page as a dialog, with the current record:
-
-```text
-PrimaryControl
-contoso_approve_ab12c // page
-```
-
-The form is saved first and refreshed afterwards. A mistake shows an error that tells you what to change. See the [Command Actions guide](docs/command-actions.md).
-
-## Form Blocks (preview)
-
-Ready-made blocks for a model-driven form, such as a message bar or a stepper. You add a web resource and fill in one parameter:
-
-```text
-info | Save the order first. | Then you can add order lines. | until saved
-```
-
-![A message bar, a stepper and an empty state on a form](docs/images/form-blocks.png)
-
-The blocks look like the app and use the color of your theme. See the [Form Blocks guide](docs/form-blocks.md).
-
-## Page Templates (preview)
-
-Ready-made custom pages with the look of a model-driven app. You make a copy with **Save as** and replace the example data with your own table. The templates are **Approval** and **Approval with answer**:
-
-![A dialog to reject an order](docs/images/template-approval.png)
-
-See the [Page Templates guide](docs/page-templates.md).
-
-## Form Controls (preview)
-
-Controls that replace the standard field of a column. The first one is **Choice Buttons**, for choice and choices columns:
-
-![A choice and a choices column, first as a standard field and then as buttons](docs/images/choice-buttons.png)
-
-They use the colors of your options or your theme. See the [Form Controls guide](docs/form-controls.md).
-
 ## Let AI set it up
 
 The toolkit has a [skill](skills/model-driven-toolkit/SKILL.md) that tells an AI assistant how to use all modules. The assistant only fills in settings, so you can read and change the result yourself.
@@ -139,7 +145,7 @@ Copy the folder `skills/model-driven-toolkit`, or download `model-driven-toolkit
 ## Before you use it in production
 
 > [!IMPORTANT]
-> Microsoft does not support calling the dialog, side pane and progress methods from a PCF control. A platform update can remove that access.
+> Custom Page Controls use dialog, side pane and progress methods that Microsoft does not support in a PCF control. A platform update can remove that access. The other modules do not depend on this, except the template **Approval with answer**: it uses one of these controls.
 
 Three measures limit the impact:
 
@@ -147,11 +153,11 @@ Three measures limit the impact:
 - **Daily watch.** A scheduled workflow checks Microsoft's documentation and published type definitions, and opens an issue when something changes. It cannot see an undocumented change in the running platform.
 - **One place to fix.** Only one file in the code touches the platform.
 
-The controls are tested in a published app. See the [test results](docs/architecture.md#host-tests).
+The controls are tested in a published app. See the [test results](docs/architecture.md#host-tests). The modules marked as preview are tested too, but are new: try them in a development environment first.
 
 ## Feedback and contributing
 
-Something not working, or missing a feature? [Open an issue](https://github.com/PowerThomas/model-driven-toolkit/issues). For a bug, include `ErrorCode`, `ErrorMessage` and the properties you set.
+Something not working, or missing a feature? [Open an issue](https://github.com/PowerThomas/model-driven-toolkit/issues). For a bug, tell us which part you use, what you filled in and the error you see. For a control on a custom page, add `ErrorCode` and `ErrorMessage`.
 
 Want to change the code? Start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [architecture](docs/architecture.md).
 

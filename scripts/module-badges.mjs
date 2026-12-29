@@ -1,4 +1,5 @@
 // Badges with the number of controls or functions per module, counted from the source.
+import { readFileSync } from 'node:fs';
 import {
   readBlockCatalog,
   readCatalog,
@@ -46,3 +47,11 @@ export const formBlocksBadge = () =>
 
 export const formControlsBadge = () =>
   badge('Form Controls', countOf(readFormControls().length, 'control'));
+
+const templateCount = () =>
+  readFileSync('page-templates/solution/src/Other/Solution.xml', 'utf8').split(
+    '<RootComponent type="300"',
+  ).length - 1;
+
+export const pageTemplatesBadge = () =>
+  badge('Page Templates', countOf(templateCount(), 'template'));
