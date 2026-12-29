@@ -10,4 +10,4 @@ Import `ModelDrivenToolkitFormActions_managed.zip`. Existing rules do not change
 ## Known limits
 
 - The column of the lookup table cannot be a choices column (multi-select).
-- Not tested in an app yet: editable grids.
+- The rules only work on a form, not when a user edits a row in a grid or subgrid.

@@ -81,6 +81,8 @@ Tested on 2026-12-29 for version 0.1.1: the buttons follow [`filterOptionsWhen`]
 
 A hidden option does not show, unless it is the current value.
 
-Tested on 2026-12-29 on a quick create form, and in the mobile app on an iPhone, upright and on its side. In the mobile app, 0.1.1 showed low buttons without a border. That is fixed in 0.1.2, where the buttons are also 44 pixels high on every touch screen. The fix still has to be checked on a phone.
+Tested on 2026-12-29 on a quick create form, and in the mobile app on an iPhone, upright and on its side. In the mobile app, 0.1.1 showed low buttons without a border. That is fixed in 0.1.2, where the buttons are also 44 pixels high on every touch screen. Checked on the same iPhone.
 
-Not tested in an app yet: column security and editable grids. Column security is covered by automated tests.
+The control is for a form. A grid or subgrid that users edit in the row has its own fields.
+
+Not tested in an app yet: column security. Column security is covered by automated tests.

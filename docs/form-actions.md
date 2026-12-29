@@ -175,6 +175,7 @@ Everything after a space and `//` is a note. Notes are optional: `"100000001"` a
 
 ## Good to know
 
+- **Only on the form.** A grid or subgrid that users edit in the row does not use the rules of the form.
 - **It is not security.** A hidden tab or a locked field only works on this form. Use security roles or column security to protect data.
 - **Required columns.** If a required column is only on a hidden tab or section, the user can save the record without it. The column stays empty.
 - **One rule per tab or section.** Two rules that show the same tab overrule each other. Two rules may lock the same field: it opens again when no rule locks it.
@@ -244,4 +245,4 @@ Tested on 2026-12-29 for version 0.3.0:
 | Two filters on the same lookup | Only the contact that fits both |
 | A column that does not exist, a value that is not a choice, or two columns of a different type | A yellow message tells what to change, and the lookup works without the filter |
 
-Not tested in an app yet: editable grids. The other types of columns and the messages for mistakes are covered by automated tests.
+The other types of columns and the messages for mistakes are covered by automated tests.
