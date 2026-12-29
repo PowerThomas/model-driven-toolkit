@@ -30,7 +30,7 @@ test('every example fits the parameters of its action', () => {
     for (const example of action.examples) {
       assert.ok(example.parameters.length >= required, example.sentence);
       for (const value of example.parameters.slice(required - 1)) {
-        assert.match(value, /^\d+ \S/);
+        assert.match(value, /^\d+ \/\/ \S/);
       }
     }
   }

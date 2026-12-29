@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import * as actions from '../form-actions';
 import type { FormColumn, FormEvent } from '../form-actions/form';
+import { withoutNote } from '../form-actions/parameters';
 
 const TYPE_OPTIONS = [
   { text: '', value: -1 },
@@ -75,7 +76,7 @@ const showTabWhen = (event: FormEvent, ...parameters: unknown[]) => {
 test('the tab follows the choice on load, on change and after a refresh', () => {
   const type = column('optionset', 100000001, TYPE_OPTIONS);
   const page = form({ contoso_type: type.fake });
-  showTabWhen(page.event, 'tab_financial', 'contoso_type', '100000001 Corporate', '100000002');
+  showTabWhen(page.event, 'tab_financial', 'contoso_type', '100000001 // Corporate', '100000002');
   assert.equal(page.visible.get('tab_financial'), true);
   type.change(100000000);
   assert.equal(page.visible.get('tab_financial'), false);
@@ -95,16 +96,36 @@ test('the tab follows the choice on load, on change and after a refresh', () => 
 test('one matching option of a choices column is enough', () => {
   const types = column('multiselectoptionset', [100000000, 100000002], TYPE_OPTIONS);
   const page = form({ contoso_types: types.fake });
-  showTabWhen(page.event, 'tab_financial', 'contoso_types', '100000002 Government');
+  showTabWhen(page.event, 'tab_financial', 'contoso_types', '100000002 // Government');
   assert.equal(page.visible.get('tab_financial'), true);
   types.change([100000000]);
   assert.equal(page.visible.get('tab_financial'), false);
 });
 
+test('a note works in every parameter and is never used', () => {
+  const page = form({ contoso_type: column('optionset', 100000001, TYPE_OPTIONS).fake });
+  showTabWhen(
+    page.event,
+    'tab_financial // Financieel',
+    'contoso_type // Soort',
+    '100000002 // Corporate',
+  );
+  assert.equal(page.visible.get('tab_financial'), false);
+  assert.deepEqual(page.notifications, []);
+});
+
+test('only a space and // start a note', () => {
+  assert.equal(withoutNote('https://contoso.com // Help page'), 'https://contoso.com');
+  assert.equal(withoutNote('100000001 // Sales // EMEA'), '100000001');
+  assert.equal(withoutNote('100000001'), '100000001');
+  assert.equal(withoutNote('100000001 //'), '100000001');
+  assert.equal(withoutNote(100000001), '100000001');
+});
+
 test('yes is 1 and no is 0', () => {
   const needed = column('boolean', false);
   const page = form({ contoso_needed: needed.fake });
-  showTabWhen(page.event, 'tab_financial', 'contoso_needed', '1 Yes');
+  showTabWhen(page.event, 'tab_financial', 'contoso_needed', '1 // Yes');
   assert.equal(page.visible.get('tab_financial'), false);
   needed.change(true);
   assert.equal(page.visible.get('tab_financial'), true);
@@ -124,16 +145,21 @@ const mistakes: [string, unknown[], RegExp][] = [
     /"contoso_typ" is not on this form/,
   ],
   ['a text column', ['tab_financial', 'contoso_name', '1'], /"contoso_name" is not a choice/],
-  ['no values', ['tab_financial', 'contoso_type'], /at least one value.*"100000000 Person"/],
+  ['no values', ['tab_financial', 'contoso_type'], /at least one value.*"100000000 \/\/ Person"/],
   [
     'a label without a number',
     ['tab_financial', 'contoso_type', 'corporate'],
-    /"corporate" must start with the number.*"100000001 Corporate"/,
+    /"corporate" must be the number.*"100000001 \/\/ Corporate"/,
+  ],
+  [
+    'a label without //',
+    ['tab_financial', 'contoso_type', '100000001 Corporate'],
+    /goes after \/\/\..*"100000001 \/\/ Corporate"/,
   ],
   [
     'an unknown number',
-    ['tab_financial', 'contoso_type', '100000009 Corporate'],
-    /no choice with the number 100000009.*"100000001 Corporate"/,
+    ['tab_financial', 'contoso_type', '100000009 // Corporate'],
+    /no choice with the number 100000009.*"100000000 \/\/ Person"/,
   ],
 ];
 

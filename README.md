@@ -46,7 +46,7 @@ The **[maker guide](docs/maker-experience.md)** has every property with examples
 Ready-made JavaScript functions for model-driven forms. You choose a function in an event handler and fill in the parameters. No code to write, and the rule stays readable in the form designer:
 
 ```text
-"tab_financial", "contoso_type", "100000001 Corporate"
+"tab_financial", "contoso_type", "100000001 // Corporate"
 ```
 
 This shows the tab Financial when the type is Corporate. The first function works, but is not in a release yet. See the [Form Actions guide](docs/form-actions.md) and the [roadmap](https://github.com/PowerThomas/model-driven-toolkit/issues/35).

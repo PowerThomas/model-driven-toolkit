@@ -21,29 +21,29 @@
         },
         {
           "name": "values",
-          "description": "One or more values. Start with the number of the choice, and add the label to keep it readable. For yes/no, use 1 for yes and 0 for no.",
+          "description": "One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no.",
           "kind": "choice",
           "repeat": true,
-          "example": "100000001 Corporate"
+          "example": "100000001 // Corporate"
         }
       ],
       "examples": [
         {
           "sentence": "Show the tab Financial when the type is Corporate.",
-          "parameters": ["tab_financial", "contoso_type", "100000001 Corporate"]
+          "parameters": ["tab_financial", "contoso_type", "100000001 // Corporate"]
         },
         {
           "sentence": "Show the tab Financial when the type is Corporate or Government.",
           "parameters": [
             "tab_financial",
             "contoso_type",
-            "100000001 Corporate",
-            "100000002 Government"
+            "100000001 // Corporate",
+            "100000002 // Government"
           ]
         },
         {
           "sentence": "Show the tab Delivery when Needs delivery is yes.",
-          "parameters": ["tab_delivery", "contoso_needsdelivery", "1 Yes"]
+          "parameters": ["tab_delivery", "contoso_needsdelivery", "1 // Yes"]
         }
       ],
       "notes": [
@@ -54,5 +54,6 @@
         "A required column that is only on a hidden tab does not stop the user from saving. The column stays empty."
       ]
     }
-  ]
+  ],
+  "notes": "Everything after a space and // is a note. Notes are optional and the action does not use them. Use them for the label of a choice."
 }

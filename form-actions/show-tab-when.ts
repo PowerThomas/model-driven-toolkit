@@ -1,5 +1,6 @@
 import { choiceColumn, choiceNumbers, selectedNumbers } from './choice-column';
 import { FormContext, FormEvent, FormTab } from './form';
+import { withoutNote } from './parameters';
 import { RuleError, startRule } from './rule';
 
 function findTab(form: FormContext, name: string | undefined): FormTab {
@@ -15,12 +16,8 @@ function findTab(form: FormContext, name: string | undefined): FormTab {
 }
 
 /** Shows a tab when a column has one of the values, and hides it otherwise. */
-export function showTabWhen(
-  event: FormEvent,
-  tabName?: string,
-  columnName?: string,
-  ...values: unknown[]
-): void {
+export function showTabWhen(event: FormEvent, ...parameters: unknown[]): void {
+  const [tabName, columnName, ...values] = parameters.map(withoutNote);
   startRule('showTabWhen', event, (form) => {
     const tab = findTab(form, tabName);
     const column = choiceColumn(form, columnName);

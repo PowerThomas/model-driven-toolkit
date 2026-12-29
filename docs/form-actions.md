@@ -34,7 +34,7 @@ The example shows the tab Financial when the type is Corporate or Government.
 8. Enter the parameters:
 
    ```text
-   "tab_financial", "contoso_type", "100000001 Corporate", "100000002 Government"
+   "tab_financial", "contoso_type", "100000001 // Corporate", "100000002 // Government"
    ```
 
 9. Select **Done**, then **Save and publish**.
@@ -49,8 +49,20 @@ To change the rule later, open the same event handler and change the parameters.
 
 - Put every value in straight quotes, `"` and not `“`.
 - Put a comma between the values.
-- Start a choice with its number. The label after it is only there for you. You find the number in the properties of the choice.
-- For yes/no, use `"1 Yes"` and `"0 No"`.
+- For a choice, enter its number. You find it in the properties of the choice.
+- For yes/no, use `"1 // Yes"` and `"0 // No"`.
+
+### Notes
+
+Everything after a space and `//` is a note. Notes are optional: `"100000001"` and `"100000001 // Corporate"` do exactly the same. They work in every parameter:
+
+```text
+"tab_financial // Financial", "contoso_type // Type", "100000001 // Corporate"
+```
+
+- We advise a note with the label for every choice. A number alone tells the next maker nothing.
+- Write notes in one language, the base language of the environment. Users never see them.
+- When you rename a choice, the rule keeps working. Update the note, so it does not confuse the next maker.
 
 ## Good to know
 
@@ -77,6 +89,7 @@ Tested on 2026-12-29 in a published model-driven app, on a main form with two ta
 | Choices column with several values                                     | One match shows the tab                                       |
 | The tab is open when the rule hides it                                 | The form moves to the first tab                               |
 | Save, refresh, and the first save of a new record                      | The tab stays correct                                         |
+| Values with a note, without a note, and with a label without `//` | Same result, same result, clear message |
 | Six mistakes in the parameters                                         | Six clear messages, the form keeps working                    |
 | No execution context                                                   | Script error that names the setting                           |
 | Value without quotes                                                   | Script error from the platform, a second rule stopped as well |

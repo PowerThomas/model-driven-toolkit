@@ -31,32 +31,29 @@ function hintFor(column: FormColumn, text: string): string {
   const options = choicesOf(column);
   const match = options.find((option) => option.text.toLowerCase() === text.trim().toLowerCase());
   const example = match ?? options.find((option) => option.value >= 0);
-  return example ? ` For example ${quote(`${String(example.value)} ${example.text}`)}.` : '';
+  return example ? ` For example ${quote(`${String(example.value)} // ${example.text}`)}.` : '';
 }
 
-/** Reads "100000001 Corporate". Only the number counts; the label is there for people. */
 function choiceNumber(column: FormColumn, value: string): number {
-  const match = /^\s*(-?\d+)(?:\s|$)/.exec(value);
-  if (!match) {
+  if (!/^-?\d+$/.test(value)) {
+    const label = value.replace(/^-?\d+\s+/, '');
     throw new RuleError(
-      `${quote(value)} must start with the number of the choice.${hintFor(column, value)}`,
+      `${quote(value)} must be the number of the choice. A label is a note and goes after //.${hintFor(column, label)}`,
     );
   }
-  const number = Number(match[1]);
+  const number = Number(value);
   const options = choicesOf(column);
   if (options.length > 0 && !options.some((option) => Number(option.value) === number)) {
-    throw new RuleError(
-      `the column has no choice with the number ${String(number)}.${hintFor(column, value.slice(match[0].length))}`,
-    );
+    throw new RuleError(`the column has no choice with the number ${value}.${hintFor(column, '')}`);
   }
   return number;
 }
 
-export function choiceNumbers(column: FormColumn, values: readonly unknown[]): Set<number> {
+export function choiceNumbers(column: FormColumn, values: readonly string[]): Set<number> {
   if (values.length === 0) {
     throw new RuleError(`add at least one value of the column.${hintFor(column, '')}`);
   }
-  return new Set(values.map((value) => choiceNumber(column, String(value))));
+  return new Set(values.map((value) => choiceNumber(column, value)));
 }
 
 /** The selected options as numbers. Yes is 1 and no is 0. */

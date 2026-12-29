@@ -77,6 +77,8 @@ export function formActionsReference(catalog) {
   return `${[
     NOTE,
     '# Form Actions reference',
+    '',
+    `**Notes.** ${catalog.notes}`,
     ...catalog.actions.flatMap((action) => ['', ...actionSection(catalog, action)]),
   ].join('\n')}\n`;
 }

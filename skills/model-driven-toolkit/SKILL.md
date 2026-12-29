@@ -46,7 +46,8 @@ Look these up. Do not guess them.
 - One rule is one event handler on **On Load** of the form. Do not add a handler to the column: the rule follows its changes.
 - Pass the execution context as first parameter.
 - Put every value in straight quotes, with a comma between the values. A value without quotes also stops other rules on the form.
-- Write choices as number and label, such as `"100000001 Corporate"`.
+- Write a choice as its number, with the label as a note: `"100000001 // Corporate"`. Everything after a space and `//` is a note that the rule does not use. Notes are optional for a maker, but always add them for choices.
+- Write notes in the base language of the environment. When you change a rule, check that its notes are still right.
 
 If you can edit the form XML, this is one rule. Every ID is a new GUID. Keep all existing libraries and handlers, and add to them.
 
@@ -57,7 +58,7 @@ If you can edit the form XML, this is one rule. Every ID is a new GUID. Keep all
 <events>
   <event name="onload" application="false" active="false">
     <Handlers>
-      <Handler functionName="PowerThomas.FormActions.showTabWhen" libraryName="contoso_/formactions.js" handlerUniqueId="{GUID}" enabled="true" passExecutionContext="true" parameters="&quot;tab_financial&quot;, &quot;contoso_type&quot;, &quot;100000001 Corporate&quot;" />
+      <Handler functionName="PowerThomas.FormActions.showTabWhen" libraryName="contoso_/formactions.js" handlerUniqueId="{GUID}" enabled="true" passExecutionContext="true" parameters="&quot;tab_financial&quot;, &quot;contoso_type&quot;, &quot;100000001 // Corporate&quot;" />
     </Handlers>
   </event>
 </events>
