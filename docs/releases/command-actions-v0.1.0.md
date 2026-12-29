@@ -17,4 +17,5 @@ The other modules of the toolkit are separate solutions. You do not need them fo
 
 - The page must be in the same app as the button.
 - On a view or subgrid, the button needs a visibility formula. The guide explains it.
+- Not tested in an app yet: subgrids, `list` after closing, and the mobile app.
 - An answer from the page does not come back to the button. Save the result in Dataverse.

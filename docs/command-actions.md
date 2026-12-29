@@ -121,3 +121,20 @@ The name of the table is in `Param("entityName")`. Without a selected row, `Para
 | 14. navigateToOverviewOnClose     | Parameter 5: `list`                                                  |
 
 Your old buttons keep working. Move them one at a time.
+
+## Tested
+
+Tested on 2026-12-29 in a published model-driven app, desktop browser.
+
+| Test                                                                 | Result                                             |
+| -------------------------------------------------------------------- | -------------------------------------------------- |
+| Form button, side and center, with and without a size                | The dialog opens with the record of the form       |
+| Form with unsaved changes                                            | Saved first, then the dialog opens                 |
+| Form with an empty required column                                   | The form shows it, the dialog stays closed         |
+| Closing with `refresh` and with `nothing`                            | The form refreshes, or does not                    |
+| Generative page by ID                                                | Opens in the dialog                                |
+| View without a selected row, and with one row                        | Opens without a record, and with the selected row  |
+| Button made in the command designer with the visibility formula      | Stays visible when one row is selected             |
+| Wrong size, and a page name with a typo                              | A clear error                                      |
+
+Not tested in an app yet: subgrids, `list` after closing, and the mobile app. Selecting several rows and `list` are covered by automated tests.
