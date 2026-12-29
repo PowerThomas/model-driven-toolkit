@@ -29,6 +29,8 @@ npm run write:skill
 
 The tests fail when these files are out of date, or when an action is missing in the catalog. Never change how an existing action behaves: makers have rules that depend on it. Add a new action instead.
 
+An action that sets the value of a column also calls `fireOnChange` on it, but only when the value really changed. A script that sets a value does not start On Change by itself, so other rules and the Stepper would miss it. The maker should not have to know this.
+
 `npm run build:scripts` writes the scripts to `out`. The **Package modules** workflow puts them in their solutions. Never rename the script or the solution: every rule on a form points to them.
 
 ### Form Controls
