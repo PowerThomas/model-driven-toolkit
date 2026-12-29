@@ -29,7 +29,7 @@ Use it for a column with a few options that users change often, such as a priori
 3. Choose the settings and select **Done**.
 4. Save and publish.
 
-![The settings of Choice Buttons in the form designer](images/choice-buttons-settings.png)
+<img src="images/choice-buttons-settings.png" alt="The settings of Choice Buttons in the form designer" width="300">
 
 | Setting    | Options                                                                                          |
 | ---------- | ------------------------------------------------------------------------------------------------ |
@@ -74,6 +74,7 @@ Tested on 2026-12-29 in a published model-driven app, desktop browser.
 | Locked, required and an error on the field                    | Shown as with a standard field                            |
 | A value that a script changes                                 | The buttons follow it                                     |
 | A new record, and a narrow window                             | No selection, and the buttons continue on the next line   |
+| Full width, and a text that is wider than the field | Equal columns, and the text is cut off |
 | An app with a custom theme                                    | The buttons have the color of the theme                   |
 
 Not tested in an app yet: the mobile app, column security, hidden options, quick create forms and editable grids. Column security and hidden options are covered by automated tests.
