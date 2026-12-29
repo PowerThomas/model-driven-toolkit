@@ -143,17 +143,18 @@ Results for 1.1.0, published app, desktop browser, 2026-12-28:
 
 The JSON, X and `IsAvailable` checks ran on a separate test build with the same code, before the release package existed. The complete example ran on a local build of `main` with a higher version number for Page Dialog; see the finding about equal version numbers.
 
-Results for 2.0.0, published app, desktop browser, 2026-12-29. A local build of the same code with version 1.9.0:
+Results for 2.0.0, published app, desktop browser, 2026-12-29. A local build of the same code with version 1.9.0 and the old publisher prefix `powtho`:
 
 - [x] The new solution imports next to `ModelDrivenToolkit` 1.1.0.
 - [x] All six controls move to the new names with the steps in the maker guide, and keep their settings.
 - [x] After the move, the pages depend on the new solution only.
 - [x] Complete example with the new controls: select a customer, open the side pane, save a form in a dialog, get a time slot back from a dialog, and show the progress indicator.
 
-Not tested for 2.0.0: downloading with File Saver, and deleting the old solution. The code of the controls did not change.
+Not tested for 2.0.0: the controls with the prefix `mdt`, downloading with File Saver, and deleting the old solution. The code of the controls did not change.
 
 ### Findings
 
+- **Publisher.** Found for 2.0.0: Dataverse refuses to change the publisher of an installed managed solution, and refuses a control whose name another publisher already uses, whatever the prefix. So the publisher, the prefix and the names are final after the first release.
 - **Equal version numbers.** Found for 1.1.0: importing a solution does not replace a control whose version number is already installed. A development environment with a pre-release Page Dialog 1.1.0 kept that build after importing the 1.1.0 release, so Dialog Result found no link ID and stayed unavailable. Give every build that is imported somewhere its own control version.
 - **Closing a dialog with `Back()`.** Found for 1.1.0: Power Fx `Back()` closed a custom page dialog only when it was opened with a `recordId`. Without one it did nothing, five times out of five, whatever the title or width. `Xrm.Navigation.navigateBack()` closed it without a record, so Dialog Result uses that. Microsoft's method list and type definitions do not mention `navigateBack` (checked 2026-12-28), so the daily watch cannot guard it. If it disappears, `IsAvailable` of Dialog Result becomes false.
 - **Property names.** Canvas merges a PCF property named `Width`, `Height` or `Icon` with its own property. In 0.1.0 the size of the control became the size of the dialog or pane, and `Icon` showed the icon list of Studio. Fixed in 0.2.0; `tests/repository.test.ts` rejects such names.

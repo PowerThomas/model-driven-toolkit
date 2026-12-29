@@ -11,15 +11,15 @@
     <Version>2.0.0</Version>
     <Managed>2</Managed>
     <Publisher>
-      <UniqueName>PowerThomas</UniqueName>
+      <UniqueName>ModelDrivenToolkit</UniqueName>
       <LocalizedNames>
         <LocalizedName description="PowerThomas" languagecode="1033" />
       </LocalizedNames>
       <Descriptions />
       <EMailAddress xsi:nil="true"></EMailAddress>
       <SupportingWebsiteUrl xsi:nil="true"></SupportingWebsiteUrl>
-      <CustomizationPrefix>powtho</CustomizationPrefix>
-      <CustomizationOptionValuePrefix>48213</CustomizationOptionValuePrefix>
+      <CustomizationPrefix>mdt</CustomizationPrefix>
+      <CustomizationOptionValuePrefix>63827</CustomizationOptionValuePrefix>
       <Addresses />
     </Publisher>
     <RootComponents />

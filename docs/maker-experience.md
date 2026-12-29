@@ -30,7 +30,11 @@ Version 2.0.0 has new names for the solution and the controls, so your pages do 
 1. Import the new solution. Keep the old one for now.
 2. Open a custom page. In **Insert**, choose **Get more components** > **Code** and import the new controls that the page needs, one at a time. Old and new have the same names in this list. The newest are at the top.
 3. In the tree view, select all old controls with Ctrl and choose **Copy**.
-4. Paste the text in a text editor. Replace every `PowerThomas.` with `ModelDrivenToolkit.` and copy the result.
+4. Paste the text in a text editor and replace, in this order:
+   - every `powtho_PowerThomas.` with `mdt_ModelDrivenToolkit.`
+   - every `PowerThomas.` with `ModelDrivenToolkit.`
+
+   Then copy the result.
 5. Delete the old controls. The page shows errors now, that is normal.
 6. Select the screen and paste with Ctrl+V. The controls keep their names and settings, so the errors disappear.
 7. Is there still an error? Look for `'PowerThomas.` in the other formulas on the page and change it the same way.
