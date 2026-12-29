@@ -5,7 +5,7 @@
 
 Opens the native lookup window to select records.
 
-Control name: `PowerThomas.RecordPicker`
+Control name: `ModelDrivenToolkit.RecordPicker`
 
 | Input | Required | Description | Options |
 | --- | --- | --- | --- |
@@ -36,7 +36,7 @@ Events: `OnCompleted`, `OnFailed`
 
 Opens and manages native app side panes.
 
-Control name: `PowerThomas.SidePaneManager`
+Control name: `ModelDrivenToolkit.SidePaneManager`
 
 | Input | Required | Description | Options |
 | --- | --- | --- | --- |
@@ -80,7 +80,7 @@ Events: `OnCompleted`, `OnFailed`
 
 Opens a page as a native center or side dialog.
 
-Control name: `PowerThomas.PageDialog`
+Control name: `ModelDrivenToolkit.PageDialog`
 
 | Input | Required | Description | Options |
 | --- | --- | --- | --- |
@@ -116,7 +116,7 @@ Events: `OnCompleted`, `OnFailed`
 
 Sends an answer to the Page Dialog that opened this page and closes the dialog.
 
-Control name: `PowerThomas.DialogResult`
+Control name: `ModelDrivenToolkit.DialogResult`
 
 | Input | Required | Description | Options |
 | --- | --- | --- | --- |
@@ -137,7 +137,7 @@ Events: `OnCompleted`, `OnFailed`
 
 Shows the native progress indicator over the app.
 
-Control name: `PowerThomas.BusyOverlay`
+Control name: `ModelDrivenToolkit.BusyOverlay`
 
 | Input | Required | Description | Options |
 | --- | --- | --- | --- |
@@ -156,7 +156,7 @@ Events: `OnTimeout`
 
 Saves or opens a file from base64 text, which Power Fx Download cannot do.
 
-Control name: `PowerThomas.FileSaver`
+Control name: `ModelDrivenToolkit.FileSaver`
 
 | Input | Required | Description | Options |
 | --- | --- | --- | --- |

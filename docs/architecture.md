@@ -143,6 +143,15 @@ Results for 1.1.0, published app, desktop browser, 2026-12-28:
 
 The JSON, X and `IsAvailable` checks ran on a separate test build with the same code, before the release package existed. The complete example ran on a local build of `main` with a higher version number for Page Dialog; see the finding about equal version numbers.
 
+Results for 2.0.0, published app, desktop browser, 2026-12-29. A local build of the same code with version 1.9.0:
+
+- [x] The new solution imports next to `ModelDrivenToolkit` 1.1.0.
+- [x] All six controls move to the new names with the steps in the maker guide, and keep their settings.
+- [x] After the move, the pages depend on the new solution only.
+- [x] Complete example with the new controls: select a customer, open the side pane, save a form in a dialog, get a time slot back from a dialog, and show the progress indicator.
+
+Not tested for 2.0.0: downloading with File Saver, and deleting the old solution. The code of the controls did not change.
+
 ### Findings
 
 - **Equal version numbers.** Found for 1.1.0: importing a solution does not replace a control whose version number is already installed. A development environment with a pre-release Page Dialog 1.1.0 kept that build after importing the 1.1.0 release, so Dialog Result found no link ID and stayed unavailable. Give every build that is imported somewhere its own control version.

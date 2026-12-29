@@ -1,7 +1,7 @@
-name: Package solution
+name: Package Custom Page Controls
 on:
   push:
-    tags: ['v*']
+    tags: ['custom-page-controls-v*']
   workflow_dispatch:
     inputs:
       release:
@@ -39,9 +39,9 @@ jobs:
         run: |
           set -euo pipefail
           cd solution/bin/Release
-          for package in ModelDrivenToolkit.zip ModelDrivenToolkit_managed.zip; do
+          for package in ModelDrivenToolkitCustomPageControls.zip ModelDrivenToolkitCustomPageControls_managed.zip; do
             for control in BusyOverlay DialogResult FileSaver PageDialog RecordPicker SidePaneManager; do
-              unzip -l "$package" | grep -E "PowerThomas\.$control/bundle\.js"
+              unzip -l "$package" | grep -E "ModelDrivenToolkit\.$control/bundle\.js"
             done
             unzip -p "$package" solution.xml | grep -E '<Managed>|<Version>|<RootComponent '
           done
@@ -52,7 +52,7 @@ jobs:
           echo "commit $GITHUB_SHA" >> SHA256SUMS
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
-          name: ModelDrivenToolkit
+          name: ModelDrivenToolkitCustomPageControls
           path: |
             solution/bin/Release/*.zip
             solution/bin/Release/SHA256SUMS
@@ -74,21 +74,21 @@ jobs:
         with:
           persist-credentials: false
       - name: Download the packages of this run
-        run: gh run download "$GITHUB_RUN_ID" --name ModelDrivenToolkit --dir packages
+        run: gh run download "$GITHUB_RUN_ID" --name ModelDrivenToolkitCustomPageControls --dir packages
       - name: Check packages and create the release
         run: |
           set -euo pipefail
           version=$(jq -r .version package.json)
-          notes="docs/releases/v$version.md"
+          notes="docs/releases/custom-page-controls-v$version.md"
           test -f "$notes" || { echo "Missing $notes"; exit 1; }
           cd packages
           grep '\.zip$' SHA256SUMS | sha256sum --check --strict
-          for package in ModelDrivenToolkit.zip ModelDrivenToolkit_managed.zip; do
+          for package in ModelDrivenToolkitCustomPageControls.zip ModelDrivenToolkitCustomPageControls_managed.zip; do
             unzip -p "$package" solution.xml | grep -F "<Version>$version</Version>"
           done
           # Fails if the release already exists, so a version is never replaced.
-          gh release create "v$version" \
-            ModelDrivenToolkit_managed.zip ModelDrivenToolkit.zip SHA256SUMS \
+          gh release create "custom-page-controls-v$version" \
+            ModelDrivenToolkitCustomPageControls_managed.zip ModelDrivenToolkitCustomPageControls.zip SHA256SUMS \
             --target "$GITHUB_SHA" \
-            --title "Model-Driven Toolkit $version" \
+            --title "Custom Page Controls $version" \
             --notes-file "../$notes"
