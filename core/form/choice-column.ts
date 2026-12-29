@@ -1,11 +1,14 @@
-import { SettingError } from '../core/parameters';
-import { FormColumn, FormContext } from './form';
+import { SettingError } from '../parameters';
+import { FormColumn } from './form';
 
 const COLUMN_TYPES = new Set(['optionset', 'multiselectoptionset', 'boolean']);
 
 const quote = (text: string) => `"${text}"`;
 
-export function choiceColumn(form: FormContext, name: string | undefined): FormColumn {
+export function choiceColumn<TColumn extends FormColumn>(
+  form: { getAttribute(name: string): TColumn | null },
+  name: string | undefined,
+): TColumn {
   if (!name) {
     throw new SettingError('the second value must be the logical name of a column.');
   }

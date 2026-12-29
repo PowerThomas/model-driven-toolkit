@@ -5,12 +5,13 @@
 [![Custom Page Controls](docs/images/badge-custom-page-controls.svg)](docs/maker-experience.md)
 [![Form Actions](docs/images/badge-form-actions.svg)](docs/form-actions.md)
 [![Command Actions](docs/images/badge-command-actions.svg)](docs/command-actions.md)
+[![Form Blocks](docs/images/badge-form-blocks.svg)](docs/form-blocks.md)
 
 [![Quality gate](https://github.com/PowerThomas/model-driven-toolkit/actions/workflows/engineering.yml/badge.svg?branch=main)](https://github.com/PowerThomas/model-driven-toolkit/actions/workflows/engineering.yml)
 [![Platform watch](https://github.com/PowerThomas/model-driven-toolkit/actions/workflows/platform-watch.yml/badge.svg)](https://github.com/PowerThomas/model-driven-toolkit/actions/workflows/platform-watch.yml)
 [![License: MIT](docs/images/badge-license.svg)](LICENSE)
 
-Ready-made building blocks for model-driven apps in Power Apps. They add what the platform misses: native dialogs and side panes on custom pages, form logic for tabs, and buttons that open a page as a dialog. You only fill in settings, so you and your AI assistant can both read and change them later.
+Ready-made building blocks for model-driven apps in Power Apps. They add what the platform misses: native dialogs and side panes on custom pages, form logic for tabs, messages and steps on a form, and buttons that open a page as a dialog. You only fill in settings, so you and your AI assistant can both read and change them later.
 
 **[Download](https://github.com/PowerThomas/model-driven-toolkit/releases)** · **[Blog post](https://powerthomas.com/blog/custom-pages-in-the-age-of-ai/)** · **[Report an issue](https://github.com/PowerThomas/model-driven-toolkit/issues)**
 
@@ -25,8 +26,9 @@ You install only the modules that you need. Each one is its own solution.
 | [**Custom Page Controls**](docs/maker-experience.md)  | Dialogs, side panes and more on custom pages        | [Latest release](https://github.com/PowerThomas/model-driven-toolkit/releases/latest)       |
 | [**Form Actions**](docs/form-actions.md) (preview)    | Form logic without code                             | [Pre-release](https://github.com/PowerThomas/model-driven-toolkit/releases?q=form-actions)                 |
 | [**Command Actions**](docs/command-actions.md) (preview) | Open a page as a dialog from a button on the command bar | [Pre-release](https://github.com/PowerThomas/model-driven-toolkit/releases?q=command-actions) |
+| [**Form Blocks**](docs/form-blocks.md) (preview) | Messages and process steps on a form | [Pre-release](https://github.com/PowerThomas/model-driven-toolkit/releases?q=form-blocks) |
 
-Controls for forms are [planned](docs/modules.md).
+Controls for forms and templates for custom pages are [planned](https://github.com/PowerThomas/model-driven-toolkit/issues/16).
 
 ## Custom Page Controls
 
@@ -77,11 +79,23 @@ contoso_approve_ab12c // page
 
 The form is saved first and refreshed afterwards. A mistake shows an error that tells you what to change. See the [Command Actions guide](docs/command-actions.md).
 
+## Form Blocks (preview)
+
+Ready-made blocks for a model-driven form, such as a message bar or a stepper. You add a web resource and fill in one parameter:
+
+```text
+info | Save the order first. | Then you can add order lines. | until saved
+```
+
+![A message bar, a stepper and an empty state on a form](docs/images/form-blocks.png)
+
+The blocks look like the app and use the color of your theme. See the [Form Blocks guide](docs/form-blocks.md).
+
 ## Let AI set it up
 
 The toolkit has a [skill](skills/model-driven-toolkit/SKILL.md) that tells an AI assistant how to use all modules. The assistant only fills in settings, so you can read and change the result yourself.
 
-Copy the folder `skills/model-driven-toolkit`, or download `model-driven-toolkit-skill.zip` from a Form Actions or Command Actions pre-release. Put it in the place where your assistant reads its skills.
+Copy the folder `skills/model-driven-toolkit`, or download `model-driven-toolkit-skill.zip` from any pre-release. Put it in the place where your assistant reads its skills.
 
 ## Before you use it in production
 

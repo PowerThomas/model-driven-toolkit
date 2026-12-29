@@ -4,7 +4,7 @@ import ts from 'typescript-eslint';
 import security from 'eslint-plugin-security';
 
 export default [
-  { ignores: ['**/node_modules/**', '**/out/**', '**/dist/**', '**/build/**', '**/coverage/**', '**/generated/**', '**/obj/**', '**/bin/**', '**/.engineering/**'] },
+  { ignores: ['**/node_modules/**', '**/out/**', '**/dist/**', '**/build/**', '**/coverage/**', '**/generated/**', '**/obj/**', '**/bin/**', '**/.astro/**', '**/.engineering/**'] },
   js.configs.recommended,
   ...ts.configs.strict,
   ...fixupConfigRules(security.configs.recommended),
@@ -26,5 +26,7 @@ export default [
     }
   },
   // EXC-0001, expires 2027-06-30
-  { files: ['core/host/platform-access.ts'], rules: { 'no-restricted-syntax': 'off' } }
+  { files: ['core/host/platform-access.ts'], rules: { 'no-restricted-syntax': 'off' } },
+  // EXC-0002, expires 2027-06-30
+  { files: ['core/host/platform-access.ts'], rules: { 'no-restricted-properties': 'off' } }
 ];

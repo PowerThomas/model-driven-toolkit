@@ -15,7 +15,7 @@ jobs:
   quality:
     # Pull requests already run this gate in the Engineering workflow.
     if: github.event_name != 'pull_request'
-    uses: PowerThomas/engineering-standards/.github/workflows/quality.yml@89491eadb21939801b4831500f19da1a0d09c581
+    uses: PowerThomas/engineering-standards/.github/workflows/quality.yml@7a671868952f4f00ce2d2c58856839bf10ebbdf9
     with:
       profile: pcf
   package:

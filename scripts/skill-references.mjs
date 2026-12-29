@@ -85,6 +85,29 @@ export const readCatalog = () => JSON.parse(readFileSync('form-actions/catalog.j
 export const readCommandCatalog = () =>
   JSON.parse(readFileSync('command-actions/catalog.json', 'utf8'));
 
+export const readBlockCatalog = () => JSON.parse(readFileSync('form-blocks/catalog.json', 'utf8'));
+
+export function formBlocksReference(catalog) {
+  return `${[
+    NOTE,
+    '# Form Blocks reference',
+    '',
+    `**Notes.** ${catalog.notes}`,
+    ...catalog.blocks.flatMap((block) => [
+      '',
+      `## ${block.name}`,
+      '',
+      block.summary,
+      '',
+      `- **HTML web resource:** ${code(block.webResource)}, ID ${code(block.webResourceId)}`,
+      `- **Custom parameter data:** ${code(block.format)}`,
+      '',
+      ...block.examples.flatMap(({ sentence, data }) => [sentence, '', '```text', data, '```', '']),
+      ...block.rules.map((rule) => `- ${rule}`),
+    ]),
+  ].join('\n')}\n`;
+}
+
 export function formActionsReference(catalog) {
   return `${[
     NOTE,

@@ -12,6 +12,19 @@
       "approver": "Thomas van der Waard",
       "approved": "2026-12-26",
       "expires": "2027-06-30"
+    },
+    {
+      "id": "EXC-0002",
+      "repository": "PowerThomas/model-driven-toolkit",
+      "profile": "pcf",
+      "rule": "no-restricted-properties",
+      "path": "core/host/platform-access.ts",
+      "rationale": "Form Blocks are HTML web resources on a model-driven form, not PCF controls. Microsoft documents parent.Xrm.Page as the only way for such a web resource to reach the form, and keeps it.",
+      "risk": "Microsoft can deprecate this route later, which stops the Stepper and the option to hide a block after saving.",
+      "compensating_check": "All access is confined to this one file. A block without a form around it still shows its text, and the solution contains no other code that reaches the parent window.",
+      "approver": "Thomas van der Waard",
+      "approved": "2026-12-29",
+      "expires": "2027-06-30"
     }
   ]
 }

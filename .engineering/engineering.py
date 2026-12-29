@@ -11,25 +11,25 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "1.1.0"
+VERSION = "1.3.0"
 REPO = "PowerThomas/engineering-standards"
 PROFILES = ("typescript", "pcf", "powershell")
 NODE_FILES = ("node-tools/package.json", "node-tools/package-lock.json")
 NODE_DIGESTS = {'node-tools/package.json': '527b9fcd7a0d3e77fa2919471c8b9441880fa0063bb3ba971e9ca0227fef101c', 'node-tools/package-lock.json': 'e60649fd1c2342dd61d7ccda5f543a335465028b313d63575ee937c6f08a54b5'}
 EXCEPTIONS_FILE = "exceptions.json"
-EXCEPTIONS_DIGEST = "ab7cc9fa7abffdda5d3653c05723d61fbe9d11db067b59a9cedc71a015877ba7"
+EXCEPTIONS_DIGEST = "9d5f97854170bb9572d92f3f96d26e3e62d05dd3ca0d69eadeff571b2dd0e9ae"
 EXCEPTION_FIELDS = {"id", "repository", "profile", "rule", "path", "rationale", "risk", "compensating_check", "approver", "approved", "expires"}
 # Only rules listed here can ever be excepted; everything else stays mandatory for every project.
-EXCEPTABLE_RULES = ("no-restricted-syntax",)
+EXCEPTABLE_RULES = ("no-restricted-syntax", "no-restricted-properties")
 MAX_EXCEPTION_DAYS = 366
-IGNORE = ["node_modules", ".git", "out", "dist", "build", "coverage", "generated", "obj", "bin", ".engineering"]
+IGNORE = ["node_modules", ".git", "out", "dist", "build", "coverage", "generated", "obj", "bin", ".astro", ".engineering"]
 ESLINT = """import js from '@eslint/js';
 import { fixupConfigRules } from '@eslint/compat';
 import ts from 'typescript-eslint';
 import security from 'eslint-plugin-security';
 
 export default [
-  { ignores: ['**/node_modules/**', '**/out/**', '**/dist/**', '**/build/**', '**/coverage/**', '**/generated/**', '**/obj/**', '**/bin/**', '**/.engineering/**'] },
+  { ignores: ['**/node_modules/**', '**/out/**', '**/dist/**', '**/build/**', '**/coverage/**', '**/generated/**', '**/obj/**', '**/bin/**', '**/.astro/**', '**/.engineering/**'] },
   js.configs.recommended,
   ...ts.configs.strict,
   ...fixupConfigRules(security.configs.recommended),

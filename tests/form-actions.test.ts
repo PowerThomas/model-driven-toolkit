@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import * as actions from '../form-actions';
-import type { FormColumn, FormEvent } from '../form-actions/form';
+import type { FormColumn, FormEvent } from '../core/form/form';
 import { withoutNote } from '../core/parameters';
 
 const TYPE_OPTIONS = [

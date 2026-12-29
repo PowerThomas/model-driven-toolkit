@@ -1,0 +1,136 @@
+# Form Blocks
+
+Form Blocks are ready-made blocks for a model-driven form, such as a message bar or a stepper. You choose a block and fill in one parameter. You do not make or maintain a web resource, and a block does not need a column.
+
+![A message bar, a stepper and an empty state on a form](images/form-blocks.png)
+
+> [!NOTE]
+> This is a preview. Try it in a development environment first, and tell us what you miss in an [issue](https://github.com/PowerThomas/model-driven-toolkit/issues).
+
+| Block           | What it does                                                                       |
+| --------------- | ---------------------------------------------------------------------------------- |
+| **Message Bar** | Shows a message or an explanation                                                  |
+| **Empty State** | Shows an icon with a text, in the place of something that is not there yet         |
+| **Stepper**     | Shows the options of a choice column as steps, and marks the current one           |
+
+The design, the icons and the names come from [Fluent 2](https://fluent2.microsoft.design/), the design of model-driven apps. Fluent has no stepper, so that one is made with its icons and colors.
+
+## Install
+
+1. Download `ModelDrivenToolkitFormBlocks_managed.zip` from the newest **Form Blocks** pre-release on the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases).
+2. Import it in Power Apps under **Solutions**. It adds three web resources and nothing else.
+
+## Add a block
+
+1. Open the form in the form designer.
+2. Choose **Component** > **HTML web resource**, and search for `mdt_`.
+3. Choose a block, such as **Form Block: Message Bar**.
+4. On the right, select **Hide label**.
+5. Select the name of the web resource. A panel opens. Fill in **Custom parameter data** and choose **Done**.
+6. Set **Component height** to 1 row for a Message Bar with one line or a Stepper, and to 2 or 3 rows for an Empty State.
+7. Save and publish.
+
+![The panel with Custom parameter data](images/form-blocks-parameter.png)
+
+The form designer shows the result right away.
+
+## Message Bar
+
+```text
+intent | title | body
+```
+
+| Intent    | Use it for                 |
+| --------- | -------------------------- |
+| `info`    | An explanation             |
+| `success` | Something that is done     |
+| `warning` | Something to check         |
+| `error`   | Something that is wrong    |
+
+### Show it until the record is saved
+
+A user has to save an order before adding order lines. On a new record the subgrid is not there, and the form does not say why. Put this message in the same section:
+
+```text
+info | Save the order first. | Then you can add order lines. | until saved
+```
+
+After saving, the message and its empty space are gone.
+
+### Add a link
+
+```text
+warning | Check the amount. | Read [the rules](https://contoso.com/rules).
+```
+
+Only links with `https` work. HTML is shown as plain text.
+
+### Use more than one language
+
+Add the other languages at the end, each with its [language number](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-lcid/) in square brackets:
+
+```text
+info | Save first. | Then add lines. [1043] Sla eerst op. | Voeg dan regels toe.
+```
+
+Users with another language see the first text.
+
+## Empty State
+
+An Empty State has no intent. It fits in the place of a subgrid:
+
+```text
+No order lines yet | Save the order first. | until saved
+```
+
+Links and other languages work the same as in a Message Bar.
+
+## Stepper
+
+Fill in the logical name of a choice, status or status reason column. All options become a step:
+
+```text
+contoso_phase
+```
+
+The column must be on the form. It may be hidden. Is not every option a step? Add the numbers of the steps:
+
+```text
+contoso_phase | 100000000, 100000001, 100000002 // Draft, In review, Approved
+```
+
+When the value is not one of the steps, such as Rejected, it is shown at the end in another color.
+
+The names and the order come from the column. The block follows every change, also before saving. It only shows the process and does not stop a user from choosing a later step. Do you need rules per step? Use a [business process flow](https://learn.microsoft.com/en-us/power-automate/business-process-flows-overview).
+
+## Good to know
+
+- **Notes.** Everything after a space and `//` is a note, on every line. It is not shown.
+- **The theme of the app.** The Stepper and links use the color and font of your [custom theme](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/modern-theme-overrides). The app calculates its own shades, so the color can be a little different.
+- **The height is fixed.** A web resource cannot grow with its text. Give a longer text more rows, or link to a page. When it does not fit, there is a scroll bar.
+- **Reading the form is supported.** A block uses `parent.Xrm.Page`. Microsoft [keeps this](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/powerapps-checker/rules/web/use-client-context) for HTML web resources on a form.
+- **It is not security.** A message or a step does not protect data.
+
+## Something does not work
+
+| What you see                                    | What to do                                                                              |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------- |
+| A red message that starts with **Message Bar:** | The text tells you what to change in the parameter.                                      |
+| **Stepper:** with a text                        | The column is not on the form, or a number is not an option. The text tells you which.  |
+| The old text is still there after publishing    | Refresh the app with Ctrl+F5. You may have to do it twice.                              |
+| **Name not found** in the form designer         | Choose **Select another web resource** and select the block again. The text stays. This happens when the block was added without the form designer. |
+| A scroll bar in the block                       | Give the block more rows in **Component height**.                                       |
+
+## Tested
+
+Tested on 2026-12-29 in a published model-driven app, desktop browser.
+
+| Test                                                         | Result                                      |
+| ------------------------------------------------------------ | ------------------------------------------- |
+| All intents, a link, and a mistake in the parameter          | Shown as described                          |
+| `until saved` on a new record, and after the first save      | Shown, then gone with its empty space       |
+| Stepper on a new record, after a change and after saving     | Follows the column                          |
+| A form in a dialog on top of another form                    | Each block shows its own record             |
+| An app with a custom theme                                   | The Stepper and links have the theme color    |
+
+Not tested in an app yet: a second language, quick create forms and the mobile app. The choice of the language is covered by automated tests.

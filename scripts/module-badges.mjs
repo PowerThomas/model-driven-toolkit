@@ -1,5 +1,10 @@
 // Badges with the number of controls or functions per module, counted from the source.
-import { readCatalog, readCommandCatalog, readControls } from './skill-references.mjs';
+import {
+  readBlockCatalog,
+  readCatalog,
+  readCommandCatalog,
+  readControls,
+} from './skill-references.mjs';
 
 const FONT = 'Verdana,Geneva,DejaVu Sans,sans-serif';
 
@@ -34,3 +39,6 @@ export const formActionsBadge = () =>
 
 export const commandActionsBadge = () =>
   badge('Command Actions', countOf(readCommandCatalog().actions.length, 'function'));
+
+export const formBlocksBadge = () =>
+  badge('Form Blocks', countOf(readBlockCatalog().blocks.length, 'block'));

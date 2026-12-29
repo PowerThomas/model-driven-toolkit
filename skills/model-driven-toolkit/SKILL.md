@@ -1,6 +1,6 @@
 ---
 name: model-driven-toolkit
-description: Sets up the Model-Driven Toolkit in Power Apps. Use it to show or hide a tab on a model-driven form based on a choice, to open a custom page or generative page as a dialog from a command bar button, or to give a custom page the native lookup window, side panes, dialogs, an answer from a dialog, a progress indicator or a file download.
+description: Sets up the Model-Driven Toolkit in Power Apps. Use it to show or hide a tab on a model-driven form based on a choice, to show a message, an empty state or process steps on a model-driven form, to open a custom page or generative page as a dialog from a command bar button, or to give a custom page the native lookup window, side panes, dialogs, an answer from a dialog, a progress indicator or a file download.
 ---
 
 # Model-Driven Toolkit
@@ -16,6 +16,8 @@ The toolkit replaces custom code with settings. Your job is to fill in those set
 | The maker wants                                            | Use                                             |
 | ---------------------------------------------------------- | ----------------------------------------------- |
 | Show a tab on a form when a choice has a value             | Form Action `showTabWhen`                       |
+| Show a message, an explanation or an empty state on a form | Form Block Message Bar or Empty State |
+| Show where a record is in a process, on a form             | Form Block Stepper |
 | Open a page as a dialog from a button on the command bar | Command Action `openSideDialog` or `openCenterDialog` |
 | Select records in the native lookup window                 | Record Picker                                   |
 | Open a pane next to the page                               | Side Pane Manager                               |
@@ -28,6 +30,7 @@ The toolkit consists of modules, each in its own solution. Check which ones are 
 
 - `ModelDrivenToolkitFormActions`: Form Actions, for model-driven forms.
 - `ModelDrivenToolkitCommandActions`: Command Actions, for buttons on a command bar.
+- `ModelDrivenToolkitFormBlocks`: Form Blocks, for messages and steps on a model-driven form.
 - `ModelDrivenToolkitCustomPageControls`: the controls, for custom pages. An older version is in the solution `ModelDrivenToolkit`, and its control names start with `PowerThomas`.
 
 If a module is missing, say which package the maker has to import.
@@ -89,6 +92,41 @@ Tell the maker:
 - the rule in one sentence, and where to change it: the event handler on **On Load**;
 - that a hidden tab is not security;
 - that a required column that is only on the hidden tab does not stop saving.
+
+## Form Blocks
+
+Read [references/form-blocks.md](references/form-blocks.md) for the blocks and their parameter. This module is a preview too. Check that the web resource of the block, such as `mdt_/messagebar.html`, is in the environment.
+
+- A block is an HTML web resource on the form. Everything is in **Custom parameter data**. Do not add a script or an event handler.
+- Hide the label. Use a height of 1 row for one line of text or a Stepper, 2 or more for a longer text, and 2 or 3 for an Empty State.
+- Add `| until saved` to a text that only matters on a new record, such as a message above a subgrid.
+- A Stepper needs its column on the form. Look up its logical name and the numbers of the options. Do not guess them.
+- Add a note with the labels of the options: `contoso_phase | 100000000, 100000001 // Draft, In review`.
+- Ask in which languages the app is used, and add them to the message.
+
+In the form XML, a block is one cell. Every ID is a new GUID, and the name after `WebResource_` is unique on the form. A block of 2 rows is followed by one empty `<row />`. Always fill in `WebResourceId`. The ID of each block is in the reference and is the same in every environment. Without it the block works, but the form designer shows "Name not found" and an empty parameter, so the maker cannot change it.
+
+```xml
+<row>
+  <cell id="{GUID}" showlabel="false" rowspan="1" colspan="1" auto="false">
+    <labels><label description="Save first" languagecode="1033" /></labels>
+    <control id="WebResource_savefirst" classid="{9FDF5F91-88B1-47f4-AD53-C11EFC01A01D}">
+      <parameters>
+        <Url>mdt_/messagebar.html</Url>
+        <PassParameters>true</PassParameters>
+        <Data>info | Save the order first. | Then you can add order lines. | until saved</Data>
+        <ShowOnMobileClient>true</ShowOnMobileClient>
+        <Security>false</Security>
+        <Scrolling>auto</Scrolling>
+        <Border>false</Border>
+        <WebResourceId>{822abf3b-fca8-4a32-a104-91e99c8e907c}</WebResourceId>
+      </parameters>
+    </control>
+  </cell>
+</row>
+```
+
+Check it in the published app: a new record, the first save, and a change of the column. A text that starts with "Message Bar:" or "Stepper:" tells what to fix.
 
 ## Command Actions
 

@@ -1,0 +1,84 @@
+ol {
+  display: flex;
+  margin: 0;
+  padding: 4px 0 0;
+  list-style: none;
+}
+
+li {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 4px;
+  text-align: center;
+}
+
+li + li::before {
+  position: absolute;
+  top: 11px;
+  right: calc(50% + 16px);
+  left: calc(-50% + 16px);
+  height: 2px;
+  background: #d1d1d1;
+  content: '';
+}
+
+li.done + li::before {
+  background: var(--brand);
+}
+
+li + li.outside::before {
+  background: #d1d1d1;
+}
+
+li > svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+  margin: 0 auto;
+  fill: #616161;
+}
+
+.done > svg,
+.current > svg {
+  fill: var(--brand);
+}
+
+.outside > svg {
+  fill: #bc4b09;
+}
+
+.name {
+  display: block;
+  overflow: hidden;
+  color: #616161;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.current .name,
+.outside .name {
+  color: #242424;
+  font-weight: 600;
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* On a narrow form only the current step has its name. */
+@media (max-width: 480px) {
+  .name {
+    visibility: hidden;
+  }
+
+  .current .name,
+  .outside .name {
+    overflow: visible;
+    visibility: visible;
+  }
+}

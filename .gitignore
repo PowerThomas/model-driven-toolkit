@@ -4,4 +4,5 @@ out/
 bin/
 obj/
 platform-watch/
-*-actions/solution/src/WebResources/mdt_/*.js
+*/solution/src/WebResources/mdt_/*.js
+*/solution/src/WebResources/mdt_/*.html

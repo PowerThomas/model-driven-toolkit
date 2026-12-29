@@ -1,6 +1,6 @@
 import { SettingError, withoutNote } from '../core/parameters';
-import { choiceColumn, choiceNumbers, selectedNumbers } from './choice-column';
-import { FormContext, FormEvent, FormTab } from './form';
+import { choiceColumn, choiceNumbers, selectedNumbers } from '../core/form/choice-column';
+import { FormContext, FormEvent, FormTab } from '../core/form/form';
 import { startRule } from './rule';
 
 function findTab(form: FormContext, name: string | undefined): FormTab {

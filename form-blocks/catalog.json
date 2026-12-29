@@ -1,0 +1,74 @@
+{
+  "blocks": [
+    {
+      "name": "Message Bar",
+      "webResource": "mdt_/messagebar.html",
+      "webResourceId": "{822abf3b-fca8-4a32-a104-91e99c8e907c}",
+      "summary": "A message or an explanation on a form. This is the message bar of Fluent.",
+      "format": "intent | title | body",
+      "examples": [
+        {
+          "sentence": "Tell the user to save first. The message disappears after saving.",
+          "data": "info | Save the order first. | Then you can add order lines. | until saved"
+        },
+        {
+          "sentence": "A warning with a link.",
+          "data": "warning | Check the amount. | Read [the rules](https://contoso.com/rules)."
+        },
+        {
+          "sentence": "Dutch for Dutch users, English for everybody else.",
+          "data": "info | Save first. | Then add lines. [1043] Sla eerst op. | Voeg dan regels toe."
+        }
+      ],
+      "rules": [
+        "The intent is info, success, warning or error.",
+        "Leave the title or the body empty if you do not need it, but keep the |.",
+        "Add | until saved after the body to hide the block as soon as the record is saved. The empty space disappears too.",
+        "A link in the body is written as [text](https://address). Only https works. HTML is shown as plain text.",
+        "Other languages follow at the end, each with its language number in square brackets. Users with another language see the first text."
+      ]
+    },
+    {
+      "name": "Empty State",
+      "webResource": "mdt_/emptystate.html",
+      "webResourceId": "{db679e7c-bc97-40f0-899c-18b92e5d4a7a}",
+      "summary": "An icon with a centered text, in the place of something that is not there yet, such as a subgrid.",
+      "format": "title | body",
+      "examples": [
+        {
+          "sentence": "Explain why there is no subgrid on a new record.",
+          "data": "No order lines yet | Save the order first. | until saved"
+        }
+      ],
+      "rules": [
+        "Add | until saved after the body to hide the block as soon as the record is saved. The empty space disappears too.",
+        "A link in the body is written as [text](https://address). Only https works. HTML is shown as plain text.",
+        "Other languages follow at the end, each with its language number in square brackets. Users with another language see the first text."
+      ]
+    },
+    {
+      "name": "Stepper",
+      "webResource": "mdt_/stepper.html",
+      "webResourceId": "{4f4703dd-a69b-4a11-b8e0-2d3b8b7572fe}",
+      "summary": "Shows the options of a choice, status or status reason column as steps, and marks the current one.",
+      "format": "column | numbers of the steps",
+      "examples": [
+        {
+          "sentence": "All options are a step.",
+          "data": "contoso_phase"
+        },
+        {
+          "sentence": "Three options are a step. Rejected is not.",
+          "data": "contoso_phase | 100000000, 100000001, 100000002 // Draft, In review, Approved"
+        }
+      ],
+      "rules": [
+        "The column must be on the form. It may be hidden.",
+        "The names and the order come from the column, so the names are in the language of the user.",
+        "A value that is not one of the steps is shown at the end in another color.",
+        "It only shows the process. It does not stop a user from choosing a later step."
+      ]
+    }
+  ],
+  "notes": "Everything after a space and // is a note, also on every new line. Notes are optional and are not shown."
+}

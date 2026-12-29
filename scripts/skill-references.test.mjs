@@ -6,12 +6,15 @@ import {
   countOf,
   customPageControlsBadge,
   formActionsBadge,
+  formBlocksBadge,
 } from './module-badges.mjs';
 import {
   commandActionsReference,
   controlsReference,
   formActionsReference,
+  formBlocksReference,
   parameterText,
+  readBlockCatalog,
   readCatalog,
   readCommandCatalog,
   readControls,
@@ -28,6 +31,11 @@ test('the skill references match the catalog and the manifests', () => {
   assert.equal(
     readFileSync('skills/model-driven-toolkit/references/command-actions.md', 'utf8'),
     commandActionsReference(readCommandCatalog()),
+    OUTDATED,
+  );
+  assert.equal(
+    readFileSync('skills/model-driven-toolkit/references/form-blocks.md', 'utf8'),
+    formBlocksReference(readBlockCatalog()),
     OUTDATED,
   );
   assert.equal(
@@ -78,11 +86,32 @@ test('each solution contains the script that its catalog names', () => {
   }
 });
 
+test('the Form Blocks solution contains every block of the catalog', () => {
+  const solution = readFileSync('form-blocks/solution/src/Other/Solution.xml', 'utf8');
+  const names = [...solution.matchAll(/schemaName="([^"]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(
+    names,
+    readBlockCatalog()
+      .blocks.map((block) => block.webResource)
+      .sort(),
+  );
+  const resources = [
+    readFileSync('form-blocks/solution/src/WebResources/mdt_/messagebar.html.data.xml', 'utf8'),
+    readFileSync('form-blocks/solution/src/WebResources/mdt_/emptystate.html.data.xml', 'utf8'),
+    readFileSync('form-blocks/solution/src/WebResources/mdt_/stepper.html.data.xml', 'utf8'),
+  ].join('');
+  for (const { webResource, webResourceId } of readBlockCatalog().blocks) {
+    const identity = `<WebResourceId>${webResourceId}</WebResourceId> <Name>${webResource}</Name>`;
+    assert.ok(resources.replaceAll(/\s+/g, ' ').includes(identity));
+  }
+});
+
 test('the badges show the current number of controls and functions', () => {
   const badges = [
     [readFileSync('docs/images/badge-custom-page-controls.svg', 'utf8'), customPageControlsBadge()],
     [readFileSync('docs/images/badge-form-actions.svg', 'utf8'), formActionsBadge()],
     [readFileSync('docs/images/badge-command-actions.svg', 'utf8'), commandActionsBadge()],
+    [readFileSync('docs/images/badge-form-blocks.svg', 'utf8'), formBlocksBadge()],
   ];
   for (const [committed, current] of badges) {
     assert.equal(committed, current, OUTDATED);

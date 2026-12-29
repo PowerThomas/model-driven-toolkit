@@ -1,4 +1,4 @@
-/** The part of the Client API that Form Actions use. It comes from the event, never from a global. */
+/** The part of the Client API that the rules on a form use. It comes from the event, never from a global. */
 export interface FormColumn {
   getAttributeType(): string;
   getValue(): unknown;
