@@ -19,6 +19,7 @@ function actionSection(catalog, action) {
     action.summary,
     '',
     `- **Event:** ${action.event}`,
+    `- **Library:** ${code(catalog.library)}`,
     `- **Function:** ${code(`${catalog.namespace}.${action.name}`)}`,
     '- **Pass execution context as first parameter:** yes',
     '',

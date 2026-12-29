@@ -3,7 +3,7 @@
 Form Actions are ready-made JavaScript functions for model-driven forms. You choose a function in an event handler and fill in the parameters. You do not write code.
 
 > [!NOTE]
-> This is a preview. The script is not in a release yet. Follow the [roadmap](https://github.com/PowerThomas/model-driven-toolkit/issues/35).
+> This is a preview. Try it in a development environment first, and tell us what you miss in the [roadmap](https://github.com/PowerThomas/model-driven-toolkit/issues/35).
 
 First look at a [business rule](https://learn.microsoft.com/power-apps/maker/data-platform/data-platform-create-business-rule). Use a Form Action for what a business rule cannot do, such as showing a tab.
 
@@ -13,12 +13,12 @@ First look at a [business rule](https://learn.microsoft.com/power-apps/maker/dat
 
 The [reference](../skills/model-driven-toolkit/references/form-actions.md) has every parameter with examples.
 
-## Add the script
+## Install
 
-Until the first release you build the script yourself:
+1. Download `FormActions_managed.zip` from the newest **Form Actions** pre-release on the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases).
+2. Import it in Power Apps under **Solutions**. It adds one script, `powtho_/formactions.js`.
 
-1. Run `npm ci` and `npm run build:form-actions`.
-2. Add `out/form-actions/formactions.js` to your solution as a web resource of the type JavaScript.
+You do not need the controls of the toolkit for this.
 
 ## Show a tab when a choice has a value
 
@@ -28,7 +28,7 @@ The example shows the tab Financial when the type is Corporate or Government.
 2. Select the tab and note its **Name**, for example `tab_financial`. This is not the label.
 3. Check that the column is on the form. It may be hidden.
 4. Select the form itself, open **Events** and add an event handler to **On Load**.
-5. Choose the script as the library.
+5. Choose `powtho_/formactions.js` as the library. If it is not in the list, select **Add library** first.
 6. Enter the function: `PowerThomas.FormActions.showTabWhen`
 7. Select **Pass execution context as first parameter**.
 8. Enter the parameters:

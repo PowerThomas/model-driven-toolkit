@@ -39,3 +39,14 @@ test('every example fits the parameters of its action', () => {
 test('parameters are written in straight quotes', () => {
   assert.equal(parameterText(['tab_a', '1 Yes']), '"tab_a", "1 Yes"');
 });
+
+test('the solution contains the script that the catalog names', () => {
+  const { library } = readCatalog();
+  const solution = readFileSync('form-actions/solution/src/Other/Solution.xml', 'utf8');
+  const resource = readFileSync(
+    'form-actions/solution/src/WebResources/powtho_/formactions.js.data.xml',
+    'utf8',
+  );
+  assert.ok(solution.includes(`schemaName="${library}"`));
+  assert.ok(resource.includes(`<Name>${library}</Name>`));
+});

@@ -27,10 +27,16 @@ npm run write:skill
 
 The tests fail when these files are out of date, or when an action is missing in the catalog. Never change how an existing action behaves: makers have rules that depend on it. Add a new action instead.
 
-`npm run build:form-actions` writes the script to `out/form-actions/formactions.js`.
+`npm run build:form-actions` writes the script to `out/form-actions/formactions.js`. The **Package Form Actions** workflow puts it in the solution. Never rename the script or the solution: every rule on a form points to them.
 
 ## Release
 
 1. Set the new version in `package.json`, `package-lock.json`, the control manifests and `Solution.xml`.
 2. Add `docs/releases/v<version>.md` and merge to `main`.
 3. Run the **Package solution** workflow on `main` with **Publish a release** checked. It builds the managed and unmanaged packages, sets the tag and creates the release.
+
+Form Actions have their own version and release:
+
+1. Set the new version in `form-actions/solution/src/Other/Solution.xml`.
+2. Add `docs/releases/form-actions-v<version>.md` and merge to `main`.
+3. Run the **Package Form Actions** workflow on `main` with the release option checked. It publishes a pre-release with both packages and the skill. The toolkit stays the latest release.

@@ -29,7 +29,7 @@ Form Actions are for model-driven forms. The controls are for custom pages. Neve
 
 Read [references/form-actions.md](references/form-actions.md) for the functions and their parameters.
 
-Form Actions are a preview and not in a release yet. Check that the script is in the environment as a web resource. If it is not, stop and say that the maker has to add it first.
+Form Actions are a preview in their own solution, `FormActions`. Check that the web resource `powtho_/formactions.js` is in the environment. If it is not, stop and say that the maker has to import `FormActions_managed.zip` from the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases) first.
 
 ### Collect the facts
 
@@ -38,7 +38,6 @@ Look these up. Do not guess them.
 - The **name** of the tab, not the label. A tab can have no name; then give it one, such as `tab_financial`.
 - The **logical name** and the type of the column. The column must be on the form. It may be hidden.
 - The **number and label** of every choice.
-- The name of the web resource with the script.
 - The event handlers that are already on the form. If one already changes the same tab, change that one or ask.
 
 ### Write the rule
@@ -53,12 +52,12 @@ If you can edit the form XML, this is one rule. Every ID is a new GUID. Keep all
 
 ```xml
 <formLibraries>
-  <Library name="contoso_/formactions.js" libraryUniqueId="{GUID}" />
+  <Library name="powtho_/formactions.js" libraryUniqueId="{GUID}" />
 </formLibraries>
 <events>
   <event name="onload" application="false" active="false">
     <Handlers>
-      <Handler functionName="PowerThomas.FormActions.showTabWhen" libraryName="contoso_/formactions.js" handlerUniqueId="{GUID}" enabled="true" passExecutionContext="true" parameters="&quot;tab_financial&quot;, &quot;contoso_type&quot;, &quot;100000001 // Corporate&quot;" />
+      <Handler functionName="PowerThomas.FormActions.showTabWhen" libraryName="powtho_/formactions.js" handlerUniqueId="{GUID}" enabled="true" passExecutionContext="true" parameters="&quot;tab_financial&quot;, &quot;contoso_type&quot;, &quot;100000001 // Corporate&quot;" />
     </Handlers>
   </event>
 </events>
