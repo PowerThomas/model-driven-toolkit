@@ -1,5 +1,5 @@
 {
-  "library": "powtho_/modeldriventoolkit/formactions.js",
+  "library": "mdt_/formactions.js",
   "namespace": "ModelDrivenToolkit.FormActions",
   "actions": [
     {

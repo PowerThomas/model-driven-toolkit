@@ -18,4 +18,4 @@ Decided on 2026-12-29. Model-Driven Toolkit is the name of the whole. It consist
 5. **Names stay.** After the first release, the name of a solution, control, function or script does not change. Forms and pages point to them.
 6. **Release tags name the module**, such as `form-actions-v0.1.0`.
 
-Dataverse puts the prefix of the publisher, `powtho_`, in front of every component. That is why a script is called `powtho_/modeldriventoolkit/formactions.js`.
+Dataverse puts the prefix of the publisher in front of every component. The toolkit has its own publisher for this, `ModelDrivenToolkit`, with the prefix `mdt` and the display name PowerThomas. That is why the script is called `mdt_/formactions.js`.

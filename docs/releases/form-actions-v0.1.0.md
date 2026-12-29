@@ -5,7 +5,7 @@ The first preview of Form Actions: ready-made functions for event handlers on mo
 
 ## Install
 
-1. Import `ModelDrivenToolkitFormActions_managed.zip`. It contains one script, `powtho_/modeldriventoolkit/formactions.js`, and no tables.
+1. Import `ModelDrivenToolkitFormActions_managed.zip`. It contains one script, `mdt_/formactions.js`, and no tables.
 2. Follow the [guide](https://github.com/PowerThomas/model-driven-toolkit/blob/main/docs/form-actions.md).
 
 The controls of the toolkit are a separate solution. You do not need them for Form Actions.
