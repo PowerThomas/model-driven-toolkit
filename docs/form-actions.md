@@ -2,8 +2,7 @@
 
 Form Actions are ready-made JavaScript functions for model-driven forms. You choose a function in an event handler and fill in the parameters. You do not write code.
 
-> [!NOTE]
-> This is a preview. Try it in a development environment first, and tell us what you miss in the [roadmap](https://github.com/PowerThomas/model-driven-toolkit/issues/35).
+An update never changes what your existing rules do. Do you miss something? Tell us in the [roadmap](https://github.com/PowerThomas/model-driven-toolkit/issues/35).
 
 There are two kinds.
 
@@ -63,7 +62,7 @@ Do you want to do several things at the same moment? Add several event handlers 
 
 ## Install
 
-1. Download `ModelDrivenToolkitFormActions_managed.zip` from the newest **Form Actions** pre-release on the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases).
+1. Download `ModelDrivenToolkitFormActions_managed.zip` from the newest **Form Actions** release on the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases).
 2. Import it in Power Apps under **Solutions**. It adds one script, `mdt_/formactions.js`.
 
 You do not need the controls of the toolkit for this.
@@ -249,3 +248,5 @@ Tested on 2026-12-29 for version 0.3.0:
 | A column that does not exist, a value that is not a choice, or two columns of a different type | A yellow message tells what to change, and the lookup works without the filter |
 
 The other types of columns and the messages for mistakes are covered by automated tests.
+
+Tested on 2026-12-30 for version 1.0.0, with a test package of the same code imported over 0.3.1: two existing forms work as before, with rules for a tab, a section, locked fields and filters. The new message of `showTabWhen` on another event is covered by an automated test.

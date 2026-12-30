@@ -47,8 +47,8 @@ Each part is a solution. [Download](https://github.com/PowerThomas/model-driven-
 | -------------------- | ------------------------------------------------ | ---------------------------------------------------- |
 | Form Blocks          | Every environment that uses it                   | [Preview](https://github.com/PowerThomas/model-driven-toolkit/releases?q=form-blocks)     |
 | Form Controls        | Every environment that uses it                   | [Preview](https://github.com/PowerThomas/model-driven-toolkit/releases?q=form-controls)   |
-| Form Actions         | Every environment that uses it                   | [Preview](https://github.com/PowerThomas/model-driven-toolkit/releases?q=form-actions)    |
-| Command Actions      | Every environment that uses it                   | [Preview](https://github.com/PowerThomas/model-driven-toolkit/releases?q=command-actions) |
+| Form Actions         | Every environment that uses it                   | [Releases](https://github.com/PowerThomas/model-driven-toolkit/releases?q=form-actions)   |
+| Command Actions      | Every environment that uses it                   | [Releases](https://github.com/PowerThomas/model-driven-toolkit/releases?q=command-actions) |
 | Page Templates       | **Development only**, with Custom Page Controls. Your copy is part of your own solution | [Preview](https://github.com/PowerThomas/model-driven-toolkit/releases?q=page-templates)  |
 | Custom Page Controls | Every environment that uses it                   | [Latest release](https://github.com/PowerThomas/model-driven-toolkit/releases/latest)     |
 
@@ -74,7 +74,7 @@ Controls that replace the standard field of a column. The first one is **Choice 
 
 They use the colors of your options or your theme. See the [Form Controls guide](docs/form-controls.md).
 
-## Form Actions (preview)
+## Form Actions
 
 Ready-made JavaScript functions for model-driven forms. You choose a function in an event handler and fill in the parameters. No code to write, and the rule stays readable in the form designer:
 
@@ -84,7 +84,7 @@ Ready-made JavaScript functions for model-driven forms. You choose a function in
 
 This shows the tab Financial when the type is Corporate. Other functions show a section, lock a field or a section, filter a choice or a lookup, and fill in or empty a column. You choose the moment: when the form opens, when a column changes or when the user saves. See the [Form Actions guide](docs/form-actions.md) and the [roadmap](https://github.com/PowerThomas/model-driven-toolkit/issues/35).
 
-## Command Actions (preview)
+## Command Actions
 
 Ready-made JavaScript functions for buttons on a command bar. Two parameters are enough to open a custom page or generative page as a dialog, with the current record:
 
@@ -141,7 +141,7 @@ The **[maker guide](docs/maker-experience.md)** has every property with examples
 
 The toolkit has a [skill](skills/model-driven-toolkit/SKILL.md) that tells an AI assistant how to use all modules. The assistant only fills in settings, so you can read and change the result yourself.
 
-Copy the folder `skills/model-driven-toolkit`, or download `model-driven-toolkit-skill.zip` from the newest pre-release. Put it in the place where your assistant reads its skills.
+Copy the folder `skills/model-driven-toolkit`, or download `model-driven-toolkit-skill.zip` from the newest [release](https://github.com/PowerThomas/model-driven-toolkit/releases) that has this file. Put it in the place where your assistant reads its skills.
 
 ## Before you use it in production
 
@@ -155,6 +155,15 @@ Three measures limit the impact:
 - **One place to fix.** Only one file in the code touches the platform.
 
 The controls are tested in a published app. See the [test results](docs/architecture.md#host-tests). The modules marked as preview are tested too, but are new: try them in a development environment first.
+
+## Versions and support
+
+- **An update never changes your existing work.** From version 1.0.0, the names of functions, their parameters and what they do stay the same. New behavior gets a new function or an extra, optional setting. A preview (version 0.x) can still change.
+- **Is a breaking change really needed?** Then the first number of the version changes, and the release notes tell you what to do.
+- **Fixes come in the newest version** of each module. You update by importing the new solution over the old one.
+- **Help is free, but without a guarantee.** This is an open source project of one maker. Microsoft does not support it. Test an update in a development environment before you import it in production.
+
+Did you find a security problem? Do not open an issue. See [SECURITY.md](SECURITY.md).
 
 ## Feedback and contributing
 

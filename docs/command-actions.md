@@ -2,8 +2,7 @@
 
 Command Actions are ready-made JavaScript functions for buttons on a command bar. You choose a function and fill in the parameters. You do not write code.
 
-> [!NOTE]
-> This is a preview. Try it in a development environment first, and tell us what you miss in an [issue](https://github.com/PowerThomas/model-driven-toolkit/issues).
+An update never changes what your existing buttons do. Do you miss something? Tell us in an [issue](https://github.com/PowerThomas/model-driven-toolkit/issues).
 
 | Function           | What it does                                                             |
 | ------------------ | ------------------------------------------------------------------------ |
@@ -14,7 +13,7 @@ Do you want to open a custom page full screen? Then you do not need this. Use [`
 
 ## Install
 
-1. Download `ModelDrivenToolkitCommandActions_managed.zip` from the newest **Command Actions** pre-release on the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases).
+1. Download `ModelDrivenToolkitCommandActions_managed.zip` from the newest **Command Actions** release on the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases).
 2. Import it in Power Apps under **Solutions**. It adds one script, `mdt_/commandactions.js`.
 
 ## Add a button
@@ -149,6 +148,14 @@ With(
 
 **A generative page** has its own place for this. JSON arrives as an object in `data`, and other text as `data.value`. The page must be [set up to accept it](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/generative-page-external-tools).
 
+You can ask the AI agent of the page for it, for example:
+
+```text
+Configure this page to accept the input parameters recordId, entityName and data. Data has a property value, which is "approve" or "reject".
+```
+
+In the code, the values are in `pageInput`, such as `pageInput?.data?.value`.
+
 Do not use the extra input to protect anything. A user can change it in the browser, so check rights in Dataverse.
 
 ## Good to know
@@ -206,9 +213,9 @@ Tested on 2026-12-29 and 2026-12-30 in a published model-driven app, desktop bro
 | Subgrid without a selected row, with one row and with two | Opens without a record, opens with the selected row, and the button is hidden with two rows |
 | Subgrid after closing with `refresh`                      | The subgrid shows the changes                      |
 | `list` after closing, from a form and from a subgrid      | Goes to the list of the table                      |
-| Generative page with an extra input                                  | Opens. Reading `data` on the page is not tested    |
+| Generative page with an extra input                                  | The page gets the record, the table, and the text or JSON in `data` |
 | Wrong size, and a page name with a typo                              | A clear error                                      |
 
 In the mobile app on an iPhone, a button on a form saves the record and opens the page as a dialog.
 
-Not tested in an app yet: reading the extra input on a generative page.
+Tested on 2026-12-30 for version 1.0.0, with a test package of the same code imported over 0.2.0: the existing buttons on a form and a view open the same pages as before, with the record, the title, the size and the extra input.
