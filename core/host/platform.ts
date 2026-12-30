@@ -10,6 +10,13 @@ export interface LookupOptions {
   viewIds?: string[];
 }
 
+export interface LookupExtras {
+  filters?: { entityLogicalName: string; filterXml: string }[];
+  searchText?: string;
+  /** Hides the records that the user opened last. */
+  disableMru?: boolean;
+}
+
 export interface RecordReference {
   id: string;
   name?: string;
@@ -57,6 +64,10 @@ export interface Platform {
   /** The error message of the app, with a red icon. */
   openErrorDialog?(error: { message: string }): PromiseLike<unknown>;
   lookupObjects?(options: LookupOptions): PromiseLike<RecordReference[] | null | undefined>;
+  /** Only the Client API documents these extras, so there is no second route. */
+  lookupWithExtras?(
+    options: LookupOptions & LookupExtras,
+  ): PromiseLike<RecordReference[] | null | undefined>;
   openFile?(file: FilePayload, options: { openMode: 1 | 2 }): PromiseLike<unknown>;
   showProgress?(message: string): void;
   closeProgress?(): void;

@@ -1,3 +1,4 @@
+import { dayFor } from '../core/day';
 import { choiceNumbers } from '../core/form/choice-column';
 import { EditableColumn, FormEvent } from '../core/form/form';
 import { SettingError } from '../core/parameters';
@@ -34,30 +35,12 @@ function textValue(column: EditableColumn, text: string): string {
   return text;
 }
 
-/** "today", "today + 7" and "today - 7". */
-function daysFromToday(text: string): number {
-  const days = text.replace(/\s/g, '').replace(/^today/, '');
-  const isKnown = days === '' || /^[+-]\d+$/.test(days);
-  return text.startsWith('today') && isKnown ? Number(days) : NaN;
-}
-
-function fixedDate(text: string): Date {
-  const [year, month, day] = /^\d{4}-\d{2}-\d{2}$/.test(text) ? text.split('-').map(Number) : [];
-  const date = new Date(year, month - 1, day);
-  // 31 February would become a day in March.
-  return date.getMonth() === month - 1 ? date : new Date(NaN);
-}
-
 function dateValue(_column: EditableColumn, text: string): Date {
-  const now = new Date();
   if (text === 'now') {
-    return now;
+    return new Date();
   }
-  const days = daysFromToday(text);
-  const date = Number.isNaN(days)
-    ? fixedDate(text)
-    : new Date(now.getFullYear(), now.getMonth(), now.getDate() + days);
-  if (Number.isNaN(date.getTime())) {
+  const date = dayFor(text);
+  if (!date) {
     throw new SettingError(
       `"${text}" must be "today", "today + 7", "now" or a date such as "2027-01-31".`,
     );

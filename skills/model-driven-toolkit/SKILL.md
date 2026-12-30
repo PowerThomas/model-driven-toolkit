@@ -28,7 +28,7 @@ The toolkit replaces custom code with settings. Your job is to fill in those set
 | Open a page as a dialog from a button on the command bar | Command Action `openSideDialog` or `openCenterDialog` |
 | A custom page to approve or reject a record              | Page Template Approval |
 | Ask for an approval from another custom page, and use the answer there | Page Template Approval with answer |
-| Select records in the native lookup window                 | Record Picker                                   |
+| Select records in the native lookup window, also only some of the records | Record Picker, with `Filter`   |
 | Open a pane next to the page                               | Side Pane Manager                               |
 | Open a form or page as a dialog from a custom page         | Page Dialog                                     |
 | Return an answer from a custom page in a dialog            | Dialog Result, together with Page Dialog        |
@@ -290,6 +290,24 @@ Read [references/controls.md](references/controls.md) for the properties, output
 - Set the other properties before or together with the request ID.
 - Continue in `OnCompleted`. Handle a failure in `OnFailed` with `ErrorCode` and `ErrorMessage`.
 - Check `IsAvailable` first, and give the user a Power Fx alternative when it is false.
+- To offer only some records, set `Filter` of Record Picker. Write one condition on every line, and a record must fit all of them:
+
+  ```powerfx
+  $"parentcustomerid = {ctxCustomerId}
+  contoso_role = 100000001; 100000002 // Lawyer, Notary"
+  ```
+
+  | Type of column | Comparisons | Value |
+  | --- | --- | --- |
+  | Text | `=`, `<>`, `contains`, `starts with` | Text. A semicolon starts a new value |
+  | Number | `=`, `<>`, `>`, `>=`, `<`, `<=` | `1250.50`. From Power Fx: `Text(x, "0.00", "en-US")` |
+  | Date | `=`, `<>`, `>`, `>=`, `<`, `<=` | `today`, `today - 30`, `2027-01-31`. From Power Fx: `Text(x, "yyyy-mm-dd")` |
+  | Choice, yes/no | `=`, `<>` | The number, with a note for the label |
+  | Lookup | `=`, `<>` | The ID of a row, or `me` for the current user |
+  | All types | `is empty`, `is not empty` | None |
+
+  Put a semicolon between several values of `=`, `<>`, `contains` and `starts with`; one match is enough. With several tables, write `contact.statecode`. An empty value is a mistake, so leave that line out with `If(IsBlank(...))`. `<>` also gives records where the column is empty. FetchXML, OData and "or" between columns do not work here: use a view with `DefaultViewId`.
+- `DefaultViewId` and `ViewIds` need the GUID of a system view, with its name as a note: `"<GUID> // Active Accounts"`. Look up the GUID yourself when you can reach Dataverse: read `savedqueryid` and `name` from `savedqueries` where `returnedtypecode` is the table. Otherwise ask the maker to open the view in the app and copy the part after `viewid=`. Never use `'Accounts (Views)'.'Active Accounts'` here: Power Fx only gives its name, which can differ per language. A view and a `Filter` work together. With only a view, set `HideRecentRecords` to `true`, because recent records do not have to fit the view.
 - Busy Overlay has no request ID. It follows `IsBusy`.
 - Test in the published model-driven app. The controls need the app around the page.
 

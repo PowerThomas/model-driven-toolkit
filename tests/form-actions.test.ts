@@ -660,7 +660,7 @@ test('a column that does not fit gives a message and no filter', async (context)
       /filterLookupWhen for "contoso_contact": the table "contact" has no column "rol"\. Look up the logical name/,
     ],
     ['role', '3', /"3" is not a choice.*"1 \/\/ Lawyer", "2 \/\/ Notary"\./],
-    ['ownerid', 'Kim', /is a lookup, so "Kim" does not work/],
+    ['ownerid', 'Kim', /needs the ID of a row.*filterLookupBy/],
     ['age', 'old', /"old" does not fit the number column "contact\.age"/],
     ['name', 'me', /does not fit the text column/],
     ['tags', '1', /a type that does not work here/],

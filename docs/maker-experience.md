@@ -151,9 +151,12 @@ Opens the app's own lookup window, for one or more tables.
 | `RequestId`     | A variable, for example `ctxPick`                                            |
 | `Tables`        | Required. One or more logical names: `"account"` or `"account;contact"`      |
 | `DefaultTable`  | Optional. The table shown first                                              |
-| `DefaultViewId` | Optional. GUID of the view shown first                                       |
-| `ViewIds`       | Optional. GUIDs of the available views, separated by semicolons              |
+| `DefaultViewId` | Optional. GUID of the view shown first, see [below](#use-a-view)              |
+| `ViewIds`       | Optional. GUIDs of the views that the user can choose, separated by semicolons |
 | `AllowMultiple` | `true` to select several records. Default: `false`                           |
+| `Filter`        | Optional. Offer only some records, see [below](#offer-only-some-records)     |
+| `SearchText`    | Optional. The window opens with this text in the search box                  |
+| `HideRecentRecords` | `true` to hide the records that the user opened last. A filter always hides them |
 
 | Output                                          | Contains                                                   |
 | ----------------------------------------------- | ---------------------------------------------------------- |
@@ -173,6 +176,72 @@ If(
 **Several records.** `Split(pcfCustomerPicker.SelectedIds, ";")` gives a table with one ID per row.
 
 **Watch out:** `OnCompleted` also runs when the user cancels. Always check `SelectedCount`.
+
+### Use a view
+
+`DefaultViewId` decides which records the user sees first, also in the short list. `ViewIds` decides which views the user can choose under **Advanced**. Fill in the GUID, and add the name as a note:
+
+```powerfx
+"00000000-0000-0000-00aa-000010001002 // Active Accounts"
+```
+
+The window can start with the records that the user opened last. Those do not have to fit the view. Set `HideRecentRecords` to `true` to leave them out.
+
+To find the GUID, open the view in the app. Copy the part after `viewid=` in the address of the browser. Only system views work, not personal views.
+
+The GUID is the same in every language. It is also the same in test and production when the view gets there with your solution. Did somebody make the view or the table by hand in the other environment? Then the GUID is different there, and `ErrorMessage` tells you that the view does not exist.
+
+You cannot use `'Accounts (Views)'.'Active Accounts'` here. Power Apps only gives the name of the view, and that name can be different for a user with another language.
+
+With a view and a `Filter`, a record must fit both. So put a complicated condition, such as "or" between columns, in the view, and the values of the moment in `Filter`.
+
+### Offer only some records
+
+Write one condition on every line of `Filter`: a column of the table, a comparison and a value. A record must fit every line.
+
+Only the active contacts of the customer that the user chose before:
+
+```powerfx
+$"parentcustomerid = {pcfCustomerPicker.SelectedId}
+statecode = 0 // Active"
+```
+
+| You want | Write | Works for |
+| --- | --- | --- |
+| This value | `"statecode = 0 // Active"` | All types |
+| One of several values | `"contoso_role = 100000001; 100000002 // Lawyer, Notary"` | All types |
+| Not this value | `"contoso_role <> 100000003 // Supplier"` | All types |
+| More or less | `"revenue >= 100000"`, also `>`, `<` and `<=` | Numbers and dates |
+| A part of the text | `"name contains Contoso"` | Text |
+| The start of the text | `"name starts with A"` | Text |
+| Empty or filled in | `"emailaddress1 is empty"`, `"emailaddress1 is not empty"` | All types |
+| The last 30 days | `"createdon >= today - 30"` | Dates |
+| Records of the current user | `"ownerid = me"` | Lookups |
+
+With several tables, put the table and a point in front: `"contact.statecode = 0"`. A table without a condition shows all its records.
+
+How to write the value:
+
+- **Column:** the logical name, in lower case. You find it in the properties of the column.
+- **Choice:** the number. For yes/no, use 1 and 0. For a choice with several values, one match is enough.
+- **Lookup:** the ID of the row.
+- **Number:** with a point, such as `1250.50`. From Power Fx: `Text(ctxAmount, "0.00", "en-US")`.
+- **Date:** `today`, `today + 7` or `2027-01-31`. From Power Fx: `Text(ctxDate, "yyyy-mm-dd")`. The time of a record does not matter.
+- **Text:** capitals do not matter. A semicolon always starts a new value.
+- **Note:** everything after a space and `//`.
+
+Good to know:
+
+- `<>` also gives the records where the column is empty. Add a line with `is not empty` to leave them out.
+- Is a value possibly empty? Then leave the line out, because an empty value is a mistake:
+
+  ```powerfx
+  If(IsBlank(ctxCustomerId), "", $"parentcustomerid = {ctxCustomerId}")
+  ```
+
+- A mistake never opens the window without the filter. `Status` becomes `Failed`, and `ErrorMessage` names the line and tells you how to fix it.
+- You cannot combine different columns with "or". [Use a view](#use-a-view) for that. Do you miss something? [Tell us](https://github.com/PowerThomas/model-driven-toolkit/issues).
+- A filter helps the user to choose. It is not security: use security roles to protect records.
 
 ## Side Pane Manager
 

@@ -1,9 +1,9 @@
 import { FormContext, FormEvent, FormField } from '../core/form/form';
 import { TableColumn, tableColumn } from '../core/host/platform-access';
+import { checkValue, conditionFor, kindInTable, kindOf, lookupTarget } from '../core/lookup-filter';
 import { SettingError, withoutNote } from '../core/parameters';
 import { columnOf } from './column';
 import { condition } from './condition';
-import { checkValue, kindInTable, kindOf } from './lookup-column';
 import { findFields } from './places';
 import { requireOnLoad, startRule, withMessage } from './rule';
 
@@ -13,32 +13,7 @@ type LookupField = FormField &
 const isLookup = (field: FormField): field is LookupField =>
   Boolean(field.getEntityTypes && field.addPreSearch && field.addCustomFilter);
 
-/** "contoso_type", or "contact.contoso_type" for a lookup to more than one table. */
-function targetOf(field: LookupField, name: string | undefined) {
-  const tables = field.getEntityTypes();
-  const [column, table = tables.length === 1 ? tables[0] : undefined] = (name ?? '')
-    .split('.')
-    .reverse();
-  if (table === undefined || !tables.includes(table)) {
-    throw new SettingError(
-      `write the table and the column with a point, for example "${tables[0]}.${column || 'name'}". The tables of this lookup are ${tables.join(', ')}.`,
-    );
-  }
-  if (!/^\w+$/.test(column)) {
-    throw new SettingError(
-      `the second value must be the logical name of a column in the table ${table}.`,
-    );
-  }
-  return { table, column };
-}
-
-const escaped = (text: string) =>
-  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
-
-const conditionFor = (column: string, value: string) =>
-  value === 'me'
-    ? `<condition attribute="${column}" operator="eq-userid" />`
-    : `<condition attribute="${column}" operator="eq" value="${escaped(value)}" />`;
+const COMPARE = 'compare it with a lookup on the form with filterLookupBy';
 
 interface LookupFilter {
   action: string;
@@ -70,7 +45,10 @@ function filterFields(filter: LookupFilter): void {
   if (fields.length === 0) {
     throw new SettingError(`"${name ?? ''}" is not the field of a lookup column.`);
   }
-  const targets = fields.map((field) => ({ field, ...targetOf(field, columnName) }));
+  const targets = fields.map((field) => ({
+    field,
+    ...lookupTarget(field.getEntityTypes(), columnName),
+  }));
   let isOn = true;
   void isRight(filter, targets[0].table, targets[0].column).then((result) => {
     isOn = result;
@@ -108,7 +86,7 @@ export function filterLookupWhen(event: FormEvent, ...parameters: unknown[]): vo
         columnName,
         check: (target, found) => {
           allowed.forEach((value) => {
-            checkValue(target, value, found);
+            checkValue(target, value, found, COMPARE);
           });
         },
         valuesNow: () => (isMet() ? allowed : []),

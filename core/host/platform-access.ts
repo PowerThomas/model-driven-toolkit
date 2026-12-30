@@ -10,10 +10,15 @@ import { PaneCollection, Platform } from './platform';
  *
  * Route order:
  * - Lookup and file: documented PCF API first, Client API only if PCF does not implement it.
+ * - Lookup with a filter, search text or without recent records: Client API only. PCF does not
+ *   document them, and a lookup that ignores its filter is worse than an error.
+ * - Record Picker checks columns and views first, because the lookup window does not report a
+ *   mistake: with an unknown view it keeps loading.
  * - Dialogs: Client API first. The PCF method is undocumented and used only if it is absent.
  * - Command Actions run as a normal script in the app, where the Client API is supported.
  * - Closing a dialog, side panes and progress: Client API, because no PCF equivalent exists.
- * - Form Actions get the form from their event. Only the check of a column in another table is here.
+ * - Form Actions get the form from their event. Only the check of a column in another table is
+ *   here. Record Picker uses it too.
  * - Form Blocks are web resources. They reach the form through the page around them, which is the
  *   route that Microsoft documents for this and keeps: parent.Xrm.Page.
  */
@@ -40,6 +45,12 @@ interface ClientApi {
     ): PromiseLike<{ Attributes: { get(name: string): TableColumn | null } }>;
   };
   App?: { sidePanes?: PaneCollection };
+  WebApi?: {
+    retrieveMultipleRecords(
+      table: string,
+      query: string,
+    ): PromiseLike<{ entities: { savedqueryid: string; returnedtypecode: string }[] }>;
+  };
 }
 
 export interface HostContext {
@@ -104,6 +115,7 @@ export function resolvePlatform({ navigation, utils }: HostContext): Platform {
       bind(utils, (api) => api.lookupObjects),
       bind(Utility, (api) => api.lookupObjects),
     ),
+    lookupWithExtras: bind(Utility, (api) => api.lookupObjects),
     showProgress: bind(Utility, (api) => api.showProgressIndicator),
     closeProgress: bind(Utility, (api) => api.closeProgressIndicator),
     sidePanes: App?.sidePanes,
@@ -118,6 +130,25 @@ export async function tableColumn(
   try {
     const metadata = await clientApi().Utility?.getEntityMetadata?.(table, [column]);
     return metadata && (metadata.Attributes.get(column) ?? null);
+  } catch {
+    return undefined;
+  }
+}
+
+/** The table of every view that exists, by its id. Undefined means that the app cannot tell. */
+export async function viewTables(ids: string[]): Promise<Map<string, string> | undefined> {
+  const filter = ids.map((id) => `savedqueryid eq ${id}`).join(' or ');
+  try {
+    const found = await clientApi().WebApi?.retrieveMultipleRecords(
+      'savedquery',
+      `?$select=savedqueryid,returnedtypecode&$filter=${filter}`,
+    );
+    return (
+      found &&
+      new Map(
+        found.entities.map((view) => [view.savedqueryid.toLowerCase(), view.returnedtypecode]),
+      )
+    );
   } catch {
     return undefined;
   }
