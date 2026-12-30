@@ -1,0 +1,143 @@
+// ============ 1. YOUR DATA ============
+// The steps, in order. The other formulas and the screen use the name in Step.
+// Title is in the list of steps, Heading is above the fields. A step with Show: false is skipped.
+WizardSteps = Table(
+    { Step: "Basics", Title: "Basics", Heading: "What do you need?", Description: "Start with some basic information about your request.", Show: true },
+    { Step: "Products", Title: "Products", Heading: "Add the products", Description: "Add every product that you want to order.", Show: true },
+    { Step: "Delivery", Title: "Delivery", Heading: "Where do we deliver it?", Description: "Choose a date and an address.", Show: Answers.NeedsDelivery },
+    { Step: "Finish", Title: "Finish", Heading: "Review and finish", Description: "Check your request before you create it.", Show: true }
+);
+
+// What the user filled in. One line for each field on the screen.
+Answers = {
+    Name: Trim(inpName.Text),
+    Supplier: Trim(inpSupplier.Text),
+    RequestType: cmbRequestType.Selected.Value,
+    NeedsDelivery: chkDelivery.Checked,
+    DeliveryDate: dtpDelivery.SelectedDate,
+    DeliveryAddress: Trim(inpAddress.Text)
+};
+
+// The order lines that the user filled in. An empty line is skipped.
+OrderLines = Filter(
+    ForAll(galLines.AllItems, { Product: Trim(inpProduct.Text), Quantity: inpQuantity.Value }),
+    !IsBlank(Product)
+);
+
+// The options of a choice. With your own table: RequestTypes = Choices('Type (Orders)');
+RequestTypes = Table({ Value: "Hardware" }, { Value: "Software" }, { Value: "Service" });
+
+// ============ 2. YOUR LOGIC ============
+// The checks of each step. Is Problem empty? Then the field is correct.
+Checks = Table(
+    { Step: "Basics", Field: "Name", Problem: If(IsBlank(Answers.Name), "Enter a name.", "") },
+    { Step: "Basics", Field: "Supplier", Problem: If(IsBlank(Answers.Supplier), "Enter a supplier.", "") },
+    { Step: "Products", Field: "Lines", Problem: If(
+        IsEmpty(OrderLines), "Add at least one product.",
+        CountIf(OrderLines, Coalesce(Quantity, 0) < 1) > 0, "Every product needs a quantity of 1 or more.",
+        ""
+    ) },
+    { Step: "Delivery", Field: "DeliveryDate", Problem: If(
+        IsBlank(Answers.DeliveryDate), "Choose a date.",
+        Answers.DeliveryDate < Today(), "Choose today or a later date.",
+        ""
+    ) }
+);
+
+// What the user sees in the last step. Value is always a text. Step is for the Edit button.
+SummaryDetails = Filter(
+    Table(
+        { Step: "Basics", Label: "Name", Value: Answers.Name },
+        { Step: "Basics", Label: "Supplier", Value: Answers.Supplier },
+        { Step: "Basics", Label: "Type", Value: Text(Answers.RequestType) },
+        { Step: "Products", Label: "Products", Value: Concat(OrderLines, Quantity & " x " & Product, ", ") },
+        { Step: "Delivery", Label: "Delivery date", Value: Text(Answers.DeliveryDate, DateTimeFormat.LongDate) },
+        { Step: "Delivery", Label: "Address", Value: Answers.DeliveryAddress }
+    ),
+    Step in ActiveSteps.Step
+);
+
+// What happens after the last step. This is an example. Replace Notify with your own tables:
+// IfError(
+//     Set(varOrder, Patch(Orders, Defaults(Orders), {
+//         Name: Answers.Name,
+//         Supplier: Answers.Supplier,
+//         Type: Answers.RequestType,
+//         'Delivery date': If(Answers.NeedsDelivery, Answers.DeliveryDate),
+//         'Delivery address': If(Answers.NeedsDelivery, Answers.DeliveryAddress)
+//     })),
+//     Error(FirstError),
+//     // The order is saved. Does a line fail? Then the order is removed again.
+//     IfError(
+//         ForAll(OrderLines As line, Patch('Order lines', Defaults('Order lines'), {
+//             Product: line.Product,
+//             Quantity: line.Quantity,
+//             Order: varOrder
+//         })),
+//         Remove(Orders, varOrder);
+//         Error(FirstError)
+//     )
+// );
+SaveAll(): Boolean = {
+    Notify("Example only, nothing is saved.", NotificationType.Information);
+    true
+};
+
+// ============ 3. HOW IT WORKS ============
+// You do not have to change this part.
+// On a wide page the steps are on the left, on a narrow page at the top.
+IsWide = App.Width >= 600;
+
+// The steps that the user sees, with a number.
+ActiveSteps = With(
+    { shown: Filter(WizardSteps, Show) },
+    ForAll(
+        Sequence(CountRows(shown)),
+        With(
+            { item: Index(shown, Value) },
+            { Number: Value, Step: item.Step, Title: item.Title, Heading: item.Heading, Description: item.Description }
+        )
+    )
+);
+CurrentNumber = Coalesce(LookUp(ActiveSteps, Step = varStep).Number, 1);
+CurrentInfo = Index(ActiveSteps, CurrentNumber);
+CurrentStep = CurrentInfo.Step;
+IsLastStep = CurrentNumber = CountRows(ActiveSteps);
+StepIsCorrect = CountIf(Checks, Step = CurrentStep && !IsBlank(Problem)) = 0;
+
+// The label above a field, with a red star when the field is required.
+FieldLabel(Label: Text, Required: Boolean): Text =
+    "<div style='font-size:14px;line-height:20px;font-weight:600'>" & Label &
+    If(Required, " <span style='color:#b10e1c'>*</span>", "") & "</div>";
+
+// The problem below a field, after the user chose Next.
+ProblemWith(FieldName: Text): Text = If(varShowProblems, LookUp(Checks, Field = FieldName).Problem, "");
+
+GoTo(TargetStep: Text): Void = {
+    Set(varShowProblems, false);
+    Set(varStep, TargetStep)
+};
+
+GoBack(): Void = {
+    GoTo(Index(ActiveSteps, Max(CurrentNumber - 1, 1)).Step)
+};
+
+GoNext(): Void = {
+    Set(varShowProblems, !StepIsCorrect);
+    If(StepIsCorrect && !IsLastStep, GoTo(Index(ActiveSteps, CurrentNumber + 1).Step))
+};
+
+AddLine(): Void = {
+    Collect(colLines, { Id: GUID() })
+};
+
+// Saves and closes the page. After an error the page stays open, with everything that the user filled in.
+Finish(): Void = {
+    Set(varIsSaving, true);
+    IfError(
+        SaveAll(),
+        Set(varIsSaving, false);
+        Notify("Not saved. " & FirstError.Message, NotificationType.Error),
+        Back()
+    )
+};

@@ -10,7 +10,9 @@ Page Templates are ready-made custom pages with the look of a model-driven app. 
 | [**Approval**](#approval)                         | Approve or reject a record from a button. **The page saves the decision itself**            | Nothing extra                                  |
 | [**Approval with answer**](#approval-with-answer) | Approve or reject from your own custom page. **Your page gets the answer** and decides what happens | [Custom Page Controls](maker-experience.md) 2.0.0 |
 
-Not sure which one? Take **Approval**.
+| [**Steps**](page-template-steps.md)               | Create a record in a few short steps, also with related records such as order lines        | Nothing extra                                  |
+
+Not sure which approval you need? Take **Approval**.
 
 ## Get a template
 
@@ -34,11 +36,11 @@ You only do this in your development environment. The templates never go to test
 5. Go back to your solution. Your copy is there, with your own prefix. Select the template and choose **Remove** > **Remove from this solution**. Otherwise your solution depends on the toolkit.
 6. Add your page to your app in the app designer, and publish.
 
-You can delete the solution with the templates afterwards. A copy of **Approval** needs nothing from the toolkit. A copy of **Approval with answer** needs Custom Page Controls, also in test and production.
+You can delete the solution with the templates afterwards. A copy of **Approval** or **Steps** needs nothing from the toolkit. A copy of **Approval with answer** needs Custom Page Controls, also in test and production.
 
 ### Or copy the text
 
-Every template is also in the repository as text: [Approval](../page-templates/approval) and [Approval with answer](../page-templates/approval-with-answer). Use them when you work with AI, or when you already have a page:
+Every template is also in the repository as text: [Approval](../page-templates/approval), [Approval with answer](../page-templates/approval-with-answer) and [Steps](../page-templates/steps). Use them when you work with AI, or when you already have a page:
 
 - **1-formulas.txt**: your data and your logic, for the property **Formulas** of App.
 - **2-screen.yaml**: the screen, made with modern controls.
@@ -48,6 +50,8 @@ Does the template need a control? First add it to your page: **Insert** > **Get 
 1. Open your page in Power Apps Studio. Select **App** in the tree view and choose the property **Formulas**. Paste the text of `1-formulas.txt` in the formula bar.
 2. Copy the text of `2-screen.yaml`. Open the menu with the three dots next to **Screen1** and choose **Paste**.
 3. Delete the empty **Screen1**. Otherwise your page opens empty.
+
+For **Steps**, do step 2 before step 1. Its formulas read the fields on the screen, so the screen must be there first.
 
 > [!TIP]
 > Do you see errors after step 1? In languages with a decimal comma, such as Dutch, Power Apps uses `;` where these files use `,`. Set the language of your browser to English while you paste. With **Save as** you do not have this problem.
@@ -172,7 +176,7 @@ Change the first part of **App** > **Formulas**, the same as for [Approval](#use
    )
    ```
 
-`outcome` is `approve` or `reject`. Keep the check on `IsBlank`: a closed dialog is not a decision. Fill in `RecordId`, because without a record **Cancel** does not close the dialog.
+`outcome` is `approve` or `reject`. Keep the check on `IsBlank`: a closed dialog is not a decision. Always fill in `TableName`, because without a table or a record **Cancel** does not close the dialog.
 
 ### Send more than the choice and the comment
 
@@ -189,9 +193,15 @@ AnswerFor(Outcome: Text, Reason: Text): Text = JSON({
 > [!IMPORTANT]
 > The answer is not proof of an approval. Save it in Dataverse, and check there who may approve.
 
+## Steps
+
+![The first and the last step of the wizard for a purchase request](images/template-steps.png)
+
+A wizard with checks for each step, a summary, and everything saved at the end. It has a guide of its own, with what you change, what you leave and how to add fields and steps: [**Steps**](page-template-steps.md).
+
 ## Let AI do it
 
-Give your assistant the files and tell it which table and columns to use. It only has to change part 1 and 2 of `1-formulas.txt`.
+Give your assistant the files and tell it which table and columns to use. For the approval templates it only has to change part 1 and 2 of `1-formulas.txt`. For **Steps** it also changes the fields in `2-screen.yaml`.
 
 ## Tested
 

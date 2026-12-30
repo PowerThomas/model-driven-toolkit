@@ -378,7 +378,7 @@ await (window as any).Xrm.Navigation.navigateBack();
 - **Closing does not mean saving.** `OnCompleted` runs whenever the dialog closes. Only a **new** record in a table form fills `SavedRecordId`, `SavedRecordName` and `SavedRecordTable`.
 - **Check for an answer.** `ResultText` is blank when the page returned nothing. Never treat a closed dialog as a yes.
 - **An answer counts once the page has sent it.** A generative page that stores an answer but stays open still returns it when the user closes it with X. So store it at the moment the user decides, and close the dialog right after it.
-- **A Cancel button on the custom page:** in our tests `Back()` closed the dialog only when it was opened with a `RecordId`. Without a record nothing happened. Let the user close it with X, or give Page Dialog a `RecordId`.
+- **A Cancel button on the custom page:** `Back()` closes the dialog only when it was opened with a `TableName` or a `RecordId`. Without both nothing happens. A page that needs no record can use the name of any table.
 - A wrong `PageName` gives no error. Nothing opens and the control reports `Completed`. If "nothing happens", check the name first, and whether the page is [part of the app](#open-a-custom-page).
 
 ## Dialog Result

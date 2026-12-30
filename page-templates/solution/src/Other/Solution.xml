@@ -8,7 +8,7 @@
     <Descriptions>
       <Description description="Ready-made custom pages. Add a template to your own solution, open it and choose Save as." languagecode="1033" />
     </Descriptions>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <Managed>2</Managed>
     <Publisher>
       <UniqueName>ModelDrivenToolkit</UniqueName>
@@ -25,6 +25,7 @@
     <RootComponents>
       <RootComponent type="300" schemaName="mdt_approval_ced2e" behavior="0" />
       <RootComponent type="300" schemaName="mdt_approvalwithanswer_76873" behavior="0" />
+      <RootComponent type="300" schemaName="mdt_stepswizard_0948d" behavior="0" />
     </RootComponents>
     <MissingDependencies>
       <MissingDependency>

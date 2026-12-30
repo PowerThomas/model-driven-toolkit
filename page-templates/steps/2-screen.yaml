@@ -1,0 +1,977 @@
+Screens:
+  Steps page:
+    Properties:
+      OnVisible: =If(IsEmpty(colLines), AddLine())
+    Children:
+    - conPage:
+        Control: GroupContainer@1.5.0
+        Variant: AutoLayout
+        Properties:
+          DropShadow: =DropShadow.None
+          Height: =Parent.Height
+          LayoutAlignItems: =LayoutAlignItems.Stretch
+          LayoutDirection: =LayoutDirection.Horizontal
+          LayoutMinHeight: =16
+          LayoutMinWidth: =16
+          RadiusBottomLeft: =0
+          RadiusBottomRight: =0
+          RadiusTopLeft: =0
+          RadiusTopRight: =0
+          Width: =Parent.Width
+        Children:
+        - conRail:
+            Control: GroupContainer@1.5.0
+            Variant: AutoLayout
+            Properties:
+              DropShadow: =DropShadow.None
+              FillPortions: =0
+              LayoutAlignItems: =LayoutAlignItems.Stretch
+              LayoutDirection: =LayoutDirection.Vertical
+              LayoutMinHeight: =16
+              LayoutMinWidth: =16
+              PaddingLeft: =32
+              PaddingTop: =28
+              RadiusBottomLeft: =0
+              RadiusBottomRight: =0
+              RadiusTopLeft: =0
+              RadiusTopRight: =0
+              Visible: =IsWide
+              Width: =240
+            Children:
+            - galStepsRail:
+                Control: Gallery@2.15.0
+                Variant: Vertical
+                Properties:
+                  AccessibleLabel: ="Steps"
+                  BorderColor: =RGBA(0, 0, 0, 0)
+                  Fill: =RGBA(0, 0, 0, 0)
+                  FillPortions: =0
+                  Height: =56 * CountRows(ActiveSteps)
+                  Items: =ActiveSteps
+                  ShowScrollbar: =false
+                  TemplateFill: =RGBA(0, 0, 0, 0)
+                  TemplatePadding: =0
+                  TemplateSize: =56
+                Children:
+                - icnDoneRail:
+                    Control: ModernIcon@1.1.3
+                    Properties:
+                      Height: =20
+                      Icon: ="CheckmarkCircle"
+                      IconColor: =App.Theme.Colors.Primary
+                      IconStyle: =IconStyle.Filled
+                      Visible: =ThisItem.Number < CurrentNumber
+                      Width: =20
+                      X: =0
+                      Y: =0
+                - conRingRail:
+                    Control: GroupContainer@1.5.0
+                    Variant: ManualLayout
+                    Properties:
+                      BorderColor: =If(ThisItem.Number = CurrentNumber, App.Theme.Colors.Primary, ColorValue("#8a8a8a"))
+                      BorderStyle: =BorderStyle.Solid
+                      BorderThickness: =2
+                      DropShadow: =DropShadow.None
+                      Fill: =If(ThisItem.Number = CurrentNumber, App.Theme.Colors.Primary, Color.White)
+                      Height: =16
+                      RadiusBottomLeft: =8
+                      RadiusBottomRight: =8
+                      RadiusTopLeft: =8
+                      RadiusTopRight: =8
+                      Visible: =ThisItem.Number >= CurrentNumber
+                      Width: =16
+                      X: =2
+                      Y: =2
+                - recStepRail:
+                    Control: Rectangle@2.3.0
+                    Properties:
+                      BorderStyle: =BorderStyle.None
+                      Fill: =If(ThisItem.Number < CurrentNumber, App.Theme.Colors.Primary, ColorValue("#8a8a8a"))
+                      Height: =24
+                      Visible: =ThisItem.Number < CountRows(ActiveSteps)
+                      Width: =2
+                      X: =9
+                      Y: =26
+                - txtStepRail:
+                    Control: ModernText@1.1.0
+                    Properties:
+                      Color: =If(ThisItem.Number <= CurrentNumber, ColorValue("#242424"), ColorValue("#5c5c5c"))
+                      FontWeight: =If(ThisItem.Number = CurrentNumber, FontWeight.Semibold, FontWeight.Normal)
+                      Height: =22
+                      PaddingBottom: =0
+                      PaddingLeft: =0
+                      PaddingRight: =0
+                      PaddingTop: =0
+                      Text: =ThisItem.Title
+                      Width: =Parent.TemplateWidth - Self.X
+                      Wrap: =false
+                      X: =32
+                - btnStepRail:
+                    Control: ModernButton@1.0.0
+                    Properties:
+                      AccessibleLabel: ="Back to " & ThisItem.Title
+                      Appearance: =ButtonAppearance.Transparent
+                      Height: =Parent.TemplateHeight
+                      OnSelect: =GoTo(ThisItem.Step)
+                      Text: =""
+                      Visible: =ThisItem.Number < CurrentNumber && !varIsSaving
+                      Width: =Parent.TemplateWidth
+        - recRail:
+            Control: Rectangle@2.3.0
+            Properties:
+              BorderStyle: =BorderStyle.None
+              Fill: =ColorValue("#e0e0e0")
+              Height: =Parent.Height
+              LayoutMinHeight: =1
+              Visible: =IsWide
+              Width: =1
+        - conRight:
+            Control: GroupContainer@1.5.0
+            Variant: AutoLayout
+            Properties:
+              DropShadow: =DropShadow.None
+              FillPortions: =1
+              LayoutAlignItems: =LayoutAlignItems.Stretch
+              LayoutDirection: =LayoutDirection.Vertical
+              LayoutMinHeight: =16
+              LayoutMinWidth: =16
+              RadiusBottomLeft: =0
+              RadiusBottomRight: =0
+              RadiusTopLeft: =0
+              RadiusTopRight: =0
+            Children:
+            - conContent:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =1
+                  LayoutAlignItems: =LayoutAlignItems.Stretch
+                  LayoutDirection: =LayoutDirection.Vertical
+                  LayoutGap: =20
+                  LayoutMinHeight: =16
+                  LayoutMinWidth: =16
+                  PaddingBottom: =16
+                  PaddingLeft: =If(IsWide, 32, 16)
+                  PaddingTop: =If(IsWide, 24, 16)
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                Children:
+                - conStepsTop:
+                    Control: GroupContainer@1.5.0
+                    Variant: AutoLayout
+                    Properties:
+                      DropShadow: =DropShadow.None
+                      FillPortions: =0
+                      Height: =48
+                      LayoutAlignItems: =LayoutAlignItems.Stretch
+                      LayoutDirection: =LayoutDirection.Vertical
+                      LayoutMinHeight: =48
+                      LayoutMinWidth: =16
+                      PaddingRight: =16
+                      RadiusBottomLeft: =0
+                      RadiusBottomRight: =0
+                      RadiusTopLeft: =0
+                      RadiusTopRight: =0
+                      Visible: =!IsWide
+                    Children:
+                    - galStepsTop:
+                        Control: Gallery@2.15.0
+                        Variant: Horizontal
+                        Properties:
+                          AccessibleLabel: ="Steps"
+                          BorderColor: =RGBA(0, 0, 0, 0)
+                          Fill: =RGBA(0, 0, 0, 0)
+                          FillPortions: =0
+                          Height: =48
+                          Items: =ActiveSteps
+                          LayoutMinHeight: =48
+                          ShowScrollbar: =false
+                          TemplateFill: =RGBA(0, 0, 0, 0)
+                          TemplatePadding: =0
+                          TemplateSize: =Self.Width / CountRows(ActiveSteps)
+                          Visible: =!IsWide
+                        Children:
+                        - recLineBefore:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              BorderStyle: =BorderStyle.None
+                              Fill: =If(ThisItem.Number <= CurrentNumber, App.Theme.Colors.Primary, ColorValue("#8a8a8a"))
+                              Height: =2
+                              Visible: =ThisItem.Number > 1
+                              Width: =Parent.TemplateWidth / 2 - 16
+                              Y: =9
+                        - recLineAfter:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              BorderStyle: =BorderStyle.None
+                              Fill: =If(ThisItem.Number < CurrentNumber, App.Theme.Colors.Primary, ColorValue("#8a8a8a"))
+                              Height: =2
+                              Visible: =ThisItem.Number < CountRows(ActiveSteps)
+                              Width: =Parent.TemplateWidth / 2 - 16
+                              X: =Parent.TemplateWidth / 2 + 16
+                              Y: =9
+                        - icnDoneTop:
+                            Control: ModernIcon@1.1.3
+                            Properties:
+                              Height: =20
+                              Icon: ="CheckmarkCircle"
+                              IconColor: =App.Theme.Colors.Primary
+                              IconStyle: =IconStyle.Filled
+                              Visible: =ThisItem.Number < CurrentNumber
+                              Width: =20
+                              X: =Parent.TemplateWidth / 2 - 10
+                              Y: =0
+                        - conRingTop:
+                            Control: GroupContainer@1.5.0
+                            Variant: ManualLayout
+                            Properties:
+                              BorderColor: =If(ThisItem.Number = CurrentNumber, App.Theme.Colors.Primary, ColorValue("#8a8a8a"))
+                              BorderStyle: =BorderStyle.Solid
+                              BorderThickness: =2
+                              DropShadow: =DropShadow.None
+                              Fill: =If(ThisItem.Number = CurrentNumber, App.Theme.Colors.Primary, Color.White)
+                              Height: =16
+                              RadiusBottomLeft: =8
+                              RadiusBottomRight: =8
+                              RadiusTopLeft: =8
+                              RadiusTopRight: =8
+                              Visible: =ThisItem.Number >= CurrentNumber
+                              Width: =16
+                              X: =Parent.TemplateWidth / 2 - 8
+                              Y: =2
+                        - txtStepTop:
+                            Control: ModernText@1.1.0
+                            Properties:
+                              Align: =Align.Center
+                              Color: =If(ThisItem.Number <= CurrentNumber, ColorValue("#242424"), ColorValue("#5c5c5c"))
+                              FontWeight: =If(ThisItem.Number = CurrentNumber, FontWeight.Semibold, FontWeight.Normal)
+                              Height: =22
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =12
+                              Text: =ThisItem.Title
+                              Width: =Parent.TemplateWidth
+                              Wrap: =false
+                              Y: =26
+                        - btnStepTop:
+                            Control: ModernButton@1.0.0
+                            Properties:
+                              AccessibleLabel: ="Back to " & ThisItem.Title
+                              Appearance: =ButtonAppearance.Transparent
+                              Height: =Parent.TemplateHeight
+                              OnSelect: =GoTo(ThisItem.Step)
+                              Text: =""
+                              Visible: =ThisItem.Number < CurrentNumber && !varIsSaving
+                              Width: =Parent.TemplateWidth
+                - conHead:
+                    Control: GroupContainer@1.5.0
+                    Variant: AutoLayout
+                    Properties:
+                      DropShadow: =DropShadow.None
+                      FillPortions: =0
+                      Height: =If(IsWide, 70, 88)
+                      LayoutAlignItems: =LayoutAlignItems.Stretch
+                      LayoutDirection: =LayoutDirection.Vertical
+                      LayoutGap: =8
+                      LayoutMinHeight: =68
+                      LayoutMinWidth: =16
+                      RadiusBottomLeft: =0
+                      RadiusBottomRight: =0
+                      RadiusTopLeft: =0
+                      RadiusTopRight: =0
+                    Children:
+                    - txtStepTitle:
+                        Control: ModernText@1.1.0
+                        Properties:
+                          FontWeight: =FontWeight.Semibold
+                          Height: =36
+                          LayoutMinHeight: =36
+                          PaddingBottom: =0
+                          PaddingLeft: =0
+                          PaddingRight: =0
+                          PaddingTop: =0
+                          Size: =If(IsWide, 24, 20)
+                          Text: =CurrentInfo.Heading
+                          Wrap: =false
+                    - txtStepDescription:
+                        Control: ModernText@1.1.0
+                        Properties:
+                          Color: =ColorValue("#616161")
+                          Height: =If(IsWide, 24, 44)
+                          LayoutMinHeight: =24
+                          PaddingBottom: =0
+                          PaddingLeft: =0
+                          PaddingRight: =0
+                          PaddingTop: =0
+                          Text: =CurrentInfo.Description
+                - conStepBasics:
+                    Control: GroupContainer@1.5.0
+                    Variant: AutoLayout
+                    Properties:
+                      DropShadow: =DropShadow.None
+                      FillPortions: =1
+                      LayoutAlignItems: =LayoutAlignItems.Stretch
+                      LayoutDirection: =LayoutDirection.Vertical
+                      LayoutGap: =16
+                      LayoutMaxWidth: =712
+                      LayoutMinHeight: =16
+                      LayoutMinWidth: =16
+                      LayoutOverflowY: =LayoutOverflow.Scroll
+                      PaddingRight: =If(IsWide, 32, 16)
+                      RadiusBottomLeft: =0
+                      RadiusBottomRight: =0
+                      RadiusTopLeft: =0
+                      RadiusTopRight: =0
+                      Visible: =CurrentStep = "Basics"
+                    Children:
+                    - conName:
+                        Control: GroupContainer@1.5.0
+                        Variant: AutoLayout
+                        Properties:
+                          DropShadow: =DropShadow.None
+                          FillPortions: =0
+                          Height: =If(IsBlank(txtNameProblem.Text), 58, 82)
+                          LayoutAlignItems: =LayoutAlignItems.Stretch
+                          LayoutDirection: =LayoutDirection.Vertical
+                          LayoutGap: =4
+                          LayoutMinHeight: =56
+                          LayoutMinWidth: =16
+                          RadiusBottomLeft: =0
+                          RadiusBottomRight: =0
+                          RadiusTopLeft: =0
+                          RadiusTopRight: =0
+                        Children:
+                        - htmNameLabel:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              Color: =ColorValue("#242424")
+                              Height: =22
+                              HtmlText: =FieldLabel("Name", true)
+                              LayoutMinHeight: =22
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                        - inpName:
+                            Control: ModernTextInput@1.1.4
+                            Properties:
+                              AccessibleLabel: ="Name"
+                              Height: =32
+                              LayoutMinHeight: =32
+                              LayoutMinWidth: =16
+                              Placeholder: =""
+                              ValidationState: =If(IsBlank(txtNameProblem.Text), ValidationState.None, ValidationState.Error)
+                        - txtNameProblem:
+                            Control: ModernText@1.1.0
+                            Properties:
+                              Color: =ColorValue("#b10e1c")
+                              Height: =20
+                              LayoutMinHeight: =20
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =12
+                              Text: =ProblemWith("Name")
+                              Visible: =!IsBlank(Self.Text)
+                              Wrap: =false
+                    - conSupplierType:
+                        Control: GroupContainer@1.5.0
+                        Variant: AutoLayout
+                        Properties:
+                          DropShadow: =DropShadow.None
+                          FillPortions: =0
+                          Height: =If(IsWide, Max(conSupplier.Height, conRequestType.Height), conSupplier.Height + conRequestType.Height + 16)
+                          LayoutAlignItems: =If(IsWide, LayoutAlignItems.Start, LayoutAlignItems.Stretch)
+                          LayoutDirection: =If(IsWide, LayoutDirection.Horizontal, LayoutDirection.Vertical)
+                          LayoutGap: =If(IsWide, 20, 16)
+                          LayoutMinHeight: =58
+                          LayoutMinWidth: =16
+                          RadiusBottomLeft: =0
+                          RadiusBottomRight: =0
+                          RadiusTopLeft: =0
+                          RadiusTopRight: =0
+                        Children:
+                        - conSupplier:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =If(IsWide, 1, 0)
+                              Height: =If(IsBlank(txtSupplierProblem.Text), 58, 82)
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =4
+                              LayoutMinHeight: =56
+                              LayoutMinWidth: =16
+                              RadiusBottomLeft: =0
+                              RadiusBottomRight: =0
+                              RadiusTopLeft: =0
+                              RadiusTopRight: =0
+                            Children:
+                            - htmSupplierLabel:
+                                Control: HtmlViewer@2.1.0
+                                Properties:
+                                  Color: =ColorValue("#242424")
+                                  Height: =22
+                                  HtmlText: =FieldLabel("Supplier", true)
+                                  LayoutMinHeight: =22
+                                  PaddingBottom: =0
+                                  PaddingLeft: =0
+                                  PaddingRight: =0
+                                  PaddingTop: =0
+                            - inpSupplier:
+                                Control: ModernTextInput@1.1.4
+                                Properties:
+                                  AccessibleLabel: ="Supplier"
+                                  Height: =32
+                                  LayoutMinHeight: =32
+                                  LayoutMinWidth: =16
+                                  Placeholder: =""
+                                  ValidationState: =If(IsBlank(txtSupplierProblem.Text), ValidationState.None, ValidationState.Error)
+                            - txtSupplierProblem:
+                                Control: ModernText@1.1.0
+                                Properties:
+                                  Color: =ColorValue("#b10e1c")
+                                  Height: =20
+                                  LayoutMinHeight: =20
+                                  PaddingBottom: =0
+                                  PaddingLeft: =0
+                                  PaddingRight: =0
+                                  PaddingTop: =0
+                                  Size: =12
+                                  Text: =ProblemWith("Supplier")
+                                  Visible: =!IsBlank(Self.Text)
+                                  Wrap: =false
+                        - conRequestType:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =If(IsWide, 1, 0)
+                              Height: =If(IsBlank(txtRequestTypeProblem.Text), 58, 82)
+                              LayoutAlignItems: =LayoutAlignItems.Stretch
+                              LayoutDirection: =LayoutDirection.Vertical
+                              LayoutGap: =4
+                              LayoutMinHeight: =56
+                              LayoutMinWidth: =16
+                              RadiusBottomLeft: =0
+                              RadiusBottomRight: =0
+                              RadiusTopLeft: =0
+                              RadiusTopRight: =0
+                            Children:
+                            - htmRequestTypeLabel:
+                                Control: HtmlViewer@2.1.0
+                                Properties:
+                                  Color: =ColorValue("#242424")
+                                  Height: =22
+                                  HtmlText: =FieldLabel("Type", false)
+                                  LayoutMinHeight: =22
+                                  PaddingBottom: =0
+                                  PaddingLeft: =0
+                                  PaddingRight: =0
+                                  PaddingTop: =0
+                            - cmbRequestType:
+                                Control: ModernCombobox@1.1.3
+                                Properties:
+                                  AccessibleLabel: ="Type"
+                                  Height: =32
+                                  InputTextPlaceholder: =""
+                                  ItemDisplayText: =ThisItem.Value
+                                  Items: =RequestTypes
+                                  LayoutMinHeight: =32
+                                  LayoutMinWidth: =16
+                                  SelectMultiple: =false
+                                  ValidationState: =If(IsBlank(txtRequestTypeProblem.Text), ValidationState.None, ValidationState.Error)
+                            - txtRequestTypeProblem:
+                                Control: ModernText@1.1.0
+                                Properties:
+                                  Color: =ColorValue("#b10e1c")
+                                  Height: =20
+                                  LayoutMinHeight: =20
+                                  PaddingBottom: =0
+                                  PaddingLeft: =0
+                                  PaddingRight: =0
+                                  PaddingTop: =0
+                                  Size: =12
+                                  Text: =ProblemWith("RequestType")
+                                  Visible: =!IsBlank(Self.Text)
+                                  Wrap: =false
+                    - chkDelivery:
+                        Control: ModernCheckbox@1.0.2
+                        Properties:
+                          Height: =32
+                          Label: ="Must be delivered"
+                          LayoutMinHeight: =32
+                          LayoutMinWidth: =16
+                - conStepProducts:
+                    Control: GroupContainer@1.5.0
+                    Variant: AutoLayout
+                    Properties:
+                      DropShadow: =DropShadow.None
+                      FillPortions: =1
+                      LayoutAlignItems: =LayoutAlignItems.Stretch
+                      LayoutDirection: =LayoutDirection.Vertical
+                      LayoutGap: =16
+                      LayoutMaxWidth: =712
+                      LayoutMinHeight: =16
+                      LayoutMinWidth: =16
+                      LayoutOverflowY: =LayoutOverflow.Scroll
+                      PaddingRight: =If(IsWide, 32, 16)
+                      RadiusBottomLeft: =0
+                      RadiusBottomRight: =0
+                      RadiusTopLeft: =0
+                      RadiusTopRight: =0
+                      Visible: =CurrentStep = "Products"
+                    Children:
+                    - conLines:
+                        Control: GroupContainer@1.5.0
+                        Variant: AutoLayout
+                        Properties:
+                          DropShadow: =DropShadow.None
+                          FillPortions: =0
+                          Height: =29 + 44 * CountRows(colLines)
+                          LayoutAlignItems: =LayoutAlignItems.Stretch
+                          LayoutDirection: =LayoutDirection.Vertical
+                          LayoutMinHeight: =16
+                          LayoutMinWidth: =16
+                          RadiusBottomLeft: =0
+                          RadiusBottomRight: =0
+                          RadiusTopLeft: =0
+                          RadiusTopRight: =0
+                        Children:
+                        - conLinesHeader:
+                            Control: GroupContainer@1.5.0
+                            Variant: AutoLayout
+                            Properties:
+                              DropShadow: =DropShadow.None
+                              FillPortions: =0
+                              Height: =28
+                              LayoutAlignItems: =LayoutAlignItems.Center
+                              LayoutDirection: =LayoutDirection.Horizontal
+                              LayoutMinHeight: =28
+                              LayoutMinWidth: =16
+                              RadiusBottomLeft: =0
+                              RadiusBottomRight: =0
+                              RadiusTopLeft: =0
+                              RadiusTopRight: =0
+                            Children:
+                            - txtProductHeader:
+                                Control: ModernText@1.1.0
+                                Properties:
+                                  FillPortions: =1
+                                  FontWeight: =FontWeight.Semibold
+                                  Height: =22
+                                  PaddingBottom: =0
+                                  PaddingLeft: =0
+                                  PaddingRight: =0
+                                  PaddingTop: =0
+                                  Text: ="Product"
+                                  Wrap: =false
+                            - txtQuantityHeader:
+                                Control: ModernText@1.1.0
+                                Properties:
+                                  FontWeight: =FontWeight.Semibold
+                                  Height: =22
+                                  PaddingBottom: =0
+                                  PaddingLeft: =0
+                                  PaddingRight: =0
+                                  PaddingTop: =0
+                                  Text: ="Quantity"
+                                  Width: =140
+                                  Wrap: =false
+                        - recLinesHeader:
+                            Control: Rectangle@2.3.0
+                            Properties:
+                              BorderStyle: =BorderStyle.None
+                              Fill: =ColorValue("#e0e0e0")
+                              Height: =1
+                              LayoutMinHeight: =1
+                        - galLines:
+                            Control: Gallery@2.15.0
+                            Variant: Vertical
+                            Properties:
+                              AccessibleLabel: ="Order lines"
+                              BorderColor: =RGBA(0, 0, 0, 0)
+                              Fill: =RGBA(0, 0, 0, 0)
+                              FillPortions: =0
+                              Height: =44 * CountRows(colLines)
+                              Items: =colLines
+                              LayoutMinHeight: =0
+                              ShowScrollbar: =false
+                              TemplateFill: =RGBA(0, 0, 0, 0)
+                              TemplatePadding: =0
+                              TemplateSize: =44
+                            Children:
+                            - inpProduct:
+                                Control: ModernTextInput@1.1.4
+                                Properties:
+                                  AccessibleLabel: ="Product"
+                                  Height: =32
+                                  Placeholder: =""
+                                  ValidationState: =If(IsBlank(txtLinesProblem.Text) || !IsEmpty(OrderLines), ValidationState.None, ValidationState.Error)
+                                  Width: =Parent.TemplateWidth - 152
+                                  Y: =6
+                            - inpQuantity:
+                                Control: ModernNumberInput@1.1.3
+                                Properties:
+                                  AccessibleLabel: ="Quantity"
+                                  Default: =1
+                                  Height: =32
+                                  Min: =0
+                                  ValidationState: =If(IsBlank(txtLinesProblem.Text) || Coalesce(Self.Value, 0) >= 1, ValidationState.None, ValidationState.Error)
+                                  Width: =88
+                                  X: =Parent.TemplateWidth - 140
+                                  Y: =6
+                            - btnRemoveLine:
+                                Control: ModernButton@1.0.0
+                                Properties:
+                                  AccessibleLabel: ="Remove " & inpProduct.Text
+                                  Appearance: =ButtonAppearance.Subtle
+                                  Height: =32
+                                  Icon: ="Delete"
+                                  Layout: =ButtonLayout.IconOnly
+                                  OnSelect: =RemoveIf(colLines, Id = ThisItem.Id)
+                                  Text: ="Remove"
+                                  Width: =32
+                                  X: =Parent.TemplateWidth - 40
+                                  Y: =6
+                            - recLine:
+                                Control: Rectangle@2.3.0
+                                Properties:
+                                  BorderStyle: =BorderStyle.None
+                                  Fill: =ColorValue("#e0e0e0")
+                                  Height: =1
+                                  LayoutMinHeight: =1
+                                  Width: =Parent.TemplateWidth
+                                  Y: =43
+                    - txtLinesProblem:
+                        Control: ModernText@1.1.0
+                        Properties:
+                          Color: =ColorValue("#b10e1c")
+                          Height: =20
+                          LayoutMinHeight: =20
+                          PaddingBottom: =0
+                          PaddingLeft: =0
+                          PaddingRight: =0
+                          PaddingTop: =0
+                          Size: =12
+                          Text: =ProblemWith("Lines")
+                          Visible: =!IsBlank(Self.Text)
+                          Wrap: =false
+                    - btnAddLine:
+                        Control: ModernButton@1.0.0
+                        Properties:
+                          AlignInContainer: =AlignInContainer.Start
+                          Appearance: =ButtonAppearance.Subtle
+                          Height: =32
+                          Icon: ="Add"
+                          OnSelect: =AddLine()
+                          Text: ="Add line"
+                          Width: =120
+                - conStepDelivery:
+                    Control: GroupContainer@1.5.0
+                    Variant: AutoLayout
+                    Properties:
+                      DropShadow: =DropShadow.None
+                      FillPortions: =1
+                      LayoutAlignItems: =LayoutAlignItems.Stretch
+                      LayoutDirection: =LayoutDirection.Vertical
+                      LayoutGap: =16
+                      LayoutMaxWidth: =712
+                      LayoutMinHeight: =16
+                      LayoutMinWidth: =16
+                      LayoutOverflowY: =LayoutOverflow.Scroll
+                      PaddingRight: =If(IsWide, 32, 16)
+                      RadiusBottomLeft: =0
+                      RadiusBottomRight: =0
+                      RadiusTopLeft: =0
+                      RadiusTopRight: =0
+                      Visible: =CurrentStep = "Delivery"
+                    Children:
+                    - conDeliveryDate:
+                        Control: GroupContainer@1.5.0
+                        Variant: AutoLayout
+                        Properties:
+                          DropShadow: =DropShadow.None
+                          FillPortions: =0
+                          Height: =If(IsBlank(txtDeliveryDateProblem.Text), 58, 82)
+                          LayoutAlignItems: =LayoutAlignItems.Stretch
+                          LayoutDirection: =LayoutDirection.Vertical
+                          LayoutGap: =4
+                          LayoutMinHeight: =56
+                          LayoutMinWidth: =16
+                          RadiusBottomLeft: =0
+                          RadiusBottomRight: =0
+                          RadiusTopLeft: =0
+                          RadiusTopRight: =0
+                        Children:
+                        - htmDeliveryDateLabel:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              Color: =ColorValue("#242424")
+                              Height: =22
+                              HtmlText: =FieldLabel("Delivery date", true)
+                              LayoutMinHeight: =22
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                        - dtpDelivery:
+                            Control: ModernDatePicker@1.0.2
+                            Properties:
+                              AccessibleLabel: ="Delivery date"
+                              Height: =32
+                              LayoutMinHeight: =32
+                              LayoutMinWidth: =16
+                              ValidationState: =If(IsBlank(txtDeliveryDateProblem.Text), ValidationState.None, ValidationState.Error)
+                        - txtDeliveryDateProblem:
+                            Control: ModernText@1.1.0
+                            Properties:
+                              Color: =ColorValue("#b10e1c")
+                              Height: =20
+                              LayoutMinHeight: =20
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =12
+                              Text: =ProblemWith("DeliveryDate")
+                              Visible: =!IsBlank(Self.Text)
+                              Wrap: =false
+                    - conDeliveryAddress:
+                        Control: GroupContainer@1.5.0
+                        Variant: AutoLayout
+                        Properties:
+                          DropShadow: =DropShadow.None
+                          FillPortions: =0
+                          Height: =If(IsBlank(txtDeliveryAddressProblem.Text), 58, 82)
+                          LayoutAlignItems: =LayoutAlignItems.Stretch
+                          LayoutDirection: =LayoutDirection.Vertical
+                          LayoutGap: =4
+                          LayoutMinHeight: =56
+                          LayoutMinWidth: =16
+                          RadiusBottomLeft: =0
+                          RadiusBottomRight: =0
+                          RadiusTopLeft: =0
+                          RadiusTopRight: =0
+                        Children:
+                        - htmDeliveryAddressLabel:
+                            Control: HtmlViewer@2.1.0
+                            Properties:
+                              Color: =ColorValue("#242424")
+                              Height: =22
+                              HtmlText: =FieldLabel("Address", false)
+                              LayoutMinHeight: =22
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                        - inpAddress:
+                            Control: ModernTextInput@1.1.4
+                            Properties:
+                              AccessibleLabel: ="Address"
+                              Height: =32
+                              LayoutMinHeight: =32
+                              LayoutMinWidth: =16
+                              Placeholder: =""
+                              ValidationState: =If(IsBlank(txtDeliveryAddressProblem.Text), ValidationState.None, ValidationState.Error)
+                        - txtDeliveryAddressProblem:
+                            Control: ModernText@1.1.0
+                            Properties:
+                              Color: =ColorValue("#b10e1c")
+                              Height: =20
+                              LayoutMinHeight: =20
+                              PaddingBottom: =0
+                              PaddingLeft: =0
+                              PaddingRight: =0
+                              PaddingTop: =0
+                              Size: =12
+                              Text: =ProblemWith("DeliveryAddress")
+                              Visible: =!IsBlank(Self.Text)
+                              Wrap: =false
+                - conStepFinish:
+                    Control: GroupContainer@1.5.0
+                    Variant: AutoLayout
+                    Properties:
+                      DropShadow: =DropShadow.None
+                      FillPortions: =1
+                      LayoutAlignItems: =LayoutAlignItems.Stretch
+                      LayoutDirection: =LayoutDirection.Vertical
+                      LayoutGap: =16
+                      LayoutMaxWidth: =712
+                      LayoutMinHeight: =16
+                      LayoutMinWidth: =16
+                      LayoutOverflowY: =LayoutOverflow.Scroll
+                      PaddingRight: =If(IsWide, 32, 16)
+                      RadiusBottomLeft: =0
+                      RadiusBottomRight: =0
+                      RadiusTopLeft: =0
+                      RadiusTopRight: =0
+                      Visible: =CurrentStep = "Finish"
+                    Children:
+                    - conSummary:
+                        Control: GroupContainer@1.5.0
+                        Variant: AutoLayout
+                        Properties:
+                          DropShadow: =DropShadow.None
+                          FillPortions: =0
+                          Height: =40 * CountRows(SummaryDetails)
+                          LayoutAlignItems: =LayoutAlignItems.Stretch
+                          LayoutDirection: =LayoutDirection.Vertical
+                          LayoutMinHeight: =16
+                          LayoutMinWidth: =16
+                          RadiusBottomLeft: =0
+                          RadiusBottomRight: =0
+                          RadiusTopLeft: =0
+                          RadiusTopRight: =0
+                        Children:
+                        - galSummary:
+                            Control: Gallery@2.15.0
+                            Variant: Vertical
+                            Properties:
+                              AccessibleLabel: ="Summary"
+                              BorderColor: =RGBA(0, 0, 0, 0)
+                              Fill: =RGBA(0, 0, 0, 0)
+                              FillPortions: =0
+                              Height: =40 * CountRows(SummaryDetails)
+                              Items: =SummaryDetails
+                              LayoutMinHeight: =40
+                              ShowScrollbar: =false
+                              TemplateFill: =RGBA(0, 0, 0, 0)
+                              TemplatePadding: =0
+                              TemplateSize: =40
+                            Children:
+                            - txtSummaryLabel:
+                                Control: ModernText@1.1.0
+                                Properties:
+                                  Color: =ColorValue("#616161")
+                                  Height: =39
+                                  PaddingBottom: =0
+                                  PaddingLeft: =0
+                                  PaddingRight: =0
+                                  PaddingTop: =0
+                                  Text: =ThisItem.Label
+                                  VerticalAlign: =VerticalAlign.Middle
+                                  Width: =120
+                            - txtSummaryValue:
+                                Control: ModernText@1.1.0
+                                Properties:
+                                  FontWeight: =FontWeight.Semibold
+                                  Height: =39
+                                  PaddingBottom: =0
+                                  PaddingLeft: =0
+                                  PaddingRight: =0
+                                  PaddingTop: =0
+                                  Text: =If(IsBlank(ThisItem.Value), "---", ThisItem.Value)
+                                  VerticalAlign: =VerticalAlign.Middle
+                                  Width: =Parent.TemplateWidth - Self.X - 68
+                                  Wrap: =false
+                                  X: =128
+                            - recSummary:
+                                Control: Rectangle@2.3.0
+                                Properties:
+                                  BorderStyle: =BorderStyle.None
+                                  Fill: =ColorValue("#e0e0e0")
+                                  Height: =1
+                                  LayoutMinHeight: =1
+                                  Width: =Parent.TemplateWidth
+                                  Y: =39
+                            - btnEdit:
+                                Control: ModernButton@1.0.0
+                                Properties:
+                                  AccessibleLabel: ="Edit " & ThisItem.Label
+                                  Appearance: =ButtonAppearance.Transparent
+                                  Color: =App.Theme.Colors.Primary
+                                  DisplayMode: =If(varIsSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                                  Height: =32
+                                  OnSelect: =GoTo(ThisItem.Step)
+                                  Text: ="Edit"
+                                  Visible: =ThisItem.Label = LookUp(SummaryDetails, Step = ThisItem.Step).Label
+                                  Width: =64
+                                  X: =Parent.TemplateWidth - 64
+                                  Y: =4
+            - recFooter:
+                Control: Rectangle@2.3.0
+                Properties:
+                  BorderStyle: =BorderStyle.None
+                  Fill: =ColorValue("#e0e0e0")
+                  Height: =1
+                  LayoutMinHeight: =1
+            - conButtons:
+                Control: GroupContainer@1.5.0
+                Variant: AutoLayout
+                Properties:
+                  DropShadow: =DropShadow.None
+                  FillPortions: =0
+                  Height: =64
+                  LayoutAlignItems: =LayoutAlignItems.Center
+                  LayoutDirection: =LayoutDirection.Horizontal
+                  LayoutGap: =8
+                  LayoutMinHeight: =64
+                  LayoutMinWidth: =16
+                  PaddingLeft: =If(IsWide, 32, 16)
+                  PaddingRight: =If(IsWide, 32, 16)
+                  RadiusBottomLeft: =0
+                  RadiusBottomRight: =0
+                  RadiusTopLeft: =0
+                  RadiusTopRight: =0
+                Children:
+                - btnBack:
+                    Control: ModernButton@1.0.0
+                    Properties:
+                      Appearance: =ButtonAppearance.Secondary
+                      DisplayMode: =If(varIsSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                      Height: =32
+                      OnSelect: =GoBack()
+                      Text: ="Back"
+                      Visible: =CurrentNumber > 1
+                      Width: =96
+                - btnNext:
+                    Control: ModernButton@1.0.0
+                    Properties:
+                      Appearance: =ButtonAppearance.Primary
+                      Height: =32
+                      OnSelect: =GoNext()
+                      Text: ="Next"
+                      Visible: =!IsLastStep
+                      Width: =96
+                - btnCreate:
+                    Control: ModernButton@1.0.0
+                    Properties:
+                      Appearance: =ButtonAppearance.Primary
+                      DisplayMode: =If(varIsSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                      Height: =32
+                      OnSelect: =Finish()
+                      Text: ="Create"
+                      Visible: =IsLastStep
+                      Width: =96
+                - conSpace:
+                    Control: GroupContainer@1.5.0
+                    Variant: AutoLayout
+                    Properties:
+                      DropShadow: =DropShadow.None
+                      FillPortions: =1
+                      Height: =16
+                      LayoutAlignItems: =LayoutAlignItems.Center
+                      LayoutDirection: =LayoutDirection.Horizontal
+                      LayoutMinHeight: =16
+                      LayoutMinWidth: =16
+                      RadiusBottomLeft: =0
+                      RadiusBottomRight: =0
+                      RadiusTopLeft: =0
+                      RadiusTopRight: =0
+                - btnCancel:
+                    Control: ModernButton@1.0.0
+                    Properties:
+                      Appearance: =ButtonAppearance.Secondary
+                      DisplayMode: =If(varIsSaving, DisplayMode.Disabled, DisplayMode.Edit)
+                      Height: =32
+                      OnSelect: '=If(IsBlank(Answers.Name) || Confirm("Close without saving?", { ConfirmButton: "Close", CancelButton: "Go on" }), Back())'
+                      Text: ="Cancel"
+                      Width: =96
