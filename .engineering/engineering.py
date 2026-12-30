@@ -11,7 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 REPO = "PowerThomas/engineering-standards"
 PROFILES = ("typescript", "pcf", "powershell")
 NODE_FILES = ("node-tools/package.json", "node-tools/package-lock.json")
@@ -20,10 +20,12 @@ EXCEPTIONS_FILE = "exceptions.json"
 EXCEPTIONS_DIGEST = "9d5f97854170bb9572d92f3f96d26e3e62d05dd3ca0d69eadeff571b2dd0e9ae"
 EXCEPTION_FIELDS = {"id", "repository", "profile", "rule", "path", "rationale", "risk", "compensating_check", "approver", "approved", "expires"}
 # Only rules listed here can ever be excepted; everything else stays mandatory for every project.
-EXCEPTABLE_RULES = ("no-restricted-syntax", "no-restricted-properties")
+EXCEPTABLE_RULES = ("no-restricted-syntax", "no-restricted-properties", "npm-audit")
+AUDIT_LEVELS = ("moderate", "high", "critical")
 MAX_EXCEPTION_DAYS = 366
 IGNORE = ["node_modules", ".git", "out", "dist", "build", "coverage", "generated", "obj", "bin", ".astro", ".engineering"]
-ESLINT = """import js from '@eslint/js';
+ESLINT = """import { resolve } from 'node:path';
+import js from '@eslint/js';
 import { fixupConfigRules } from '@eslint/compat';
 import ts from 'typescript-eslint';
 import security from 'eslint-plugin-security';
@@ -32,6 +34,18 @@ export default [
   { ignores: ['**/node_modules/**', '**/out/**', '**/dist/**', '**/build/**', '**/coverage/**', '**/generated/**', '**/obj/**', '**/bin/**', '**/.astro/**', '**/.engineering/**'] },
   js.configs.recommended,
   ...ts.configs.strict,
+  // Rules that need type information: deprecated code, forgotten promises and unsafe values.
+  ...ts.configs.strictTypeChecked.map((config) => ({ ...config, files: ['**/*.{ts,tsx}'] })),
+  {
+    files: ['**/*.{ts,tsx}'],
+    languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: resolve(import.meta.dirname, '../..') } },
+    rules: {
+      // The test runner of Node waits for its own tests. Every other promise needs an answer.
+      '@typescript-eslint/no-floating-promises': ['error', { allowForKnownSafeCalls: [{ from: 'package', name: ['describe', 'it', 'suite', 'test'], package: 'node:test' }] }],
+      '@typescript-eslint/no-confusing-void-expression': ['error', { ignoreArrowShorthand: true }],
+      '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }]
+    }
+  },
   ...fixupConfigRules(security.configs.recommended),
   {
     files: ['**/*.{js,mjs,cjs}'],
@@ -139,7 +153,10 @@ def check_exception(entry, today):
         die(f"Incomplete exception: {entry.get('id', 'unknown')}")
     if entry["profile"] not in ("typescript", "pcf") or entry["rule"] not in EXCEPTABLE_RULES:
         die(f"Exception {entry['id']} targets a rule or profile that cannot be excepted")
-    if not re.fullmatch(r"(?:[\w-]+/)*[\w-]+\.tsx?", entry["path"]):
+    if entry["rule"] == "npm-audit":
+        if not re.fullmatch(r"GHSA(?:-[a-z0-9]{4}){3}", entry["path"]):
+            die(f"Exception {entry['id']} must name exactly one advisory (GHSA)")
+    elif not re.fullmatch(r"(?:[\w-]+/)*[\w-]+\.tsx?", entry["path"]):
         die(f"Exception {entry['id']} must name exactly one TypeScript file")
     approved = datetime.date.fromisoformat(entry["approved"])
     expires = datetime.date.fromisoformat(entry["expires"])
@@ -161,7 +178,7 @@ def eslint_config(profile, exceptions):
     cfg = ESLINT
     if profile != "pcf":
         cfg = re.sub(r"      'no-restricted-(?:syntax|properties)': .*\n", "", cfg)
-    blocks = "".join(f",\n  // {e['id']}, expires {e['expires']}\n  {{ files: ['{e['path']}'], rules: {{ '{e['rule']}': 'off' }} }}" for e in exceptions)
+    blocks = "".join(f",\n  // {e['id']}, expires {e['expires']}\n  {{ files: ['{e['path']}'], rules: {{ '{e['rule']}': 'off' }} }}" for e in exceptions if e["rule"] != "npm-audit")
     return cfg.removesuffix("\n];\n") + blocks + "\n];\n"
 
 def policy(profile):
@@ -270,6 +287,24 @@ def format_project(root):
         die("The format command supports TypeScript and PCF projects")
     prettier(root, "--write")
 
+def audit_packages(root, approved=()):
+    """Fails on every known vulnerability from moderate up, except an advisory with an approved exception."""
+    exe = shutil.which("npm")
+    if not exe:
+        die("Required tool missing: npm")
+    print("+ npm audit --json", flush=True)
+    result = subprocess.run([exe, "audit", "--json"], cwd=root, capture_output=True, text=True, check=False)
+    try:
+        packages = json.loads(result.stdout)["vulnerabilities"].values()
+    except (ValueError, KeyError, TypeError):
+        die("npm audit gave no result: " + (result.stderr.strip() or result.stdout.strip())[:500])
+    advisories = [via for package in packages for via in package["via"] if isinstance(via, dict) and via["severity"] in AUDIT_LEVELS]
+    found = {via["url"].rsplit("/", 1)[-1]: f"{via['severity']}, {via['name']}: {via['title']}" for via in advisories}
+    for advisory, text in sorted(found.items()):
+        print(f"{'Approved' if advisory in approved else 'Vulnerable'}: {advisory}, {text}")
+    if set(found) - set(approved):
+        die("Known vulnerabilities found. Update the package, or request an exception with an end date.")
+
 def verify(root, required_profile=None):
     managed = root / ".engineering"
     cfg = read_json(managed / "policy.json")
@@ -302,12 +337,12 @@ def verify(root, required_profile=None):
         if not (root / "package-lock.json").is_file():
             die("Missing npm lockfile")
         run(["npm", "ci", "--ignore-scripts"], managed / "node-tools")
-        run(["npm", "audit", "--audit-level=high"], managed / "node-tools")
+        audit_packages(managed / "node-tools")
         run(["npm", "ci"], root)
         run(["node", ".engineering/node-tools/node_modules/eslint/bin/eslint.js", "--config", ".engineering/node-tools/eslint.config.mjs", "--max-warnings", "0", "--no-inline-config", "."], root)
         prettier(root, "--check")
         run(["node", "node_modules/typescript/bin/tsc", "--noEmit"], root)
-        run(["npm", "audit", "--audit-level=high"], root)
+        audit_packages(root, [e["path"] for e in exceptions if e["rule"] == "npm-audit"])
         run(["npm", "run", "test:ci"], root)
         run(["npm", "run", "build", *(["--", "--buildMode", "production"] if profile == "pcf" else [])], root)
         if profile == "pcf":
