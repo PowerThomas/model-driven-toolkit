@@ -1,6 +1,6 @@
 import { withoutNote, SettingError } from '../core/parameters';
 import { EditableColumn, FormContext, FormEvent } from '../core/form/form';
-import { changeValue, columnOf } from './column';
+import { changeValues, columnOf } from './column';
 import { condition } from './condition';
 import { runOnce } from './rule';
 import { valueFor } from './value';
@@ -23,7 +23,7 @@ export function setValue(event: FormEvent, ...parameters: unknown[]): void {
     const column = columnOf(form, columnName, 'first');
     const value = valueFor(column, text, event);
     return () => {
-      changeValue(column, value);
+      changeValues(form, [column], value);
     };
   });
 }
@@ -37,7 +37,7 @@ export function setValueWhen(event: FormEvent, ...parameters: unknown[]): void {
     const { isMet } = condition(form, conditionName, values, 'third');
     return () => {
       if (isMet()) {
-        changeValue(column, value);
+        changeValues(form, [column], value);
       }
     };
   });
@@ -49,9 +49,7 @@ export function clearValue(event: FormEvent, ...parameters: unknown[]): void {
   runOnce('clearValue', event, (form) => {
     const columns = [first, ...others].map((name) => clearable(form, name));
     return () => {
-      columns.forEach((column) => {
-        changeValue(column, null);
-      });
+      changeValues(form, columns, null);
     };
   });
 }
@@ -64,7 +62,7 @@ export function clearValueWhen(event: FormEvent, ...parameters: unknown[]): void
     const { isMet } = condition(form, conditionName, values);
     return () => {
       if (isMet()) {
-        changeValue(column, null);
+        changeValues(form, [column], null);
       }
     };
   });

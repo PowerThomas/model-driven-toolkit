@@ -1,7 +1,6 @@
 import { SettingError } from '../core/parameters';
-import { FormContext, FormEvent } from '../core/form/form';
+import { FormContext, FormEvent, NEW_RECORD } from '../core/form/form';
 
-const NEW_RECORD = new Set([1, 5]);
 const CLOSED_RECORD = new Set([3, 4]);
 
 function formOf(event: FormEvent | undefined, action: string): FormContext {

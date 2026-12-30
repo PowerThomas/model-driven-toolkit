@@ -175,7 +175,9 @@ Everything after a space and `//` is a note. Notes are optional: `"100000001"` a
 
 ## Good to know
 
+- **Only on the form.** A grid or subgrid that users edit in the row does not use the rules of the form.
 - **It is not security.** A hidden tab or a locked field only works on this form. Use security roles or column security to protect data.
+- **Column security.** Does a rule fill in or empty a column that the user may not change? Then it skips that column and shows a yellow message, so the user can still save the record. Give the Update or Create permission in the column security profile, or fill in the column on the server. A rule that looks at a column the user may not read, works as if that column is empty.
 - **Required columns.** If a required column is only on a hidden tab or section, the user can save the record without it. The column stays empty.
 - **One rule per tab or section.** Two rules that show the same tab overrule each other. Two rules may lock the same field: it opens again when no rule locks it.
 - **Locked fields.** A rule can fill in a locked field, and the value is saved. A field that you made read-only in the form designer stays read-only. A deactivated record stays closed and is not changed.
@@ -239,9 +241,11 @@ Tested on 2026-12-29 for version 0.3.0:
 | Lookup filtered by three last names, only for a contract | Three contacts, and no filter for another type |
 | A choice with an option that the maker has hidden (version 0.3.1) | The option stays hidden when the filter stops |
 | A customer lookup, with a filter on the contacts only (version 0.3.1) | Contacts are filtered, accounts are not |
+| Column security: a rule fills in a column that the user may not change, on an existing and a new record (version 0.3.1) | The column is skipped with a message, and the record is saved |
+| Column security: a rule looks at a column that the user may not read | The rule works as if the column is empty |
 | A quick create form: filter options and a lookup, show a section, fill in the user and save | Same as on a main form |
 | The mobile app on an iPhone: tab, section, locked fields, filters, messages and On Save | Same as on a computer |
 | Two filters on the same lookup | Only the contact that fits both |
 | A column that does not exist, a value that is not a choice, or two columns of a different type | A yellow message tells what to change, and the lookup works without the filter |
 
-Not tested in an app yet: editable grids. The other types of columns and the messages for mistakes are covered by automated tests.
+The other types of columns and the messages for mistakes are covered by automated tests.

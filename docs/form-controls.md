@@ -51,7 +51,7 @@ You choose the names, the order and the colors of the options in the column itse
 
 - **Rules keep working.** Business rules, scripts and Form Actions see the same column. Locked and required work as usual.
 - **Hidden options.** An option that is hidden in the column only shows on records that already have it.
-- **Column security.** Users who may not read the column see `***`.
+- **Column security.** Users who may not read the column see `***`. Users who may read it but not change it see the buttons, but cannot select them.
 - **Remove it.** Select the column in the form designer and remove the control under **Components**. The standard field is back, and no data is lost.
 
 ## Something does not work
@@ -81,6 +81,8 @@ Tested on 2026-12-29 for version 0.1.1: the buttons follow [`filterOptionsWhen`]
 
 A hidden option does not show, unless it is the current value.
 
-Tested on 2026-12-29 on a quick create form, and in the mobile app on an iPhone, upright and on its side. In the mobile app, 0.1.1 showed low buttons without a border. That is fixed in 0.1.2, where the buttons are also 44 pixels high on every touch screen. The fix still has to be checked on a phone.
+Tested on 2026-12-29 on a quick create form, and in the mobile app on an iPhone, upright and on its side. In the mobile app, 0.1.1 showed low buttons without a border. That is fixed in 0.1.2, where the buttons are also 44 pixels high on every touch screen. Checked on the same iPhone.
 
-Not tested in an app yet: column security and editable grids. Column security is covered by automated tests.
+The control is for a form. A grid or subgrid that users edit in the row has its own fields.
+
+Tested on 2026-12-29 with column security: a user without the Read permission sees `***`, and a user with only the Read permission sees the buttons with their color, but cannot select them. After a change in the column security profile, the user may have to refresh the app twice.
