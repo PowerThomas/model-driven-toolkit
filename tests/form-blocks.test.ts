@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import type { FormColumn } from '../core/form/form';
+import type { HostForm } from '../core/host/host-form';
 import { readEmptyState, readMessageBar } from '../form-blocks/block-text';
+import { isOwnForm } from '../form-blocks/own-form';
 import { readStepSettings, stepList } from '../form-blocks/step-list';
 import { readTheme } from '../form-blocks/theme';
 
@@ -133,4 +135,20 @@ test('every example in the catalog is a valid parameter', () => {
     const settings = readStepSettings(data);
     assert.ok(stepList(phase(100000001), settings.values).steps.length > 0);
   });
+});
+
+test('a block only uses the form of its own record', () => {
+  const form = (id: string): HostForm => ({
+    data: { entity: { getEntityName: () => 'contoso_order', getId: () => id }, addOnLoad: () => 0 },
+    getAttribute: () => null,
+    getControl: () => [],
+  });
+  assert.ok(isOwnForm(form('{507A1625-0000}'), 'contoso_order', '507a1625-0000'));
+  assert.ok(isOwnForm(form('{507A1625-0000}'), 'contoso_order', '{507A1625-0000}'));
+  assert.ok(isOwnForm(form(''), 'contoso_order', ''));
+  assert.ok(isOwnForm(form('{507A1625-0000}'), '', ''));
+  // A form in a side pane, next to another record or a list.
+  assert.ok(!isOwnForm(form('{CCB4FE38-0000}'), 'contoso_order', '507a1625-0000'));
+  assert.ok(!isOwnForm(form('{CCB4FE38-0000}'), 'contoso_order', ''));
+  assert.ok(!isOwnForm(form(''), 'contoso_line', ''));
 });

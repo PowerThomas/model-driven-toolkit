@@ -1,5 +1,6 @@
 // What every block needs from the page and the form around it.
 import { HostForm } from '../../core/host/host-form';
+import { isOwnForm } from '../own-form';
 import { surroundingForm, surroundingSettings } from '../../core/host/platform-access';
 import { readTheme } from '../theme';
 
@@ -33,18 +34,14 @@ export const language = (): string =>
   String(surroundingSettings()?.userSettings.languageId ?? parameter('userlcid'));
 
 /**
- * The form around the block. It can be ready later than the block, so this looks for one minute.
- * After three seconds it also calls whenLate, and then it looks less often.
+ * The form around the block. It can be ready later than the block, so this looks for one minute,
+ * less often after three seconds. In a side pane there is no way to reach the form.
  */
-export async function formAround(whenLate?: () => void): Promise<HostForm | undefined> {
-  const table = parameter('typename');
-  for (const [phase, { wait, times }] of LOOKS.entries()) {
-    if (phase > 0) {
-      whenLate?.();
-    }
+export async function formAround(): Promise<HostForm | undefined> {
+  for (const { wait, times } of LOOKS) {
     for (let attempt = 0; attempt < times; attempt++) {
       const form = surroundingForm();
-      if (form && (!table || form.data.entity.getEntityName() === table)) {
+      if (form && isOwnForm(form, parameter('typename'), parameter('id'))) {
         return form;
       }
       await pause(wait);

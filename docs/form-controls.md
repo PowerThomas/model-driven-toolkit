@@ -51,6 +51,7 @@ You choose the names, the order and the colors of the options in the column itse
 
 - **Rules keep working.** Business rules, scripts and Form Actions see the same column. Locked and required work as usual.
 - **Hidden options.** An option that is hidden in the column only shows on records that already have it.
+- **Status and status reason.** Not supported. The form designer does not let you choose another control for these columns.
 - **Column security.** Users who may not read the column see `***`. Users who may read it but not change it see the buttons, but cannot select them.
 - **Remove it.** Select the column in the form designer and remove the control under **Components**. The standard field is back, and no data is lost.
 
@@ -86,3 +87,5 @@ Tested on 2026-12-29 on a quick create form, and in the mobile app on an iPhone,
 The control is for a form. A grid or subgrid that users edit in the row has its own fields.
 
 Tested on 2026-12-29 with column security: a user without the Read permission sees `***`, and a user with only the Read permission sees the buttons with their color, but cannot select them. After a change in the column security profile, the user may have to refresh the app twice.
+
+Tested on 2026-12-30: in a side pane, in a form in a dialog, with a second language, and with the page enlarged to 200%. A screen reader gets the name of the field, the kind of group and the selected option. This was checked in the code of the page, not with a screen reader.

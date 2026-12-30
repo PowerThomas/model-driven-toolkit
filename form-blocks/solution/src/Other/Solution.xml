@@ -8,7 +8,7 @@
     <Descriptions>
       <Description description="Ready-made messages and steps for a model-driven form." languagecode="1033" />
     </Descriptions>
-    <Version>0.1.2</Version>
+    <Version>0.1.3</Version>
     <Managed>2</Managed>
     <Publisher>
       <UniqueName>ModelDrivenToolkit</UniqueName>
