@@ -16,4 +16,5 @@ A copy of **Approval** or **Steps** needs nothing from the toolkit. A copy of **
 
 ## Known limits
 
+- In **Steps**, a screen reader also says "item 1", "item 2" and so on between the steps. It does not say which step is the current one.
 - **Steps** removes the order again when a line fails. That is not a real transaction. See [Errors and safety](https://github.com/PowerThomas/model-driven-toolkit/blob/main/docs/page-template-steps.md#errors-and-safety).
