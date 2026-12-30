@@ -29,6 +29,7 @@ You can use the blocks on a main form. Power Apps does not allow HTML web resour
 4. On the right, select **Hide label**.
 5. Select the name of the web resource. A panel opens. Fill in **Custom parameter data** and choose **Done**.
 6. Set **Component height** to 1 row for a Message Bar with one line or a Stepper, and to 2 or 3 rows for an Empty State.
+   A line on a computer can be two lines on a phone. In 1 row, two lines still fit. Give a longer message 2 rows.
 7. Save and publish.
 
 ![The panel with Custom parameter data](images/form-blocks-parameter.png)
@@ -147,6 +148,6 @@ The Stepper also works in the mobile app on an iPhone. On a narrow screen it onl
 
 Tested on 2026-12-30 for version 0.1.3, with Dutch as second language: all blocks show the Dutch text. In a side pane next to another record of the same table, 0.1.2 showed the steps of that other record. That is fixed.
 
-Not tested in an app yet: the Message Bar and Empty State in the mobile app.
+Tested on 2026-12-30 in the mobile app on an iPhone: the Message Bar shows on a new record and is gone after saving, and the Empty State shows as on a computer. The Message Bar lost its bottom border when the text took two lines. That is fixed in 1.0.0. With VoiceOver, the Stepper reads its steps.
 
 Tested on 2026-12-30 for version 1.0.0, with a test package of the same code imported over the version before: the blocks on two existing forms work as before, and a message with `until saved` disappears after the first save.

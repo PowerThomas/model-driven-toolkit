@@ -47,3 +47,12 @@
 .error svg {
   fill: #b10e1c;
 }
+
+/* In one row, two lines of text only fit without the space around them. */
+@media (max-height: 55px) {
+  .message-bar {
+    align-items: center;
+    min-height: 34px;
+    padding-block: 0;
+  }
+}

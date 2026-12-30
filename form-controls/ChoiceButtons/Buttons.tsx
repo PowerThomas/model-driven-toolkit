@@ -208,7 +208,7 @@ export function Buttons(props: ButtonsProps) {
                 : undefined
             }
             {...(isMultiple
-              ? { 'aria-pressed': isSelected }
+              ? { role: 'checkbox', 'aria-checked': isSelected }
               : { role: 'radio', 'aria-checked': isSelected, tabIndex: index === stop ? 0 : -1 })}
             onClick={() => {
               change(select(selection, value, props));

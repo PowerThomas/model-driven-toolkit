@@ -107,7 +107,7 @@ test('with the full width, the columns are equal and fit the longest text', () =
   assert.doesNotMatch(markup({ isFullWidth: true, isVertical: true }), /grid-template-columns/);
 });
 
-test('a screen reader hears radio buttons for one choice and toggles for several', () => {
+test('a screen reader hears radio buttons for one choice and checkboxes for several', () => {
   const single = markup({});
   assert.match(single, /role="radiogroup" aria-required="false" aria-label="Priority"/);
   assert.equal(single.match(/role="radio"/g)?.length, 2);
@@ -116,7 +116,8 @@ test('a screen reader hears radio buttons for one choice and toggles for several
   assert.match(markup({ isRequired: true }), /aria-required="true"/);
   const several = markup({ isMultiple: true });
   assert.match(several, /role="group"/);
-  assert.equal(several.match(/aria-pressed="true"/g)?.length, 1);
+  assert.equal(several.match(/role="checkbox"/g)?.length, 2);
+  assert.equal(several.match(/aria-checked="true"/g)?.length, 1);
 });
 
 test('a column that the user may not read does not look empty', () => {
