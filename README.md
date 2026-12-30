@@ -45,8 +45,8 @@ Each part is a solution. [Download](https://github.com/PowerThomas/model-driven-
 
 | Solution             | Where                                            | Download                                             |
 | -------------------- | ------------------------------------------------ | ---------------------------------------------------- |
-| Form Blocks          | Every environment that uses it                   | [Preview](https://github.com/PowerThomas/model-driven-toolkit/releases?q=form-blocks)     |
-| Form Controls        | Every environment that uses it                   | [Preview](https://github.com/PowerThomas/model-driven-toolkit/releases?q=form-controls)   |
+| Form Blocks          | Every environment that uses it                   | [Releases](https://github.com/PowerThomas/model-driven-toolkit/releases?q=form-blocks)    |
+| Form Controls        | Every environment that uses it                   | [Releases](https://github.com/PowerThomas/model-driven-toolkit/releases?q=form-controls)  |
 | Form Actions         | Every environment that uses it                   | [Releases](https://github.com/PowerThomas/model-driven-toolkit/releases?q=form-actions)   |
 | Command Actions      | Every environment that uses it                   | [Releases](https://github.com/PowerThomas/model-driven-toolkit/releases?q=command-actions) |
 | Page Templates       | **Development only**, with Custom Page Controls. Your copy is part of your own solution | [Preview](https://github.com/PowerThomas/model-driven-toolkit/releases?q=page-templates)  |
@@ -54,7 +54,7 @@ Each part is a solution. [Download](https://github.com/PowerThomas/model-driven-
 
 How the parts are divided is in [modules](docs/modules.md).
 
-## Form Blocks (preview)
+## Form Blocks
 
 Ready-made blocks for a model-driven form, such as a message bar or a stepper. You add a web resource and fill in one parameter:
 
@@ -66,7 +66,7 @@ info | Save the order first. | Then you can add order lines. | until saved
 
 The blocks look like the app and use the color of your theme. See the [Form Blocks guide](docs/form-blocks.md).
 
-## Form Controls (preview)
+## Form Controls
 
 Controls that replace the standard field of a column. The first one is **Choice Buttons**, for choice and choices columns:
 
@@ -154,11 +154,11 @@ Three measures limit the impact:
 - **Daily watch.** A scheduled workflow checks Microsoft's documentation and published type definitions, and opens an issue when something changes. It cannot see an undocumented change in the running platform.
 - **One place to fix.** Only one file in the code touches the platform.
 
-The controls are tested in a published app. See the [test results](docs/architecture.md#host-tests). The modules marked as preview are tested too, but are new: try them in a development environment first.
+The controls are tested in a published app. See the [test results](docs/architecture.md#host-tests). The module marked as preview is tested too, but is new: try it in a development environment first.
 
 ## Versions and support
 
-- **An update never changes your existing work.** From version 1.0.0, the names of functions, their parameters and what they do stay the same. New behavior gets a new function or an extra, optional setting. A preview (version 0.x) can still change.
+- **An update never changes your existing work.** From version 1.0.0, the names of functions, blocks and controls, their parameters and what they do stay the same. New behavior gets a new function or an extra, optional setting. A preview (version 0.x) can still change.
 - **Is a breaking change really needed?** Then the first number of the version changes, and the release notes tell you what to do.
 - **Fixes come in the newest version** of each module. You update by importing the new solution over the old one.
 - **Help is free, but without a guarantee.** This is an open source project of one maker. Microsoft does not support it. Test an update in a development environment before you import it in production.

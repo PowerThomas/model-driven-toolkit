@@ -38,7 +38,7 @@ info | Save first. | Then add lines. | until saved [1043] Sla eerst op. | Voeg d
 - Leave the title or the body empty if you do not need it, but keep the |.
 - Add | until saved after the body to hide the block as soon as the record is saved. The empty space disappears too.
 - A link in the body is written as [text](https://address). Only https works. HTML is shown as plain text.
-- Other languages follow at the end, each with its language number in square brackets. Users with another language see the first text.
+- Other languages follow at the end, each with its language number in square brackets. Users with another language see the first text. Never write a number of four or five digits in square brackets in the text itself, such as [2027].
 
 ## Empty State
 
@@ -55,7 +55,7 @@ No order lines yet | Save the order first. | until saved
 
 - Add | until saved after the body to hide the block as soon as the record is saved. The empty space disappears too.
 - A link in the body is written as [text](https://address). Only https works. HTML is shown as plain text.
-- Other languages follow at the end, each with its language number in square brackets. Users with another language see the first text.
+- Other languages follow at the end, each with its language number in square brackets. Users with another language see the first text. Never write a number of four or five digits in square brackets in the text itself, such as [2027].
 
 ## Stepper
 

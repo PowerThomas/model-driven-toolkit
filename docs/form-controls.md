@@ -4,8 +4,7 @@ Form Controls replace the standard field of a column on a model-driven form. The
 
 ![A choice and a choices column, first as a standard field and then as buttons](images/choice-buttons.png)
 
-> [!NOTE]
-> This is a preview. Try it in a development environment first, and tell us what you miss in an [issue](https://github.com/PowerThomas/model-driven-toolkit/issues).
+An update never changes how your existing fields work. Do you miss something? Tell us in an [issue](https://github.com/PowerThomas/model-driven-toolkit/issues).
 
 | Control            | What it does                                                    | Columns              |
 | ------------------ | --------------------------------------------------------------- | -------------------- |
@@ -15,7 +14,7 @@ The controls use the [Fluent 2](https://fluent2.microsoft.design/) components th
 
 ## Install
 
-1. Download `ModelDrivenToolkitFormControls_managed.zip` from the newest **Form Controls** pre-release on the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases).
+1. Download `ModelDrivenToolkitFormControls_managed.zip` from the newest **Form Controls** release on the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases).
 2. Import it in Power Apps under **Solutions**. It adds one control and nothing else.
 
 ## Choice Buttons
@@ -89,3 +88,5 @@ The control is for a form. A grid or subgrid that users edit in the row has its 
 Tested on 2026-12-29 with column security: a user without the Read permission sees `***`, and a user with only the Read permission sees the buttons with their color, but cannot select them. After a change in the column security profile, the user may have to refresh the app twice.
 
 Tested on 2026-12-30: in a side pane, in a form in a dialog, with a second language, and with the page enlarged to 200%. A screen reader gets the name of the field, the kind of group and the selected option. This was checked in the code of the page, not with a screen reader.
+
+Tested on 2026-12-30 for version 1.0.0, with a test package of the same code imported over 0.1.2: the buttons on two existing forms work as before, with one choice and with several, in the colors of the options and of the theme.

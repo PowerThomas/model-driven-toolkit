@@ -4,8 +4,7 @@ Form Blocks are ready-made blocks for a model-driven form, such as a message bar
 
 ![A message bar, a stepper and an empty state on a form](images/form-blocks.png)
 
-> [!NOTE]
-> This is a preview. Try it in a development environment first, and tell us what you miss in an [issue](https://github.com/PowerThomas/model-driven-toolkit/issues).
+An update never changes how your existing blocks work. Do you miss something? Tell us in an [issue](https://github.com/PowerThomas/model-driven-toolkit/issues).
 
 | Block           | What it does                                                                       |
 | --------------- | ---------------------------------------------------------------------------------- |
@@ -17,7 +16,7 @@ The design, the icons and the names come from [Fluent 2](https://fluent2.microso
 
 ## Install
 
-1. Download `ModelDrivenToolkitFormBlocks_managed.zip` from the newest **Form Blocks** pre-release on the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases).
+1. Download `ModelDrivenToolkitFormBlocks_managed.zip` from the newest **Form Blocks** release on the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases).
 2. Import it in Power Apps under **Solutions**. It adds three web resources and nothing else.
 
 You can use the blocks on a main form. Power Apps does not allow HTML web resources on a **quick create form**, so a block cannot be there.
@@ -75,7 +74,7 @@ Add the other languages at the end, each with its [language number](https://lear
 info | Save first. | Then add lines. [1043] Sla eerst op. | Voeg dan regels toe.
 ```
 
-Users with another language see the first text. Do you also use `until saved`? Put it before the first language number, and it counts for all languages:
+Users with another language see the first text. A number of four or five digits in square brackets always starts a new language, so do not write `[2027]` in your text. Do you also use `until saved`? Put it before the first language number, and it counts for all languages:
 
 ```text
 info | Save first. | Then add lines. | until saved [1043] Sla eerst op. | Voeg dan regels toe.
@@ -149,3 +148,5 @@ The Stepper also works in the mobile app on an iPhone. On a narrow screen it onl
 Tested on 2026-12-30 for version 0.1.3, with Dutch as second language: all blocks show the Dutch text. In a side pane next to another record of the same table, 0.1.2 showed the steps of that other record. That is fixed.
 
 Not tested in an app yet: the Message Bar and Empty State in the mobile app.
+
+Tested on 2026-12-30 for version 1.0.0, with a test package of the same code imported over the version before: the blocks on two existing forms work as before, and a message with `until saved` disappears after the first save.
