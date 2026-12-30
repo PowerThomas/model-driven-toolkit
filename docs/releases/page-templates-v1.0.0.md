@@ -1,7 +1,7 @@
 Page Templates is ready for production: **Approval**, **Approval with answer** and **Steps**.
 
 - **Your pages stay yours.** An update never changes a page that you made from a template. See [versions and support](https://github.com/PowerThomas/model-driven-toolkit#versions-and-support).
-- **Fixed in Steps:** the circles of the steps are now completely round. Is your copy from 0.3.0? Set the four `Radius` properties of `conRingRail` and `conRingTop` to 16.
+- **Fixed in Steps:** the circles of the steps are now completely round. Is your copy from 0.3.0? Select `conRingRail` in Studio and set **Border radius** to 16, and do the same for `conRingTop`.
 - **Approval** and **Approval with answer.** Not changed.
 
 ## Install or update
