@@ -1,6 +1,7 @@
 Form Blocks is ready for production. The three blocks and their parameter are the same as in the preview.
 
 - **Your blocks keep working.** From now on an update never changes the name of a block or what its parameter means. See [versions and support](https://github.com/PowerThomas/model-driven-toolkit#versions-and-support).
+- **Fixed:** on a phone, a Message Bar with two lines in 1 row lost its bottom border.
 - **Better for a screen reader:** on a narrow screen the Stepper only shows the name of the current step. A screen reader now still reads the names of all steps.
 
 ## Install or update
