@@ -28,6 +28,7 @@ The toolkit replaces custom code with settings. Your job is to fill in those set
 | Open a page as a dialog from a button on the command bar | Command Action `openSideDialog` or `openCenterDialog` |
 | A custom page to approve or reject a record              | Page Template Approval |
 | Ask for an approval from another custom page, and use the answer there | Page Template Approval with answer |
+| Create a record in a few steps, also with related records such as order lines | Page Template Steps |
 | Select records in the native lookup window, also only some of the records | Record Picker, with `Filter`   |
 | Open a pane next to the page                               | Side Pane Manager                               |
 | Open a form or page as a dialog from a custom page         | Page Dialog                                     |
@@ -260,9 +261,33 @@ You recognize a copy by the control `pcfAnswer`. The part YOUR DATA is the same 
 
 - It saves nothing. `AnswerFor` makes the answer, with `outcome` (`approve` or `reject`) and `reason`. Add a value there if the other page needs it.
 - The other page saves the decision in `OnCompleted` of `pcfApproval`. Read the values with `ParseJSON`, and keep the check on `IsBlank`: without an answer the user closed the dialog.
-- Fill in `PageName`, `TableName` and `RecordId` of `pcfApproval`. Without a record, **Cancel** does not close the dialog.
+- Fill in `PageName`, `TableName` and `RecordId` of `pcfApproval`. Without a table or a record, **Cancel** does not close the dialog.
 - The user always sees both buttons. The page that opens it cannot choose approve or reject in advance.
 - Before the maker pastes a text with a control, the control must be on that page: **Insert** > **Get more components** > **Code**. The template needs Dialog Result, and the page that opens it needs Page Dialog.
+
+### Steps
+
+The template **Steps** is a wizard: it creates one record in a few short steps, also with related records such as order lines. Do not suggest it when one short form or a quick create form does the job. It needs no control. The complete text:
+
+- [references/steps-formulas.txt](references/steps-formulas.txt), for the property **Formulas** of App.
+- [references/steps-screen.yaml](references/steps-screen.yaml), the screen.
+
+You recognize a copy by the formula `WizardSteps`. The [guide for makers](https://github.com/PowerThomas/model-driven-toolkit/blob/main/docs/page-template-steps.md) has the same steps with pictures.
+
+Change the parts YOUR DATA and YOUR LOGIC, and the containers `conStep…` on the screen. Leave the part HOW IT WORKS, and `conRail`, `conStepsTop`, `conHead`, `conStepFinish` and `conButtons`. Keep these names, because the screen uses them: `WizardSteps` (`Step`, `Title`, `Heading`, `Description`, `Show`), `Checks` (`Step`, `Field`, `Problem`), `SummaryDetails` (`Step`, `Label`, `Value`), `OrderLines` and `SaveAll`.
+
+- **A field** is one container with a label (`FieldLabel("Name", true)` in `HtmlText`), an input, and a text with `ProblemWith("Name")`. The input, the text and the container refer to each other, so rename all of them together. Every field also needs a line in `Answers`, and where needed in `Checks`, `SummaryDetails` and `SaveAll`.
+- **A step** is one line in `WizardSteps` and one container in `conContent` with `Visible` = `CurrentStep = "<Step>"`. The two names must be the same. Steps have names and no numbers, so other steps do not change.
+- The name in `Field` of `Checks` must be the same as in `ProblemWith`. Otherwise **Next** does nothing and shows no message.
+- All other formulas read `Answers`, not the inputs.
+- In `SaveAll`, use the example in the comment. Keep the second `Patch` inside the `IfError` of the first one: Power Fx goes on after an error, so otherwise a failed order still gets lines. Keep `true` as the last line.
+- Removing the order after a failed line is not a transaction, and the user needs the right to delete. Tell the maker. For all or nothing, use a Custom API.
+- Give every input `LayoutMinWidth: =16`. Without it, a combo box in a narrow container opens its list over another field.
+- A named formula cannot have the name of a page in the environment, a screen or a control. Do not call a formula `Steps`.
+- Paste the screen first and then the formulas, because the formulas read the inputs on the screen.
+- The checks only work on this page. Rules that always apply belong in Dataverse.
+
+The button is a Command Action `openSideDialog` on the view, with **SelectedControl** and the size `900px // width`. Then hide the standard **New** in the command bar designer: **Edit command bar** > **Main grid** > **New** > **Hide**, for every **New** in the list. Tell the maker that **New** is also on the form, subgrids and associated views, and that hiding is not security. With another way to open the page, send `entityName`: without a table or a record, `Back()` does not close the dialog.
 
 ## Command Actions
 

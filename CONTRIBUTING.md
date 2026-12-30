@@ -59,6 +59,7 @@ A template is an exported page, so change it in Power Apps Studio and not in the
 1. Import the unmanaged solution in a development environment, change the page, publish it and export the solution.
 2. Replace the `.msapp` in `page-templates/solution/src/CanvasApps`.
 3. Update the texts of the template in `page-templates` and run `npm run write:skill`. A test checks that they match the page.
-4. Does `Properties.json` in the `.msapp` contain the address of your environment? Replace it with `contoso.crm.dynamics.com`. A test checks this.
+4. Is the list in `References/NamedValues.json` of the `.msapp` not empty? It has the names of the pages in your environment. Replace the list with `[]`.
+5. Does `Properties.json` in the `.msapp` contain the address of your environment? Replace it with `contoso.crm.dynamics.com`. A test checks this.
 
 A template that uses a control also needs a line in `MissingDependencies` of the solution.

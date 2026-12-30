@@ -105,6 +105,7 @@ Ready-made custom pages with the look of a model-driven app. You make a copy wit
 | ------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | [**Approval**](docs/page-templates.md#approval)                           | Approve or reject a record. The page saves the decision itself          |
 | [**Approval with answer**](docs/page-templates.md#approval-with-answer)   | Approve or reject from your own custom page. Your page gets the answer  |
+| [**Steps**](docs/page-template-steps.md)                                  | Create a record in a few short steps, also with order lines             |
 
 See the [Page Templates guide](docs/page-templates.md).
 

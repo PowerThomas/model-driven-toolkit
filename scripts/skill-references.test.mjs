@@ -86,6 +86,16 @@ test('the skill has the same templates as the repository', () => {
     readFileSync('page-templates/approval-with-answer/3-open-button.yaml', 'utf8'),
     OUTDATED,
   );
+  assert.equal(
+    readFileSync('skills/model-driven-toolkit/references/steps-formulas.txt', 'utf8'),
+    readFileSync('page-templates/steps/1-formulas.txt', 'utf8'),
+    OUTDATED,
+  );
+  assert.equal(
+    readFileSync('skills/model-driven-toolkit/references/steps-screen.yaml', 'utf8'),
+    readFileSync('page-templates/steps/2-screen.yaml', 'utf8'),
+    OUTDATED,
+  );
 });
 
 test('the names that the skill explains exist in the template', () => {
@@ -128,6 +138,48 @@ test('the names that the skill explains exist in the template', () => {
       'pcfApproval:',
     ),
     `Update SKILL.md after a change in ${answer}.`,
+  );
+});
+
+test('the steps, checks and fields of the template Steps belong together', () => {
+  const formulas = readFileSync('page-templates/steps/1-formulas.txt', 'utf8');
+  const screen = readFileSync('page-templates/steps/2-screen.yaml', 'utf8');
+  const found = (text, pattern) => new Set([...text.matchAll(pattern)].map((match) => match[1]));
+  const steps = found(formulas, /Step: "(\w+)", Title:/g);
+  assert.ok(steps.size > 1);
+  assert.deepEqual(found(screen, /CurrentStep = "(\w+)"/g), steps);
+  assert.deepEqual(found(formulas, /Step: "(\w+)"/g), steps);
+  const messages = found(screen, /ProblemWith\("(\w+)"\)/g);
+  for (const field of found(formulas, /Field: "(\w+)"/g)) {
+    assert.ok(messages.has(field), `The check on ${field} has no message on the screen.`);
+  }
+});
+
+test('the names in the guide and the skill exist in the template Steps', () => {
+  const formulas = readFileSync('page-templates/steps/1-formulas.txt', 'utf8');
+  const screen = readFileSync('page-templates/steps/2-screen.yaml', 'utf8');
+  const texts = [
+    readFileSync('skills/model-driven-toolkit/SKILL.md', 'utf8'),
+    readFileSync('docs/page-template-steps.md', 'utf8'),
+  ];
+  const inFormulas = ['WizardSteps', 'Checks', 'SummaryDetails', 'OrderLines', 'SaveAll'];
+  const onScreen = ['conContent'];
+  for (const text of texts) {
+    for (const name of [...inFormulas, ...onScreen]) {
+      assert.ok(text.includes(name), `A guide no longer explains ${name}. Update this test.`);
+    }
+  }
+  assert.deepEqual(
+    inFormulas.filter(
+      (name) =>
+        !formulas.includes(`
+${name}`),
+    ),
+    [],
+  );
+  assert.deepEqual(
+    onScreen.filter((name) => !screen.includes(`- ${name}:`)),
+    [],
   );
 });
 

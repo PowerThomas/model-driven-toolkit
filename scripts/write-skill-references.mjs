@@ -68,3 +68,11 @@ copyFileSync(
   'page-templates/approval-with-answer/3-open-button.yaml',
   'skills/model-driven-toolkit/references/approval-with-answer-open-button.yaml',
 );
+copyFileSync(
+  'page-templates/steps/1-formulas.txt',
+  'skills/model-driven-toolkit/references/steps-formulas.txt',
+);
+copyFileSync(
+  'page-templates/steps/2-screen.yaml',
+  'skills/model-driven-toolkit/references/steps-screen.yaml',
+);
