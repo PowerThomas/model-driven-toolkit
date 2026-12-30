@@ -70,15 +70,15 @@ li > svg {
   clip-path: inset(50%);
 }
 
-/* On a narrow form only the current step has its name. */
+/* On a narrow form only the current step shows its name. A screen reader still reads all names. */
 @media (max-width: 480px) {
   .name {
-    visibility: hidden;
+    opacity: 0;
   }
 
   .current .name,
   .outside .name {
     overflow: visible;
-    visibility: visible;
+    opacity: 1;
   }
 }

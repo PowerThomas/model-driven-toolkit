@@ -138,7 +138,7 @@ Tell the maker:
 
 ## Form Blocks
 
-Read [references/form-blocks.md](references/form-blocks.md) for the blocks and their parameter. This module is a preview too. Check that the web resource of the block, such as `mdt_/messagebar.html`, is in the environment.
+Read [references/form-blocks.md](references/form-blocks.md) for the blocks and their parameter. Check that the web resource of the block, such as `mdt_/messagebar.html`, is in the environment.
 
 - A block is an HTML web resource on the form. Everything is in **Custom parameter data**. Do not add a script or an event handler.
 - Put a block that belongs to the whole form in its own section without a label, at the top of the first tab. A block is only visible on its own tab. Put a message about a subgrid in the section of that subgrid.
@@ -176,7 +176,7 @@ Check it in the published app: a new record, the first save, and a change of the
 
 ## Form Controls
 
-Read [references/form-controls.md](references/form-controls.md) for the controls and their settings. This module is a preview too. Check that the control, such as `mdt_ModelDrivenToolkit.ChoiceButtons`, is in the environment.
+Read [references/form-controls.md](references/form-controls.md) for the controls and their settings. Check that the control, such as `mdt_ModelDrivenToolkit.ChoiceButtons`, is in the environment.
 
 - Choice Buttons is for choice and choices columns with a few options. Keep the standard field for more than about seven options.
 - The names, the order and the colors of the options come from the column. Do not put them anywhere else.
@@ -207,7 +207,7 @@ The values are `horizontal` or `vertical`, `fit` or `full`, and `choice` or `the
 
 ## Page Templates
 
-There are three templates: **Approval**, [**Approval with answer**](#approval-with-answer) and [**Steps**](#steps). A maker gets one with **Save as** from the solution `ModelDrivenToolkitPageTemplates`. Never change the template itself, only the copy. This module is a preview too.
+There are three templates: **Approval**, [**Approval with answer**](#approval-with-answer) and [**Steps**](#steps). A maker gets one with **Save as** from the solution `ModelDrivenToolkitPageTemplates`. Never change the template itself, only the copy. This module is still a preview.
 
 ### Approval
 

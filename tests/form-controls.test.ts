@@ -109,17 +109,18 @@ test('with the full width, the columns are equal and fit the longest text', () =
 
 test('a screen reader hears radio buttons for one choice and toggles for several', () => {
   const single = markup({});
-  assert.match(single, /role="radiogroup" aria-label="Priority"/);
+  assert.match(single, /role="radiogroup" aria-required="false" aria-label="Priority"/);
   assert.equal(single.match(/role="radio"/g)?.length, 2);
   assert.equal(single.match(/aria-checked="true"/g)?.length, 1);
   assert.equal(single.match(/tabindex="0"/gi)?.length, 1);
+  assert.match(markup({ isRequired: true }), /aria-required="true"/);
   const several = markup({ isMultiple: true });
   assert.match(several, /role="group"/);
   assert.equal(several.match(/aria-pressed="true"/g)?.length, 1);
 });
 
 test('a column that the user may not read does not look empty', () => {
-  assert.equal(markup({ isHidden: true }), '<span aria-label="Priority">***</span>');
+  assert.equal(markup({ isHidden: true }), '<span role="group" aria-label="Priority">***</span>');
 });
 
 test('a locked column cannot be changed', () => {

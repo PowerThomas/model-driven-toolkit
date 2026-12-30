@@ -164,13 +164,19 @@ export function Buttons(props: ButtonsProps) {
   const isGrid = isFullWidth && !isVertical;
 
   if (isHidden) {
-    return <span aria-label={label}>***</span>;
+    return (
+      <span role="group" aria-label={label}>
+        ***
+      </span>
+    );
   }
 
   return (
     <div
       ref={group}
-      role={isMultiple ? 'group' : 'radiogroup'}
+      {...(isMultiple
+        ? { role: 'group' }
+        : { role: 'radiogroup', 'aria-required': props.isRequired })}
       aria-label={label}
       className={mergeClasses(
         styles.group,

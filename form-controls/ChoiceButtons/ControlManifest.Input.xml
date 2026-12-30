@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest>
-  <control namespace="ModelDrivenToolkit" constructor="ChoiceButtons" version="0.1.2" display-name-key="Control" description-key="Control_Desc" control-type="virtual">
+  <control namespace="ModelDrivenToolkit" constructor="ChoiceButtons" version="1.0.0" display-name-key="Control" description-key="Control_Desc" control-type="virtual">
     <external-service-usage enabled="false" />
     <type-group name="ChoiceTypes">
       <type>OptionSet</type>
