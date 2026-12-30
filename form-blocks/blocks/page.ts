@@ -3,10 +3,13 @@ import { HostForm } from '../../core/host/host-form';
 import { surroundingForm, surroundingSettings } from '../../core/host/platform-access';
 import { readTheme } from '../theme';
 
-const WAIT = 100;
-const ATTEMPTS = 30;
+/** In milliseconds. A form is usually there at once, but the first one of the day can take long. */
+const LOOKS = [
+  { wait: 100, times: 30 },
+  { wait: 500, times: 114 },
+];
 
-const pause = () => new Promise((resolve) => setTimeout(resolve, WAIT));
+const pause = (wait: number) => new Promise((resolve) => setTimeout(resolve, wait));
 
 const values = new Map(
   [...new URLSearchParams(location.search)].map(([name, value]) => [name.toLowerCase(), value]),
@@ -29,15 +32,23 @@ export const messageOf = (error: unknown): string =>
 export const language = (): string =>
   String(surroundingSettings()?.userSettings.languageId ?? parameter('userlcid'));
 
-/** The form around the block. It can be ready a little later than the block. */
-export async function formAround(): Promise<HostForm | undefined> {
+/**
+ * The form around the block. It can be ready later than the block, so this looks for one minute.
+ * After three seconds it also calls whenLate, and then it looks less often.
+ */
+export async function formAround(whenLate?: () => void): Promise<HostForm | undefined> {
   const table = parameter('typename');
-  for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
-    const form = surroundingForm();
-    if (form && (!table || form.data.entity.getEntityName() === table)) {
-      return form;
+  for (const [phase, { wait, times }] of LOOKS.entries()) {
+    if (phase > 0) {
+      whenLate?.();
     }
-    await pause();
+    for (let attempt = 0; attempt < times; attempt++) {
+      const form = surroundingForm();
+      if (form && (!table || form.data.entity.getEntityName() === table)) {
+        return form;
+      }
+      await pause(wait);
+    }
   }
   return undefined;
 }

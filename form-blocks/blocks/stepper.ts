@@ -54,12 +54,17 @@ function show({ steps, current: place, outside: other }: StepList): void {
   document.body.replaceChildren(list);
 }
 
+/** The form designer has no form around the block. An existing record is never in the designer. */
+function showExample(): void {
+  if (!parameter('id')) {
+    show({ steps: ['Step 1', 'Step 2', 'Step 3'], current: 1 });
+  }
+}
+
 async function start(): Promise<void> {
   const { column: name, values } = readStepSettings(parameter('data'));
-  const form = await formAround();
+  const form = await formAround(showExample);
   if (!form) {
-    // The form designer has no record, so it shows an example.
-    show({ steps: ['Step 1', 'Step 2', 'Step 3'], current: 1 });
     return;
   }
   const column = choiceColumn(form, name);
