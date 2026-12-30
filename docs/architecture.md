@@ -160,19 +160,22 @@ Results for 2.0.0, published app, desktop browser, 2026-12-29. A local build of 
 
 Not tested for 2.0.0: downloading with File Saver, and deleting the old solution. The code of the controls did not change.
 
-Results for 2.1.0, published app, desktop browser, 2026-12-30. A local build of the same code with version 2.0.901:
+Results for 2.1.0, published app, desktop browser, 2026-12-30. A local build of the same code with versions 2.0.901 and 2.0.902:
 
 - [x] Studio updates the existing controls and shows the new properties of Record Picker.
 - [x] `Filter` on one table and on two tables with their own conditions, also in the advanced lookup window.
 - [x] Several values, `<>` with the ID of a row, `me`, and a filter of two lines from the maker guide in Studio.
+- [x] Four tables at the same time with `contains`, `starts with`, a choices column and a number, and with dates, `is empty` and `is not empty`.
+- [x] `%` and `_` in a text are normal characters.
 - [x] `SearchText`: the window opens with the results.
-- [x] A wrong column, a wrong choice and an empty value: `INVALID_REQUEST` with the line and the fix, and no window opens.
+- [x] A wrong column, a wrong choice, a wrong comparison, a wrong date and an empty value: `INVALID_REQUEST` with the line and the fix, and no window opens.
 - [x] Without a filter, the picker works as before.
 
 Not confirmed for 2.1.0: `HideRecentRecords`. The lookup window showed no recent records in the test environment, with and without this property.
 
 ### Findings
 
+- **Filters.** Found for 2.1.0: `ne` in FetchXML also returns rows where the column is empty. There is no operator for "not on this date", so Record Picker builds it from three conditions. `begins-with` also reads `%` as any text, so text is always escaped.
 - **Publisher.** Found for 2.0.0: Dataverse refuses to change the publisher of an installed managed solution, and refuses a control whose name another publisher already uses, whatever the prefix. So the publisher, the prefix and the names are final after the first release.
 - **Leftover dependency.** Found for 2.0.0: after deleting all code components from a page and publishing it, Dataverse still reported the page as dependent on the old solution. The dependency went away after publishing the page with another code component on it.
 - **Equal version numbers.** Found for 1.1.0: importing a solution does not replace a control whose version number is already installed. A development environment with a pre-release Page Dialog 1.1.0 kept that build after importing the 1.1.0 release, so Dialog Result found no link ID and stayed unavailable. Give every build that is imported somewhere its own control version.

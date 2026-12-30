@@ -218,6 +218,15 @@ function lookupHost() {
     ['contact.parentcustomerid', { AttributeTypeName: 'customer' }],
     ['contact.contactid', { AttributeTypeName: 'uniqueidentifier' }],
     ['contact.birthdate', { AttributeTypeName: 'datetime' }],
+    ['contact.photo', { AttributeTypeName: 'image' }],
+    ['contact.creditlimit', { AttributeTypeName: 'money' }],
+    [
+      'contact.skills',
+      {
+        AttributeTypeName: 'multiselectpicklist',
+        OptionSet: { 1: { text: 'Fluent', value: 1 }, 2: { text: 'Power Fx', value: 2 } },
+      },
+    ],
     [
       'contact.statecode',
       { AttributeTypeName: 'state', OptionSet: { 0: { text: 'Active', value: 0 } } },
@@ -302,12 +311,78 @@ test('search text and hidden recent records work without a filter', async () => 
   ]);
 });
 
+/** The day in the way of Dataverse, some days from today. */
+function dayFromToday(days: number): string {
+  const day = new Date();
+  day.setDate(day.getDate() + days);
+  const parts = [day.getFullYear(), day.getMonth() + 1, day.getDate()];
+  return parts.map((part) => String(part).padStart(2, '0')).join('-');
+}
+
+const one = (column: string, operator: string, value?: string) =>
+  `<condition attribute="${column}" operator="${operator}"${value === undefined ? '' : ` value="${value}"`} />`;
+
+const any = (...conditions: string[]) => `<filter type="or">${conditions.join('')}</filter>`;
+
+const COMPARISONS: [string, string][] = [
+  ['account.name contains 50%_[x]', any(one('name', 'like', '%50[%][_][[]x]%'))],
+  ['account.name STARTS WITH A; B', any(one('name', 'like', 'A%'), one('name', 'like', 'B%'))],
+  ['account.name = me', any(one('name', 'eq', 'me'))],
+  ['account.name is empty', one('name', 'null')],
+  ['contact.photo IS  NOT EMPTY // Has a photo', one('photo', 'not-null')],
+  ['contact.creditlimit>=1250.50', any(one('creditlimit', 'ge', '1250.50'))],
+  ['contact.creditlimit > -5', any(one('creditlimit', 'gt', '-5'))],
+  ['contact.creditlimit < 5', any(one('creditlimit', 'lt', '5'))],
+  ['contact.creditlimit <= 5', any(one('creditlimit', 'le', '5'))],
+  ['contact.birthdate = 2026-12-31', any(one('birthdate', 'on', '2026-12-31'))],
+  ['contact.birthdate > 2026-12-31', any(one('birthdate', 'on-or-after', '2027-01-01'))],
+  ['contact.birthdate < 2027-01-01', any(one('birthdate', 'on-or-before', '2026-12-31'))],
+  ['contact.birthdate >= today - 30', any(one('birthdate', 'on-or-after', dayFromToday(-30)))],
+  ['contact.birthdate <= today', any(one('birthdate', 'on-or-before', dayFromToday(0)))],
+  [
+    'contact.birthdate <> 2026-12-31',
+    `<filter type="and">${any(
+      one('birthdate', 'on-or-before', '2026-12-30'),
+      one('birthdate', 'on-or-after', '2027-01-01'),
+      one('birthdate', 'null'),
+    )}</filter>`,
+  ],
+  [
+    'contact.skills = 1; 2',
+    '<condition attribute="skills" operator="contain-values"><value>1</value><value>2</value></condition>',
+  ],
+  [
+    'contact.skills <> 2',
+    '<condition attribute="skills" operator="not-contain-values"><value>2</value></condition>',
+  ],
+];
+
+test('every comparison gives the right condition', async () => {
+  const { calls, host } = lookupHost();
+  for (const [index, [Filter, xml]] of COMPARISONS.entries()) {
+    await host.update({ RequestId: String(index), Filter });
+    assert.equal(host.outputs().ErrorMessage, '', Filter);
+    const [call] = calls.slice(-1);
+    const [{ filterXml }] = call.filters as { filterXml: string }[];
+    assert.equal(filterXml, `<filter type="and">${xml}</filter>`, Filter);
+  }
+});
+
 const FILTER_MISTAKES: [string, RegExp][] = [
-  ['contact.statecode', /^Filter, "contact.statecode": write a column, = or <>, and a value/],
+  ['contact.statecode', /^Filter, "contact.statecode": write a column, a comparison and a value/],
+  ['= 1', /write a column/],
+  ['account.name containsA', /write a column/],
+  ['account.name > A', /">" does not work for the text column "account.name". Use =, <>, contains/],
+  ['contact.creditlimit contains 1', /"contains" does not work for the number column/],
+  ['contact.creditlimit > 1; 2', /">" needs one value/],
+  ['contact.creditlimit > 1000,5', /"1000,5" is not a number.*"en-US"/],
+  ['contact.birthdate = 31-12-2026', /is not a date.*"yyyy-mm-dd"/],
+  ['contact.birthdate = 2026-02-31', /is not a date/],
+  ['contact.skills = 9', /"9" is not a choice.*"1 \/\/ Fluent"/],
   ['contact.parentcustomerid = ', /value is empty.*If and IsBlank/],
   ['statecode = 0', /"contact\.statecode". The tables of this lookup are contact, account/],
   ['contact.nope = 1', /table "contact" has no column "nope"/],
-  ['contact.birthdate = 1', /type that does not work here/],
+  ['contact.photo = 1', /type that a filter cannot use/],
   ['contact.statecode = 7', /"7" is not a choice.*"0 \/\/ Active"/],
   ['contact.parentcustomerid = Contoso', /needs the ID of a row, so "Contoso" does not work/],
 ];
@@ -319,6 +394,21 @@ test('a mistake in a filter never opens the window and names the line', async ()
     assert.equal(host.outputs().ErrorCode, 'INVALID_REQUEST', Filter);
     assert.match(host.outputs().ErrorMessage, message);
   }
+  assert.equal(calls.length, 0);
+});
+
+test('an unknown table is a mistake in the settings', async () => {
+  const { calls, host } = lookupHost();
+  setClientApi({
+    Utility: {
+      lookupObjects: (options: Record<string, unknown>) => {
+        calls.push(options);
+      },
+      getEntityMetadata: () => Promise.reject(new Error('not found')),
+    },
+  });
+  await host.update({ RequestId: 'one', Tables: 'contat', Filter: 'statecode = 0' });
+  assert.match(host.outputs().ErrorMessage, /cannot read the columns of the table "contat"/);
   assert.equal(calls.length, 0);
 });
 

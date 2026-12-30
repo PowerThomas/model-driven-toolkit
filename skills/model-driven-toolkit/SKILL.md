@@ -297,7 +297,16 @@ Read [references/controls.md](references/controls.md) for the properties, output
   contoso_role = 100000001; 100000002 // Lawyer, Notary"
   ```
 
-  Use `=` or `<>`, logical names, numbers for choices, IDs for lookups and `me` for the current user. Put a semicolon between values, and always add a note with the label of a choice. With several tables, write `contact.statecode`. An empty value is a mistake, so leave that line out with `If(IsBlank(...))`. Dates and choices with several values need a view with `DefaultViewId`.
+  | Type of column | Comparisons | Value |
+  | --- | --- | --- |
+  | Text | `=`, `<>`, `contains`, `starts with` | Text. A semicolon starts a new value |
+  | Number | `=`, `<>`, `>`, `>=`, `<`, `<=` | `1250.50`. From Power Fx: `Text(x, "0.00", "en-US")` |
+  | Date | `=`, `<>`, `>`, `>=`, `<`, `<=` | `today`, `today - 30`, `2027-01-31`. From Power Fx: `Text(x, "yyyy-mm-dd")` |
+  | Choice, yes/no | `=`, `<>` | The number, with a note for the label |
+  | Lookup | `=`, `<>` | The ID of a row, or `me` for the current user |
+  | All types | `is empty`, `is not empty` | None |
+
+  Put a semicolon between several values of `=`, `<>`, `contains` and `starts with`; one match is enough. With several tables, write `contact.statecode`. An empty value is a mistake, so leave that line out with `If(IsBlank(...))`. `<>` also gives records where the column is empty. FetchXML, OData and "or" between columns do not work here: use a view with `DefaultViewId`.
 - Busy Overlay has no request ID. It follows `IsBusy`.
 - Test in the published model-driven app. The controls need the app around the page.
 

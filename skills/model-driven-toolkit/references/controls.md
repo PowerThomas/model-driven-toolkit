@@ -15,7 +15,7 @@ Control name: `ModelDrivenToolkit.RecordPicker`
 | `DefaultViewId` | no | Optional GUID of the first view. |  |
 | `ViewIds` | no | Optional view GUIDs separated by semicolons. |  |
 | `AllowMultiple` | no | Lets the user select more than one record. |  |
-| `Filter` | no | Optional. One condition on every line, for example statecode = 0. With several tables: contact.statecode = 0. |  |
+| `Filter` | no | Optional. One condition on every line, for example statecode = 0 or name contains Contoso. With several tables: contact.statecode = 0. |  |
 | `SearchText` | no | Optional. The window opens with this text in the search box. |  |
 | `HideRecentRecords` | no | Hides the records that the user opened last. A filter always hides them. |  |
 

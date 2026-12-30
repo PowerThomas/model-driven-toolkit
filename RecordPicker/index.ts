@@ -1,4 +1,4 @@
-import { LookupExtras, LookupOptions, Platform } from '../core/host/platform';
+import { LookupOptions, Platform } from '../core/host/platform';
 import { guid, list, logicalName, plainId, text } from '../core/inputs';
 import { invalid, unavailable } from '../core/operation-error';
 import { RequestControl } from '../core/request-control';
@@ -34,28 +34,32 @@ function buildLookup(inputs: IInputs) {
   };
 }
 
+interface Extras {
+  lines: FilterLine[];
+  searchText: string | undefined;
+  hideRecent: boolean;
+}
+
 /** A recent record can be one that the filter leaves out, so a filter also hides the recent records. */
-async function buildExtras(
-  lines: FilterLine[],
-  searchText: string | undefined,
-  hideRecent: boolean,
-): Promise<LookupExtras | undefined> {
-  if (lines.length === 0 && !searchText && !hideRecent) {
-    return undefined;
+async function openWithExtras(
+  platform: Platform,
+  options: LookupOptions,
+  { lines, searchText, hideRecent }: Extras,
+) {
+  if (!platform.lookupWithExtras) {
+    throw unavailable('A lookup window with Filter, SearchText or HideRecentRecords');
   }
-  return {
+  return platform.lookupWithExtras({
+    ...options,
     ...(lines.length > 0 && { filters: await toFilters(lines) }),
     ...(searchText && { searchText }),
     disableMru: hideRecent || lines.length > 0,
-  };
+  });
 }
 
-function openLookup(platform: Platform, options: LookupOptions, extras: LookupExtras | undefined) {
-  if (extras) {
-    if (!platform.lookupWithExtras) {
-      throw unavailable('A lookup window with Filter, SearchText or HideRecentRecords');
-    }
-    return platform.lookupWithExtras({ ...options, ...extras });
+function openLookup(platform: Platform, options: LookupOptions, extras: Extras) {
+  if (extras.lines.length > 0 || extras.searchText || extras.hideRecent) {
+    return openWithExtras(platform, options, extras);
   }
   if (!platform.lookupObjects) {
     throw unavailable('The lookup window');
@@ -74,12 +78,11 @@ export class RecordPicker extends RequestControl<IInputs, typeof NO_SELECTION> {
 
   protected async execute(inputs: IInputs, platform: Platform) {
     const options = buildLookup(inputs);
-    const lines = readFilter(inputs.Filter.raw, options.entityTypes);
-    const extras = await buildExtras(
-      lines,
-      text(inputs.SearchText.raw),
-      inputs.HideRecentRecords.raw,
-    );
+    const extras = {
+      lines: readFilter(inputs.Filter.raw, options.entityTypes),
+      searchText: text(inputs.SearchText.raw),
+      hideRecent: inputs.HideRecentRecords.raw,
+    };
     const records = (await openLookup(platform, options, extras)) ?? [];
     const ids = records.map((record) => plainId(record.id));
     const [first] = records;

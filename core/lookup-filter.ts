@@ -2,7 +2,7 @@
 import { TableColumn } from './host/platform-access';
 import { SettingError } from './parameters';
 
-type Kind = 'choice' | 'yes/no' | 'lookup' | 'text' | 'number';
+export type Kind = 'choice' | 'yes/no' | 'lookup' | 'text' | 'number';
 
 /** The names that a table uses for the type of a column, and the names that a form uses. */
 const KINDS = new Map<string, Kind>([
@@ -27,15 +27,19 @@ const KINDS = new Map<string, Kind>([
 
 export const kindOf = (type: string) => KINDS.get(type.toLowerCase());
 
-/** The column of the table that the lookup shows, as "contact.contoso_role". */
-export function kindInTable(name: string, column: TableColumn | null): Kind {
+/** The name is the column of the table that the lookup shows, as "contact.contoso_role". */
+export function existingColumn(name: string, column: TableColumn | null): TableColumn {
   if (column === null) {
     const [table, columnName] = name.split('.');
     throw new SettingError(
       `the table "${table}" has no column "${columnName}". Look up the logical name of the column in the table "${table}".`,
     );
   }
-  const kind = kindOf(column.AttributeTypeName);
+  return column;
+}
+
+export function kindInTable(name: string, column: TableColumn | null): Kind {
+  const kind = kindOf(existingColumn(name, column).AttributeTypeName);
   if (!kind) {
     throw new SettingError(
       `the column "${name}" has a type that does not work here. Use a choice, yes/no, lookup, text or number column.`,
@@ -44,7 +48,7 @@ export function kindInTable(name: string, column: TableColumn | null): Kind {
   return kind;
 }
 
-function checkOption(name: string, value: string, options: TableColumn['OptionSet']): void {
+export function checkOption(name: string, value: string, options: TableColumn['OptionSet']): void {
   const known = Object.values(options ?? {});
   if (known.length === 0 || known.some((option) => String(option.value) === value)) {
     return;
@@ -108,7 +112,10 @@ export function lookupTarget(tables: readonly string[], name = ''): LookupTarget
 const escaped = (text: string) =>
   text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 
+export const conditionXml = (column: string, operator: string, value?: string) =>
+  `<condition attribute="${column}" operator="${operator}"${value === undefined ? '' : ` value="${escaped(value)}"`} />`;
+
 export const conditionFor = (column: string, value: string, operator: 'eq' | 'ne' = 'eq') =>
   value === 'me'
-    ? `<condition attribute="${column}" operator="${operator}-userid" />`
-    : `<condition attribute="${column}" operator="${operator}" value="${escaped(value)}" />`;
+    ? conditionXml(column, `${operator}-userid`)
+    : conditionXml(column, operator, value);

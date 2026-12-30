@@ -179,7 +179,7 @@ If(
 
 ### Offer only some records
 
-Write one condition on every line of `Filter`: a column of the table, `=` or `<>`, and a value. A record must fit every line.
+Write one condition on every line of `Filter`: a column of the table, a comparison and a value. A record must fit every line.
 
 Only the active contacts of the customer that the user chose before:
 
@@ -188,17 +188,33 @@ $"parentcustomerid = {pcfCustomerPicker.SelectedId}
 statecode = 0 // Active"
 ```
 
-| You want                       | Write                                                                   |
-| ------------------------------ | ----------------------------------------------------------------------- |
-| One of several values          | `"contoso_role = 100000001; 100000002 // Lawyer, Notary"`               |
-| Not this value                 | `"contoso_role <> 100000003 // Supplier"`                               |
-| Rows of the current user       | `"ownerid = me"`                                                        |
-| Several tables                 | The table and a point in front: `"contact.statecode = 0"`. A table without a condition shows all its records |
+| You want | Write | Works for |
+| --- | --- | --- |
+| This value | `"statecode = 0 // Active"` | All types |
+| One of several values | `"contoso_role = 100000001; 100000002 // Lawyer, Notary"` | All types |
+| Not this value | `"contoso_role <> 100000003 // Supplier"` | All types |
+| More or less | `"revenue >= 100000"`, also `>`, `<` and `<=` | Numbers and dates |
+| A part of the text | `"name contains Contoso"` | Text |
+| The start of the text | `"name starts with A"` | Text |
+| Empty or filled in | `"emailaddress1 is empty"`, `"emailaddress1 is not empty"` | All types |
+| The last 30 days | `"createdon >= today - 30"` | Dates |
+| Records of the current user | `"ownerid = me"` | Lookups |
 
-- Use the **logical name** of the column, in lower case. You find it in the properties of the column.
-- For a choice, use its number. For yes/no, use 1 and 0. For a lookup, use the ID of the row.
-- Everything after a space and `//` is a note.
-- Choice, yes/no, lookup, text and number columns work. Dates and choices with several values do not. Use a view with `DefaultViewId` for those.
+With several tables, put the table and a point in front: `"contact.statecode = 0"`. A table without a condition shows all its records.
+
+How to write the value:
+
+- **Column:** the logical name, in lower case. You find it in the properties of the column.
+- **Choice:** the number. For yes/no, use 1 and 0. For a choice with several values, one match is enough.
+- **Lookup:** the ID of the row.
+- **Number:** with a point, such as `1250.50`. From Power Fx: `Text(ctxAmount, "0.00", "en-US")`.
+- **Date:** `today`, `today + 7` or `2027-01-31`. From Power Fx: `Text(ctxDate, "yyyy-mm-dd")`. The time of a record does not matter.
+- **Text:** capitals do not matter. A semicolon always starts a new value.
+- **Note:** everything after a space and `//`.
+
+Good to know:
+
+- `<>` also gives the records where the column is empty. Add a line with `is not empty` to leave them out.
 - Is a value possibly empty? Then leave the line out, because an empty value is a mistake:
 
   ```powerfx
@@ -206,6 +222,7 @@ statecode = 0 // Active"
   ```
 
 - A mistake never opens the window without the filter. `Status` becomes `Failed`, and `ErrorMessage` names the line and tells you how to fix it.
+- You cannot combine different columns with "or". Use a view with `DefaultViewId` for that. Do you miss something? [Tell us](https://github.com/PowerThomas/model-driven-toolkit/issues).
 - A filter helps the user to choose. It is not security: use security roles to protect records.
 
 ## Side Pane Manager
