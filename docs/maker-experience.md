@@ -151,8 +151,8 @@ Opens the app's own lookup window, for one or more tables.
 | `RequestId`     | A variable, for example `ctxPick`                                            |
 | `Tables`        | Required. One or more logical names: `"account"` or `"account;contact"`      |
 | `DefaultTable`  | Optional. The table shown first                                              |
-| `DefaultViewId` | Optional. GUID of the view shown first                                       |
-| `ViewIds`       | Optional. GUIDs of the available views, separated by semicolons              |
+| `DefaultViewId` | Optional. GUID of the view shown first, see [below](#use-a-view)              |
+| `ViewIds`       | Optional. GUIDs of the views that the user can choose, separated by semicolons |
 | `AllowMultiple` | `true` to select several records. Default: `false`                           |
 | `Filter`        | Optional. Offer only some records, see [below](#offer-only-some-records)     |
 | `SearchText`    | Optional. The window opens with this text in the search box                  |
@@ -176,6 +176,22 @@ If(
 **Several records.** `Split(pcfCustomerPicker.SelectedIds, ";")` gives a table with one ID per row.
 
 **Watch out:** `OnCompleted` also runs when the user cancels. Always check `SelectedCount`.
+
+### Use a view
+
+`DefaultViewId` decides which records the user sees first, also in the short list. `ViewIds` decides which views the user can choose under **Advanced**. Fill in the GUID, and add the name as a note:
+
+```powerfx
+"00000000-0000-0000-00aa-000010001002 // Active Accounts"
+```
+
+To find the GUID, open the view in the app. Copy the part after `viewid=` in the address of the browser. Only system views work, not personal views.
+
+The GUID is the same in every language. It is also the same in test and production when the view gets there with your solution. Did somebody make the view or the table by hand in the other environment? Then the GUID is different there, and `ErrorMessage` tells you that the view does not exist.
+
+You cannot use `'Accounts (Views)'.'Active Accounts'` here. Power Apps only gives the name of the view, and that name can be different for a user with another language.
+
+With a view and a `Filter`, a record must fit both. So put a complicated condition, such as "or" between columns, in the view, and the values of the moment in `Filter`.
 
 ### Offer only some records
 
@@ -222,7 +238,7 @@ Good to know:
   ```
 
 - A mistake never opens the window without the filter. `Status` becomes `Failed`, and `ErrorMessage` names the line and tells you how to fix it.
-- You cannot combine different columns with "or". Use a view with `DefaultViewId` for that. Do you miss something? [Tell us](https://github.com/PowerThomas/model-driven-toolkit/issues).
+- You cannot combine different columns with "or". [Use a view](#use-a-view) for that. Do you miss something? [Tell us](https://github.com/PowerThomas/model-driven-toolkit/issues).
 - A filter helps the user to choose. It is not security: use security roles to protect records.
 
 ## Side Pane Manager

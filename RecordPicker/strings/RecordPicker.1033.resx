@@ -40,13 +40,13 @@
     <value>Default view ID</value>
   </data>
   <data name="DefaultViewId_Desc" xml:space="preserve">
-    <value>Optional GUID of the first view.</value>
+    <value>Optional GUID of the first view. You can add its name as a note after a space and //.</value>
   </data>
   <data name="ViewIds" xml:space="preserve">
     <value>View IDs</value>
   </data>
   <data name="ViewIds_Desc" xml:space="preserve">
-    <value>Optional view GUIDs separated by semicolons.</value>
+    <value>Optional view GUIDs separated by semicolons. You can add a name as a note after a space and //.</value>
   </data>
   <data name="AllowMultiple" xml:space="preserve">
     <value>Allow multiple</value>

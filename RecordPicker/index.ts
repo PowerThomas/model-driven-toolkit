@@ -1,9 +1,10 @@
 import { LookupOptions, Platform } from '../core/host/platform';
-import { guid, list, logicalName, plainId, text } from '../core/inputs';
+import { list, logicalName, plainId, text } from '../core/inputs';
 import { invalid, unavailable } from '../core/operation-error';
 import { RequestControl } from '../core/request-control';
 import { FilterLine, readFilter, toFilters } from './filter';
 import { IInputs } from './generated/ManifestTypes';
+import { checkViews, viewIds } from './views';
 
 const NO_SELECTION = {
   SelectedCount: 0,
@@ -23,14 +24,14 @@ function buildLookup(inputs: IInputs) {
     logicalName(table, 'Tables');
   }
   const defaultEntityType = logicalName(inputs.DefaultTable.raw, 'DefaultTable');
-  const defaultViewId = guid(inputs.DefaultViewId.raw, 'DefaultViewId');
-  const viewIds = list(inputs.ViewIds.raw).map((id) => guid(id, 'ViewIds') ?? '');
+  const [defaultViewId] = viewIds(inputs.DefaultViewId.raw, 'DefaultViewId');
+  const views = viewIds(inputs.ViewIds.raw, 'ViewIds');
   return {
     allowMultiSelect: inputs.AllowMultiple.raw,
     entityTypes,
     ...(defaultEntityType && { defaultEntityType }),
     ...(defaultViewId && { defaultViewId }),
-    ...(viewIds.length > 0 && { viewIds }),
+    ...(views.length > 0 && { viewIds: views }),
   };
 }
 
@@ -83,6 +84,8 @@ export class RecordPicker extends RequestControl<IInputs, typeof NO_SELECTION> {
       searchText: text(inputs.SearchText.raw),
       hideRecent: inputs.HideRecentRecords.raw,
     };
+    const { defaultViewId = [], viewIds: views = [] } = options;
+    await checkViews([defaultViewId, views].flat(), options.entityTypes);
     const records = (await openLookup(platform, options, extras)) ?? [];
     const ids = records.map((record) => plainId(record.id));
     const [first] = records;

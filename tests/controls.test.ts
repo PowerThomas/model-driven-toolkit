@@ -233,16 +233,15 @@ function lookupHost() {
     ],
     ['account.name', { AttributeTypeName: 'string' }],
   ]);
-  setClientApi({
-    Utility: {
-      lookupObjects: (options: Record<string, unknown>) => {
-        calls.push(options);
-        return Promise.resolve([]);
-      },
-      getEntityMetadata: (table: string) =>
-        Promise.resolve({ Attributes: { get: (name: string) => columns.get(`${table}.${name}`) } }),
+  const utility = {
+    lookupObjects: (options: Record<string, unknown>) => {
+      calls.push(options);
+      return Promise.resolve([]);
     },
-  });
+    getEntityMetadata: (table: string) =>
+      Promise.resolve({ Attributes: { get: (name: string) => columns.get(`${table}.${name}`) } }),
+  };
+  setClientApi({ Utility: utility });
   const inputs = {
     RequestId: '',
     Tables: 'contact;account',
@@ -259,7 +258,7 @@ function lookupHost() {
       throw new Error('the PCF method does not document filters');
     },
   };
-  return { calls, host: mount(new RecordPicker(), inputs, { utils: pcf }) };
+  return { calls, utility, host: mount(new RecordPicker(), inputs, { utils: pcf }) };
 }
 
 test('a filter has its own conditions for every table', async () => {
@@ -309,6 +308,56 @@ test('search text and hidden recent records work without a filter', async () => 
     { ...options, searchText: 'de', disableMru: false },
     { ...options, disableMru: true },
   ]);
+});
+
+test('a view is a GUID with an optional note, never a name', async () => {
+  const { calls, host } = lookupHost();
+  await host.update({
+    RequestId: 'one',
+    HideRecentRecords: true,
+    DefaultViewId: `{${ID}} // Active Accounts, my region`,
+    ViewIds: `${ID} // Active Accounts; ${ID}\n${ID},${ID} // Two others`,
+  });
+  assert.equal(host.outputs().ErrorMessage, '');
+  assert.equal(calls[0].defaultViewId, ID);
+  assert.deepEqual(calls[0].viewIds, [ID, ID, ID, ID]);
+  await host.update({ RequestId: 'two', DefaultViewId: 'Active Accounts' });
+  assert.equal(host.outputs().ErrorCode, 'INVALID_REQUEST');
+  assert.match(host.outputs().ErrorMessage, /^DefaultViewId: "Active Accounts" is not.*"viewid="/);
+  await host.update({ RequestId: 'three', ViewIds: `${ID}; Active Accounts` });
+  assert.match(host.outputs().ErrorMessage, /^ViewIds: "Active Accounts" is not the GUID/);
+});
+
+test('a view that is not in this environment never opens the window', async () => {
+  const { calls, utility, host } = lookupHost();
+  const other = ID.replace('abcdef11', '00000011');
+  const queries: string[] = [];
+  const found = [{ savedqueryid: ID, returnedtypecode: 'contact' }];
+  const answer = (table: string, query: string) => {
+    queries.push(`${table} ${query}`);
+    return Promise.resolve({ entities: found });
+  };
+  setClientApi({ Utility: utility, WebApi: { retrieveMultipleRecords: answer } });
+  const update = (RequestId: string, values: object) =>
+    host.update({ RequestId, HideRecentRecords: true, ...values });
+
+  await update('one', { DefaultViewId: ID.toUpperCase(), ViewIds: `${ID};${ID}` });
+  assert.equal(host.outputs().Status, 'Completed');
+  assert.deepEqual(queries, [
+    `savedquery ?$select=savedqueryid,returnedtypecode&$filter=savedqueryid eq ${ID}`,
+  ]);
+  await update('two', { ViewIds: `${ID};${other}` });
+  assert.match(host.outputs().ErrorMessage, /"00000011-.*" does not exist in this environment/);
+  await update('three', { DefaultViewId: ID, Tables: 'account' });
+  assert.match(host.outputs().ErrorMessage, /belongs to the table "contact"/);
+  assert.equal(calls.length, 1);
+
+  setClientApi({
+    Utility: utility,
+    WebApi: { retrieveMultipleRecords: () => Promise.reject(new Error('offline')) },
+  });
+  await update('four', { DefaultViewId: other });
+  assert.equal(host.outputs().Status, 'Completed');
 });
 
 /** The day in the way of Dataverse, some days from today. */

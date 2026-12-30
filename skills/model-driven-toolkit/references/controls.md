@@ -12,8 +12,8 @@ Control name: `ModelDrivenToolkit.RecordPicker`
 | `RequestId` | yes | Set a new value, for example Text(GUID()), to run the operation once. |  |
 | `Tables` | no | Logical names separated by semicolons, for example account;contact. |  |
 | `DefaultTable` | no | Optional table shown first. |  |
-| `DefaultViewId` | no | Optional GUID of the first view. |  |
-| `ViewIds` | no | Optional view GUIDs separated by semicolons. |  |
+| `DefaultViewId` | no | Optional GUID of the first view. You can add its name as a note after a space and //. |  |
+| `ViewIds` | no | Optional view GUIDs separated by semicolons. You can add a name as a note after a space and //. |  |
 | `AllowMultiple` | no | Lets the user select more than one record. |  |
 | `Filter` | no | Optional. One condition on every line, for example statecode = 0 or name contains Contoso. With several tables: contact.statecode = 0. |  |
 | `SearchText` | no | Optional. The window opens with this text in the search box. |  |

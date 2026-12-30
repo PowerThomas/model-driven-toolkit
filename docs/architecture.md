@@ -175,6 +175,8 @@ Not confirmed for 2.1.0: `HideRecentRecords`. The lookup window showed no recent
 
 ### Findings
 
+- **Unknown view.** Found for 2.1.0: `lookupObjects` with a view that does not exist opens a window that stays on "Loading...", without an error. Record Picker reads the view first. That takes one short request, only when a view is filled in.
+- **Views in Power Fx.** Found for 2.1.0: `'Accounts (Views)'.'Active Accounts'` holds the GUID of the view, but a page cannot read it. `Text` and a text property of a control get the name, which the page stores when the maker adds the table. `GUID`, `Value` and `JSON` do not accept a view, and `JSON({v: view})` gives `{}`. In the source of Power Fx, text is the only conversion. The name can differ per language, so Record Picker asks for the GUID. A dataset property could read the GUID with `getViewId`, but it would also load records.
 - **Filters.** Found for 2.1.0: `ne` in FetchXML also returns rows where the column is empty. There is no operator for "not on this date", so Record Picker builds it from three conditions. `begins-with` also reads `%` as any text, so text is always escaped.
 - **Publisher.** Found for 2.0.0: Dataverse refuses to change the publisher of an installed managed solution, and refuses a control whose name another publisher already uses, whatever the prefix. So the publisher, the prefix and the names are final after the first release.
 - **Leftover dependency.** Found for 2.0.0: after deleting all code components from a page and publishing it, Dataverse still reported the page as dependent on the old solution. The dependency went away after publishing the page with another code component on it.
