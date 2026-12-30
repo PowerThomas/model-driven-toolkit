@@ -139,6 +139,8 @@ Tested on 2026-12-29 in a published model-driven app, desktop browser.
 | A form in a dialog on top of another form                    | Each block shows its own record             |
 | An app with a custom theme                                   | The Stepper and links have the theme color    |
 
+Tested on 2026-12-30 for version 0.1.2, with a copy of a form that needs six seconds to load: the Stepper then shows the steps of the record, and a message with `until saved` disappears.
+
 The Stepper also works in the mobile app on an iPhone. On a narrow screen it only shows the name of the current step.
 
 Not tested in an app yet: a second language, and the other blocks in the mobile app. The choice of the language is covered by automated tests.
