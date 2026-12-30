@@ -115,6 +115,7 @@ The names and the order come from the column. The block follows every change by 
 - **The theme of the app.** The Stepper and links use the color and font of your [custom theme](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/modern-theme-overrides). The app calculates its own shades, so the color can be a little different.
 - **The height is fixed.** A web resource cannot grow with its text. Give a longer text more rows, or link to a page. When it does not fit, there is a scroll bar.
 - **Reading the form is supported.** A block uses `parent.Xrm.Page`. Microsoft [keeps this](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/powerapps-checker/rules/web/use-client-context) for HTML web resources on a form.
+- **A side pane.** The app does not give a block access to a form in a side pane. There the Stepper stays empty, and a message with `until saved` stays after the first save. A form in a dialog works as usual.
 - **It is not security.** A message or a step does not protect data.
 
 ## Something does not work
@@ -125,6 +126,8 @@ The names and the order come from the column. The block follows every change by 
 | **Stepper:** with a text                        | The column is not on the form, or a number is not an option. The text tells you which.  |
 | The old text is still there after publishing    | Refresh the app with Ctrl+F5. You may have to do it twice.                              |
 | **Name not found** in the form designer         | Choose **Select another web resource** and select the block again. The text stays. This happens when the block was added without the form designer. |
+| The Stepper is empty                            | The form is open in a side pane, see [Good to know](#good-to-know).                     |
+| The text is in the old language                 | The user just changed the language. Refresh the app with Ctrl+F5, twice.                |
 | A scroll bar in the block                       | Give the block more rows in **Component height**.                                       |
 
 ## Tested
@@ -143,4 +146,6 @@ Tested on 2026-12-30 for version 0.1.2, with a copy of a form that needs six sec
 
 The Stepper also works in the mobile app on an iPhone. On a narrow screen it only shows the name of the current step.
 
-Not tested in an app yet: a second language, and the other blocks in the mobile app. The choice of the language is covered by automated tests.
+Tested on 2026-12-30 for version 0.1.3, with Dutch as second language: all blocks show the Dutch text. In a side pane next to another record of the same table, 0.1.2 showed the steps of that other record. That is fixed.
+
+Not tested in an app yet: the Message Bar and Empty State in the mobile app.

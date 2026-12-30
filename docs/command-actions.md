@@ -183,7 +183,7 @@ Your old buttons keep working. Move them one at a time.
 
 ## Tested
 
-Tested on 2026-12-29 in a published model-driven app, desktop browser.
+Tested on 2026-12-29 and 2026-12-30 in a published model-driven app, desktop browser.
 
 | Test                                                                 | Result                                             |
 | -------------------------------------------------------------------- | -------------------------------------------------- |
@@ -195,9 +195,12 @@ Tested on 2026-12-29 in a published model-driven app, desktop browser.
 | View without a selected row, and with one row                        | Opens without a record, and with the selected row  |
 | Button made in the command designer with the visibility formula      | Stays visible when one row is selected             |
 | Two buttons on one custom page, with a word and with JSON            | The page reads the record and the extra input, also full screen |
+| Subgrid without a selected row, with one row and with two | Opens without a record, opens with the selected row, and the button is hidden with two rows |
+| Subgrid after closing with `refresh`                      | The subgrid shows the changes                      |
+| `list` after closing, from a form and from a subgrid      | Goes to the list of the table                      |
 | Generative page with an extra input                                  | Opens. Reading `data` on the page is not tested    |
 | Wrong size, and a page name with a typo                              | A clear error                                      |
 
 In the mobile app on an iPhone, a button on a form saves the record and opens the page as a dialog.
 
-Not tested in an app yet: subgrids and `list` after closing. Selecting several rows and `list` are covered by automated tests.
+Not tested in an app yet: reading the extra input on a generative page.

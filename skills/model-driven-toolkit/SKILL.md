@@ -144,6 +144,7 @@ Read [references/form-blocks.md](references/form-blocks.md) for the blocks and t
 - A block works on a main form. Power Apps does not allow it on a quick create form. Use a business rule or a Form Action there.
 - Hide the label. Use a height of 1 row for one line of text or a Stepper, 2 or more for a longer text, and 2 or 3 for an Empty State.
 - Add `| until saved` to a text that only matters on a new record, such as a message above a subgrid.
+- Do not use a Stepper on a form that opens in a side pane. It stays empty there.
 - A Stepper needs its column on the form. Look up its logical name and the numbers of the options. Do not guess them.
 - Add a note with the labels of the options: `contoso_phase | 100000000, 100000001 // Draft, In review`.
 - Ask in which languages the app is used, and add them to the message.
