@@ -28,7 +28,7 @@ The toolkit replaces custom code with settings. Your job is to fill in those set
 | Open a page as a dialog from a button on the command bar | Command Action `openSideDialog` or `openCenterDialog` |
 | A custom page to approve or reject a record              | Page Template Approval |
 | Ask for an approval from another custom page, and use the answer there | Page Template Approval with answer |
-| Select records in the native lookup window                 | Record Picker                                   |
+| Select records in the native lookup window, also only some of the records | Record Picker, with `Filter`   |
 | Open a pane next to the page                               | Side Pane Manager                               |
 | Open a form or page as a dialog from a custom page         | Page Dialog                                     |
 | Return an answer from a custom page in a dialog            | Dialog Result, together with Page Dialog        |
@@ -290,6 +290,14 @@ Read [references/controls.md](references/controls.md) for the properties, output
 - Set the other properties before or together with the request ID.
 - Continue in `OnCompleted`. Handle a failure in `OnFailed` with `ErrorCode` and `ErrorMessage`.
 - Check `IsAvailable` first, and give the user a Power Fx alternative when it is false.
+- To offer only some records, set `Filter` of Record Picker. Write one condition on every line, and a record must fit all of them:
+
+  ```powerfx
+  $"parentcustomerid = {ctxCustomerId}
+  contoso_role = 100000001; 100000002 // Lawyer, Notary"
+  ```
+
+  Use `=` or `<>`, logical names, numbers for choices, IDs for lookups and `me` for the current user. Put a semicolon between values, and always add a note with the label of a choice. With several tables, write `contact.statecode`. An empty value is a mistake, so leave that line out with `If(IsBlank(...))`. Dates and choices with several values need a view with `DefaultViewId`.
 - Busy Overlay has no request ID. It follows `IsBusy`.
 - Test in the published model-driven app. The controls need the app around the page.
 

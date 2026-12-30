@@ -1,5 +1,6 @@
-import { TableColumn } from '../core/host/platform-access';
-import { SettingError } from '../core/parameters';
+// Filters for a lookup, in a form and in a custom page.
+import { TableColumn } from './host/platform-access';
+import { SettingError } from './parameters';
 
 type Kind = 'choice' | 'yes/no' | 'lookup' | 'text' | 'number';
 
@@ -14,6 +15,7 @@ const KINDS = new Map<string, Kind>([
   ['lookup', 'lookup'],
   ['customer', 'lookup'],
   ['owner', 'lookup'],
+  ['uniqueidentifier', 'lookup'],
   ['string', 'text'],
   ['memo', 'text'],
   ['integer', 'number'],
@@ -30,7 +32,7 @@ export function kindInTable(name: string, column: TableColumn | null): Kind {
   if (column === null) {
     const [table, columnName] = name.split('.');
     throw new SettingError(
-      `the table "${table}" has no column "${columnName}". Look up the logical name of the column in that table, not in the table of this form.`,
+      `the table "${table}" has no column "${columnName}". Look up the logical name of the column in the table "${table}".`,
     );
   }
   const kind = kindOf(column.AttributeTypeName);
@@ -58,13 +60,21 @@ function checkOption(name: string, value: string, options: TableColumn['OptionSe
 
 const ROW_ID = /^\{?[0-9a-f-]{36}\}?$/i;
 
-/** Checks one value from the settings. Without this, the user gets "Query Builder Error" in the lookup. */
-export function checkValue(name: string, value: string, column: TableColumn | null): void {
+/**
+ * Checks one value from the settings. Without this, the user gets "Query Builder Error" in the lookup.
+ * The hint tells how to use a value that only exists while the user works.
+ */
+export function checkValue(
+  name: string,
+  value: string,
+  column: TableColumn | null,
+  hint: string,
+): void {
   const kind = kindInTable(name, column);
   if (kind === 'lookup') {
     if (value !== 'me' && !ROW_ID.test(value)) {
       throw new SettingError(
-        `the column "${name}" is a lookup, so "${value}" does not work. Use "me" for the current user, or compare it with a lookup on the form with filterLookupBy.`,
+        `the column "${name}" needs the ID of a row, so "${value}" does not work. Use "me" for the current user, or ${hint}.`,
       );
     }
   } else if (kind === 'number' ? Number.isNaN(Number(value)) : value === 'me') {
@@ -73,3 +83,32 @@ export function checkValue(name: string, value: string, column: TableColumn | nu
     checkOption(name, value, column?.OptionSet);
   }
 }
+
+export interface LookupTarget {
+  table: string;
+  column: string;
+}
+
+/** "contoso_type", or "contact.contoso_type" for a lookup to more than one table. */
+export function lookupTarget(tables: readonly string[], name = ''): LookupTarget {
+  const [column, table = tables.length === 1 ? tables[0] : undefined] = name.split('.').reverse();
+  if (table === undefined || !tables.includes(table)) {
+    throw new SettingError(
+      `write the table and the column with a point, for example "${tables[0]}.${column || 'name'}". The tables of this lookup are ${tables.join(', ')}.`,
+    );
+  }
+  if (!/^\w+$/.test(column)) {
+    throw new SettingError(
+      `"${column}" is not the logical name of a column in the table ${table}.`,
+    );
+  }
+  return { table, column };
+}
+
+const escaped = (text: string) =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+export const conditionFor = (column: string, value: string, operator: 'eq' | 'ne' = 'eq') =>
+  value === 'me'
+    ? `<condition attribute="${column}" operator="${operator}-userid" />`
+    : `<condition attribute="${column}" operator="${operator}" value="${escaped(value)}" />`;

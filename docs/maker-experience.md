@@ -154,6 +154,9 @@ Opens the app's own lookup window, for one or more tables.
 | `DefaultViewId` | Optional. GUID of the view shown first                                       |
 | `ViewIds`       | Optional. GUIDs of the available views, separated by semicolons              |
 | `AllowMultiple` | `true` to select several records. Default: `false`                           |
+| `Filter`        | Optional. Offer only some records, see [below](#offer-only-some-records)     |
+| `SearchText`    | Optional. The window opens with this text in the search box                  |
+| `HideRecentRecords` | `true` to hide the records that the user opened last. A filter always hides them |
 
 | Output                                          | Contains                                                   |
 | ----------------------------------------------- | ---------------------------------------------------------- |
@@ -173,6 +176,37 @@ If(
 **Several records.** `Split(pcfCustomerPicker.SelectedIds, ";")` gives a table with one ID per row.
 
 **Watch out:** `OnCompleted` also runs when the user cancels. Always check `SelectedCount`.
+
+### Offer only some records
+
+Write one condition on every line of `Filter`: a column of the table, `=` or `<>`, and a value. A record must fit every line.
+
+Only the active contacts of the customer that the user chose before:
+
+```powerfx
+$"parentcustomerid = {pcfCustomerPicker.SelectedId}
+statecode = 0 // Active"
+```
+
+| You want                       | Write                                                                   |
+| ------------------------------ | ----------------------------------------------------------------------- |
+| One of several values          | `"contoso_role = 100000001; 100000002 // Lawyer, Notary"`               |
+| Not this value                 | `"contoso_role <> 100000003 // Supplier"`                               |
+| Rows of the current user       | `"ownerid = me"`                                                        |
+| Several tables                 | The table and a point in front: `"contact.statecode = 0"`. A table without a condition shows all its records |
+
+- Use the **logical name** of the column, in lower case. You find it in the properties of the column.
+- For a choice, use its number. For yes/no, use 1 and 0. For a lookup, use the ID of the row.
+- Everything after a space and `//` is a note.
+- Choice, yes/no, lookup, text and number columns work. Dates and choices with several values do not. Use a view with `DefaultViewId` for those.
+- Is a value possibly empty? Then leave the line out, because an empty value is a mistake:
+
+  ```powerfx
+  If(IsBlank(ctxCustomerId), "", $"parentcustomerid = {ctxCustomerId}")
+  ```
+
+- A mistake never opens the window without the filter. `Status` becomes `Failed`, and `ErrorMessage` names the line and tells you how to fix it.
+- A filter helps the user to choose. It is not security: use security roles to protect records.
 
 ## Side Pane Manager
 

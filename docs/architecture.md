@@ -68,6 +68,7 @@ Approved by Thomas on 2026-12-26.
 
 | Feature              | First         | Then          | Why                                                                                                                                                                                                                        |
 | -------------------- | ------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lookup with a filter, search text or without recent records | Client API | None | The PCF method does not document these options. |
 | Lookup, file         | PCF `context` | Client API    | The PCF methods are documented. The second route is used only if the first says it is not implemented.                                                                                                                     |
 | Page dialog          | Client API    | PCF `context` | The Client API method is documented. The PCF method is not, and is [reported](https://dianabirkelbach.wordpress.com/2021/04/10/issue-with-the-pcf-navigation-api/) as unsupported. It is used only if the first is absent. |
 | Close, side panes, progress | Client API | none | PCF has no equivalent.                                                                                                                                                                                                     |
@@ -99,7 +100,7 @@ Only standard browser APIs are used: no DOM access and no `postMessage` to a win
 
 - `pcf-scripts` merges the generated types of all controls in one project. `tests/repository.test.ts` therefore compares each control with its own manifest.
 - `pcf-scripts` runs its own ESLint only with a local configuration. That step is off, because the central gate already lints everything with stricter rules.
-- Lookup filters are not offered, because the PCF method does not document them.
+- `Filter`, `SearchText` and `HideRecentRecords` of Record Picker only use the Client API, because the PCF method does not document them. Without the Client API the request fails, so users never choose from an unfiltered list.
 
 ## Host tests
 
@@ -158,6 +159,17 @@ Results for 2.0.0, published app, desktop browser, 2026-12-29. A local build of 
 - [x] Complete example with the new controls: select a customer, open the side pane, save a form in a dialog, get a time slot back from a dialog, and show the progress indicator.
 
 Not tested for 2.0.0: downloading with File Saver, and deleting the old solution. The code of the controls did not change.
+
+Results for 2.1.0, published app, desktop browser, 2026-12-30. A local build of the same code with version 2.0.901:
+
+- [x] Studio updates the existing controls and shows the new properties of Record Picker.
+- [x] `Filter` on one table and on two tables with their own conditions, also in the advanced lookup window.
+- [x] Several values, `<>` with the ID of a row, `me`, and a filter of two lines from the maker guide in Studio.
+- [x] `SearchText`: the window opens with the results.
+- [x] A wrong column, a wrong choice and an empty value: `INVALID_REQUEST` with the line and the fix, and no window opens.
+- [x] Without a filter, the picker works as before.
+
+Not confirmed for 2.1.0: `HideRecentRecords`. The lookup window showed no recent records in the test environment, with and without this property.
 
 ### Findings
 

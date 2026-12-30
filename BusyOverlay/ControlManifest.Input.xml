@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest>
-  <control namespace="ModelDrivenToolkit" constructor="BusyOverlay" version="2.0.0" display-name-key="Control" description-key="Control_Desc" control-type="standard">
+  <control namespace="ModelDrivenToolkit" constructor="BusyOverlay" version="2.1.0" display-name-key="Control" description-key="Control_Desc" control-type="standard">
     <external-service-usage enabled="false" />
     <event name="OnTimeout" display-name-key="OnTimeout" description-key="OnTimeout_Desc" />
     <property name="IsBusy" display-name-key="IsBusy" description-key="IsBusy_Desc" of-type="TwoOptions" usage="input" required="true" default-value="false" />

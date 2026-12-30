@@ -1,7 +1,8 @@
-import { Platform } from '../core/host/platform';
-import { guid, list, logicalName, plainId } from '../core/inputs';
+import { LookupExtras, LookupOptions, Platform } from '../core/host/platform';
+import { guid, list, logicalName, plainId, text } from '../core/inputs';
 import { invalid, unavailable } from '../core/operation-error';
 import { RequestControl } from '../core/request-control';
+import { FilterLine, readFilter, toFilters } from './filter';
 import { IInputs } from './generated/ManifestTypes';
 
 const NO_SELECTION = {
@@ -33,6 +34,35 @@ function buildLookup(inputs: IInputs) {
   };
 }
 
+/** A recent record can be one that the filter leaves out, so a filter also hides the recent records. */
+async function buildExtras(
+  lines: FilterLine[],
+  searchText: string | undefined,
+  hideRecent: boolean,
+): Promise<LookupExtras | undefined> {
+  if (lines.length === 0 && !searchText && !hideRecent) {
+    return undefined;
+  }
+  return {
+    ...(lines.length > 0 && { filters: await toFilters(lines) }),
+    ...(searchText && { searchText }),
+    disableMru: hideRecent || lines.length > 0,
+  };
+}
+
+function openLookup(platform: Platform, options: LookupOptions, extras: LookupExtras | undefined) {
+  if (extras) {
+    if (!platform.lookupWithExtras) {
+      throw unavailable('A lookup window with Filter, SearchText or HideRecentRecords');
+    }
+    return platform.lookupWithExtras({ ...options, ...extras });
+  }
+  if (!platform.lookupObjects) {
+    throw unavailable('The lookup window');
+  }
+  return platform.lookupObjects(options);
+}
+
 export class RecordPicker extends RequestControl<IInputs, typeof NO_SELECTION> {
   protected emptyData() {
     return NO_SELECTION;
@@ -44,10 +74,13 @@ export class RecordPicker extends RequestControl<IInputs, typeof NO_SELECTION> {
 
   protected async execute(inputs: IInputs, platform: Platform) {
     const options = buildLookup(inputs);
-    if (!platform.lookupObjects) {
-      throw unavailable('The lookup window');
-    }
-    const records = (await platform.lookupObjects(options)) ?? [];
+    const lines = readFilter(inputs.Filter.raw, options.entityTypes);
+    const extras = await buildExtras(
+      lines,
+      text(inputs.SearchText.raw),
+      inputs.HideRecentRecords.raw,
+    );
+    const records = (await openLookup(platform, options, extras)) ?? [];
     const ids = records.map((record) => plainId(record.id));
     const [first] = records;
     const [firstId = ''] = ids;

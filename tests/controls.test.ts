@@ -187,6 +187,9 @@ test('the record picker returns the selection and handles cancel', async () => {
     DefaultViewId: '',
     ViewIds: '',
     AllowMultiple: true,
+    Filter: '',
+    SearchText: '',
+    HideRecentRecords: false,
   };
   const host = mount(new RecordPicker(), inputs, { utils });
   await host.update({ RequestId: 'one' });
@@ -206,6 +209,124 @@ test('the record picker returns the selection and handles cancel', async () => {
 
   await host.update({ RequestId: 'three', Tables: '' });
   assert.equal(host.outputs().ErrorCode, 'INVALID_REQUEST');
+});
+
+/** A Client API with a lookup window and the columns of two tables. */
+function lookupHost() {
+  const calls: Record<string, unknown>[] = [];
+  const columns = new Map<string, unknown>([
+    ['contact.parentcustomerid', { AttributeTypeName: 'customer' }],
+    ['contact.contactid', { AttributeTypeName: 'uniqueidentifier' }],
+    ['contact.birthdate', { AttributeTypeName: 'datetime' }],
+    [
+      'contact.statecode',
+      { AttributeTypeName: 'state', OptionSet: { 0: { text: 'Active', value: 0 } } },
+    ],
+    ['account.name', { AttributeTypeName: 'string' }],
+  ]);
+  setClientApi({
+    Utility: {
+      lookupObjects: (options: Record<string, unknown>) => {
+        calls.push(options);
+        return Promise.resolve([]);
+      },
+      getEntityMetadata: (table: string) =>
+        Promise.resolve({ Attributes: { get: (name: string) => columns.get(`${table}.${name}`) } }),
+    },
+  });
+  const inputs = {
+    RequestId: '',
+    Tables: 'contact;account',
+    DefaultTable: '',
+    DefaultViewId: '',
+    ViewIds: '',
+    AllowMultiple: false,
+    Filter: '',
+    SearchText: '',
+    HideRecentRecords: false,
+  };
+  const pcf = {
+    lookupObjects: () => {
+      throw new Error('the PCF method does not document filters');
+    },
+  };
+  return { calls, host: mount(new RecordPicker(), inputs, { utils: pcf }) };
+}
+
+test('a filter has its own conditions for every table', async () => {
+  const { calls, host } = lookupHost();
+  const Filter = [
+    `contact.parentcustomerid = {${ID}}; ${ID} // Two customers`,
+    'contact.statecode=0 // Active',
+    '',
+    `contact.contactid <> ${ID}; me`,
+    'account.name = A&B "Best" <NL> = 1',
+  ].join('\r\n');
+  await host.update({ RequestId: 'one', Filter });
+  assert.equal(host.outputs().ErrorMessage, '');
+  assert.deepEqual(calls, [
+    {
+      allowMultiSelect: false,
+      entityTypes: ['contact', 'account'],
+      filters: [
+        {
+          entityLogicalName: 'contact',
+          filterXml:
+            '<filter type="and">' +
+            `<filter type="or"><condition attribute="parentcustomerid" operator="eq" value="{${ID}}" />` +
+            `<condition attribute="parentcustomerid" operator="eq" value="${ID}" /></filter>` +
+            '<filter type="or"><condition attribute="statecode" operator="eq" value="0" /></filter>' +
+            `<filter type="and"><condition attribute="contactid" operator="ne" value="${ID}" />` +
+            '<condition attribute="contactid" operator="ne-userid" /></filter></filter>',
+        },
+        {
+          entityLogicalName: 'account',
+          filterXml:
+            '<filter type="and"><filter type="or"><condition attribute="name" operator="eq" ' +
+            'value="A&amp;B &quot;Best&quot; &lt;NL> = 1" /></filter></filter>',
+        },
+      ],
+      disableMru: true,
+    },
+  ]);
+});
+
+test('search text and hidden recent records work without a filter', async () => {
+  const { calls, host } = lookupHost();
+  await host.update({ RequestId: 'one', SearchText: ' de ' });
+  await host.update({ RequestId: 'two', HideRecentRecords: true });
+  const options = { allowMultiSelect: false, entityTypes: ['contact', 'account'] };
+  assert.deepEqual(calls, [
+    { ...options, searchText: 'de', disableMru: false },
+    { ...options, disableMru: true },
+  ]);
+});
+
+const FILTER_MISTAKES: [string, RegExp][] = [
+  ['contact.statecode', /^Filter, "contact.statecode": write a column, = or <>, and a value/],
+  ['contact.parentcustomerid = ', /value is empty.*If and IsBlank/],
+  ['statecode = 0', /"contact\.statecode". The tables of this lookup are contact, account/],
+  ['contact.nope = 1', /table "contact" has no column "nope"/],
+  ['contact.birthdate = 1', /type that does not work here/],
+  ['contact.statecode = 7', /"7" is not a choice.*"0 \/\/ Active"/],
+  ['contact.parentcustomerid = Contoso', /needs the ID of a row, so "Contoso" does not work/],
+];
+
+test('a mistake in a filter never opens the window and names the line', async () => {
+  const { calls, host } = lookupHost();
+  for (const [index, [Filter, message]] of FILTER_MISTAKES.entries()) {
+    await host.update({ RequestId: String(index), Filter });
+    assert.equal(host.outputs().ErrorCode, 'INVALID_REQUEST', Filter);
+    assert.match(host.outputs().ErrorMessage, message);
+  }
+  assert.equal(calls.length, 0);
+});
+
+test('without the Client API a filter fails instead of showing every record', async () => {
+  const { host } = lookupHost();
+  setClientApi(undefined);
+  await host.update({ RequestId: 'one', Filter: 'contact.statecode = 0' });
+  assert.equal(host.outputs().ErrorCode, 'CAPABILITY_UNAVAILABLE');
 });
 
 test('the file saver uses the documented PCF method', async () => {
