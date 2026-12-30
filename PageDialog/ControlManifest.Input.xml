@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest>
-  <control namespace="ModelDrivenToolkit" constructor="PageDialog" version="2.0.0" display-name-key="Control" description-key="Control_Desc" control-type="standard">
+  <control namespace="ModelDrivenToolkit" constructor="PageDialog" version="2.1.0" display-name-key="Control" description-key="Control_Desc" control-type="standard">
     <external-service-usage enabled="false" />
     <event name="OnCompleted" display-name-key="OnCompleted" description-key="OnCompleted_Desc" />
     <event name="OnFailed" display-name-key="OnFailed" description-key="OnFailed_Desc" />

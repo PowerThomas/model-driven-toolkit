@@ -68,6 +68,7 @@ Approved by Thomas on 2026-12-26.
 
 | Feature              | First         | Then          | Why                                                                                                                                                                                                                        |
 | -------------------- | ------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Lookup with a filter, search text or without recent records | Client API | None | The PCF method does not document these options. |
 | Lookup, file         | PCF `context` | Client API    | The PCF methods are documented. The second route is used only if the first says it is not implemented.                                                                                                                     |
 | Page dialog          | Client API    | PCF `context` | The Client API method is documented. The PCF method is not, and is [reported](https://dianabirkelbach.wordpress.com/2021/04/10/issue-with-the-pcf-navigation-api/) as unsupported. It is used only if the first is absent. |
 | Close, side panes, progress | Client API | none | PCF has no equivalent.                                                                                                                                                                                                     |
@@ -99,7 +100,7 @@ Only standard browser APIs are used: no DOM access and no `postMessage` to a win
 
 - `pcf-scripts` merges the generated types of all controls in one project. `tests/repository.test.ts` therefore compares each control with its own manifest.
 - `pcf-scripts` runs its own ESLint only with a local configuration. That step is off, because the central gate already lints everything with stricter rules.
-- Lookup filters are not offered, because the PCF method does not document them.
+- `Filter`, `SearchText` and `HideRecentRecords` of Record Picker only use the Client API, because the PCF method does not document them. Without the Client API the request fails, so users never choose from an unfiltered list.
 
 ## Host tests
 
@@ -159,8 +160,25 @@ Results for 2.0.0, published app, desktop browser, 2026-12-29. A local build of 
 
 Not tested for 2.0.0: downloading with File Saver, and deleting the old solution. The code of the controls did not change.
 
+Results for 2.1.0, published app, desktop browser, 2026-12-30. A local build of the same code with versions 2.0.901 and 2.0.902:
+
+- [x] Studio updates the existing controls and shows the new properties of Record Picker.
+- [x] `Filter` on one table and on two tables with their own conditions, also in the advanced lookup window.
+- [x] Several values, `<>` with the ID of a row, `me`, and a filter of two lines from the maker guide in Studio.
+- [x] Four tables at the same time with `contains`, `starts with`, a choices column and a number, and with dates, `is empty` and `is not empty`.
+- [x] `%` and `_` in a text are normal characters.
+- [x] `SearchText`: the window opens with the results.
+- [x] A wrong column, a wrong choice, a wrong comparison, a wrong date and an empty value: `INVALID_REQUEST` with the line and the fix, and no window opens.
+- [x] Without a filter, the picker works as before.
+
+Not confirmed for 2.1.0: `HideRecentRecords`. The lookup window showed no recent records in the test environment, with and without this property.
+
 ### Findings
 
+- **Unknown view.** Found for 2.1.0: `lookupObjects` with a view that does not exist opens a window that stays on "Loading...", without an error. Record Picker reads the view first. That takes one short request, only when a view is filled in.
+- **Recent records and views.** Found for 2.1.0: the recent records in the lookup window do not follow `defaultViewId` or `viewIds`. With a view of inactive records, the window still listed active ones. `disableMru` removes that list. Record Picker leaves this choice to the maker, because a view was already possible in 2.0.0; a filter always hides them.
+- **Views in Power Fx.** Found for 2.1.0: `'Accounts (Views)'.'Active Accounts'` holds the GUID of the view, but a page cannot read it. `Text` and a text property of a control get the name, which the page stores when the maker adds the table. `GUID`, `Value` and `JSON` do not accept a view, and `JSON({v: view})` gives `{}`. In the source of Power Fx, text is the only conversion. The name can differ per language, so Record Picker asks for the GUID. A dataset property could read the GUID with `getViewId`, but it would also load records.
+- **Filters.** Found for 2.1.0: `ne` in FetchXML also returns rows where the column is empty. There is no operator for "not on this date", so Record Picker builds it from three conditions. `begins-with` also reads `%` as any text, so text is always escaped.
 - **Publisher.** Found for 2.0.0: Dataverse refuses to change the publisher of an installed managed solution, and refuses a control whose name another publisher already uses, whatever the prefix. So the publisher, the prefix and the names are final after the first release.
 - **Leftover dependency.** Found for 2.0.0: after deleting all code components from a page and publishing it, Dataverse still reported the page as dependent on the old solution. The dependency went away after publishing the page with another code component on it.
 - **Equal version numbers.** Found for 1.1.0: importing a solution does not replace a control whose version number is already installed. A development environment with a pre-release Page Dialog 1.1.0 kept that build after importing the 1.1.0 release, so Dialog Result found no link ID and stayed unavailable. Give every build that is imported somewhere its own control version.

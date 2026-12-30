@@ -40,19 +40,37 @@
     <value>Default view ID</value>
   </data>
   <data name="DefaultViewId_Desc" xml:space="preserve">
-    <value>Optional GUID of the first view.</value>
+    <value>Optional GUID of the first view. You can add its name as a note after a space and //.</value>
   </data>
   <data name="ViewIds" xml:space="preserve">
     <value>View IDs</value>
   </data>
   <data name="ViewIds_Desc" xml:space="preserve">
-    <value>Optional view GUIDs separated by semicolons.</value>
+    <value>Optional view GUIDs separated by semicolons. You can add a name as a note after a space and //.</value>
   </data>
   <data name="AllowMultiple" xml:space="preserve">
     <value>Allow multiple</value>
   </data>
   <data name="AllowMultiple_Desc" xml:space="preserve">
     <value>Lets the user select more than one record.</value>
+  </data>
+  <data name="Filter" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="Filter_Desc" xml:space="preserve">
+    <value>Optional. One condition on every line, for example statecode = 0 or name contains Contoso. With several tables: contact.statecode = 0.</value>
+  </data>
+  <data name="SearchText" xml:space="preserve">
+    <value>Search text</value>
+  </data>
+  <data name="SearchText_Desc" xml:space="preserve">
+    <value>Optional. The window opens with this text in the search box.</value>
+  </data>
+  <data name="HideRecentRecords" xml:space="preserve">
+    <value>Hide recent records</value>
+  </data>
+  <data name="HideRecentRecords_Desc" xml:space="preserve">
+    <value>Hides the records that the user opened last. A filter always hides them.</value>
   </data>
   <data name="IsAvailable" xml:space="preserve">
     <value>Is available</value>
