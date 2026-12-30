@@ -28,7 +28,7 @@ Everything you need to use the six controls in a custom page. You only set prope
 Version 2.0.0 has new names for the solution and the controls, so your pages do not switch by themselves. The properties, outputs and events are the same. Pages with the old controls keep working until you remove the old solution.
 
 1. Import the new solution. Keep the old one for now.
-2. Open a custom page. In **Insert**, choose **Get more components** > **Code** and import the new controls that the page needs, one at a time. Old and new have the same names in this list. The newest are at the top.
+2. Open a custom page. Select **Add (+)** > **Get more components** > **Code** and import the new controls that the page needs, one at a time. Old and new have the same names in this list. The newest are at the top.
 3. In the tree view, select all old controls with Ctrl and choose **Copy**.
 4. Paste the text in a text editor and replace, in this order:
    - every `powtho_PowerThomas.` with `mdt_ModelDrivenToolkit.`
@@ -277,7 +277,7 @@ Then choose what to open:
 | `PageType`  | `'ModelDrivenToolkit.SidePaneManager.PageType'.Tableform` |
 | `TableName` | `"account"`                                   |
 | `RecordId`  | `pcfCustomerPicker.SelectedId`                |
-| `Title`     | `pcfCustomerPicker.SelectedName`              |
+| `Title`     | `"Customer"`                                  |
 | `PaneWidth` | `440`                                         |
 
 `OnSelect` of the button: `UpdateContext({ ctxPane: Text(GUID()) })`
@@ -305,7 +305,9 @@ Other properties:
 
 **Watch out:**
 
+- Side panes only work in a web browser. Microsoft [does not support them](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/create-app-side-panes) in the mobile app.
 - Always give `PaneId` a fixed value. With a blank `PaneId`, every request opens another pane.
+- `Title` and `PaneWidth` do not change when a pane is reused. Set `Operation` to Update to change them.
 - `OnCompleted` means that the operation is done, not that the user closed the pane. The platform has no event for that. The next operation refreshes `OpenPaneIds`.
 - A close button **on the page inside the pane** needs its own Side Pane Manager on that page, with `Operation` = Close and the same `PaneId`.
 
@@ -317,7 +319,7 @@ Opens a page over your custom page, in the center or at the side.
 
 | Goal                               | `PageType`            | Also fill in                                |
 | ---------------------------------- | --------------------- | ------------------------------------------- |
-| Open a custom page                 | Custom page (default) | `PageName`                                  |
+| Open a custom page                 | Custom page (default) | `PageName`. Also `TableName` when that page closes with `Back()`, see below |
 | Open a custom page for a record    | Custom page           | `PageName`, `TableName` and `RecordId`      |
 | Create a record                    | Table form            | `TableName`; leave `RecordId` blank         |
 | Edit a record                      | Table form            | `TableName`, `RecordId`, optionally `FormId` |
@@ -396,10 +398,12 @@ Returns an answer from a custom page that is open in a dialog, and closes that d
 
 ```powerfx
 UpdateContext({
-    ctxAnswer: JSON({ action: "approved", reason: txtReason.Value }),
+    ctxAnswer: JSON({ action: "approved", reason: inpReason.Text }),
     ctxSend: Text(GUID())
 })
 ```
+
+`inpReason` is a modern text input. Does your input have no `Text`? Then use `Value`.
 
 That is all. The control delivers the answer and then closes the dialog. The page that opened it reads the answer in `OnCompleted` of **its** Page Dialog. See [how to read it](#page-dialog).
 
@@ -527,7 +531,7 @@ UpdateContext({ ctxBusy: false, ctxPlanned: true })
 | The pane says "Page not found" | The same checks as for the dialog |
 | Every click opens another pane                 | Give `PaneId` a fixed value                                                                             |
 | My change is not visible in the app            | Publish the page **and** the app, then refresh the browser twice                                        |
-| The dialog closes but `ResultText` is blank | Does the button in the dialog start Dialog Result, without `Back()`? Are both pages on version 1.1.0? |
+| The dialog closes but `ResultText` is blank | Does the button in the dialog start Dialog Result, without `Back()`? Do both pages have the controls of version 1.1.0 or newer? |
 | I see no **Code** tab in Studio                | Turn on code components, see [Install](#install)                                                         |
 | I want to know what went wrong                 | Show `ErrorCode` and `ErrorMessage` in a text control for a moment                                      |
 

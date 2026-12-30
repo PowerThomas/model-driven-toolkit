@@ -52,7 +52,7 @@ Only the first two parameters are required.
 | 5   | After closing | String                            | `refresh` refreshes the form, view or subgrid, `list` goes to the list of the table, `nothing` does nothing. Without a value it refreshes |
 | 6   | Extra input | String | Your own value for the page, such as `approve`, so one page can serve several buttons. See [below](#one-page-for-several-buttons) |
 
-Do you want to skip one in the middle? Add it as String and leave the value empty. 
+Do you want to skip one in the middle? Add it as String and leave the value empty.
 
 ### Say what each value is
 
@@ -70,6 +70,8 @@ Notes are optional. The button works the same without them.
 
 ## Button on a view or subgrid
 
+### A button for the selected row
+
 1. Choose **SelectedControl** for the first parameter.
 2. Set **Visibility** to **Show on condition from formula**, and use this formula:
 
@@ -78,6 +80,12 @@ Notes are optional. The button works the same without them.
    ```
 
 Without this formula the button disappears as soon as the user selects a row. That is how Power Apps works. Select **Create component library to enable Power Fx** in the formula bar first, if you see that text there. Create the button after that: a button from before may not get the option.
+
+### A button that needs no row, such as New
+
+Choose **SelectedControl** and leave **Visibility** on **Show**. The button is there when no row is selected, and disappears when the user selects one. That is right for a button that makes a new record. The page then gets the table, and no record ID.
+
+Do you open your own page to create a record, such as a copy of the template [Steps](page-template-steps.md)? Then also [hide the standard New button](page-template-steps.md#10-hide-the-standard-new-button), so users do not see two.
 
 ## What your custom page receives
 

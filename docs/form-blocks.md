@@ -122,7 +122,7 @@ The names and the order come from the column. The block follows every change by 
 
 | What you see                                    | What to do                                                                              |
 | ----------------------------------------------- | --------------------------------------------------------------------------------------- |
-| A red message that starts with **Message Bar:** | The text tells you what to change in the parameter.                                      |
+| A red message that starts with **Message Bar:**, or the title **Empty State** with a text you did not write | The text tells you what to change in the parameter.                                      |
 | **Stepper:** with a text                        | The column is not on the form, or a number is not an option. The text tells you which.  |
 | The old text is still there after publishing    | Refresh the app with Ctrl+F5. You may have to do it twice.                              |
 | **Name not found** in the form designer         | Choose **Select another web resource** and select the block again. The text stays. This happens when the block was added without the form designer. |
