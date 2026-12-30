@@ -1,9 +1,9 @@
 export type Raw = Record<string, unknown>;
 
 /** Builds manifest-style parameters: { Name: value } becomes { Name: { raw: value } }. */
-export function parameters<TInputs>(defaults: Raw, values: Raw = {}): TInputs {
+export function parameters(defaults: Raw, values: Raw = {}): Record<string, { raw: unknown }> {
   const entries = Object.entries({ ...defaults, ...values });
-  return Object.fromEntries(entries.map(([name, raw]) => [name, { raw }])) as TInputs;
+  return Object.fromEntries(entries.map(([name, raw]) => [name, { raw }]));
 }
 
 export function setClientApi(api: unknown): void {
@@ -22,7 +22,7 @@ interface TestedControl<TContext, TOutputs> {
 }
 
 /** A minimal host: reads outputs on notification and records which result each event sees. */
-export function mount<TInputs, TOutputs>(
+export function mount<TOutputs>(
   control: TestedControl<never, TOutputs>,
   defaults: Raw,
   hostContext: Raw = {},
@@ -35,7 +35,7 @@ export function mount<TInputs, TOutputs>(
   const context = (values: Raw) =>
     ({
       ...hostContext,
-      parameters: parameters<TInputs>(defaults, values),
+      parameters: parameters(defaults, values),
       events: {
         OnCompleted: record('OnCompleted'),
         OnFailed: record('OnFailed'),

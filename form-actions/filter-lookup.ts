@@ -11,7 +11,9 @@ type LookupField = FormField &
   Required<Pick<FormField, 'getEntityTypes' | 'addPreSearch' | 'addCustomFilter'>>;
 
 const isLookup = (field: FormField): field is LookupField =>
-  Boolean(field.getEntityTypes && field.addPreSearch && field.addCustomFilter);
+  field.getEntityTypes !== undefined &&
+  field.addPreSearch !== undefined &&
+  field.addCustomFilter !== undefined;
 
 const COMPARE = 'compare it with a lookup on the form with filterLookupBy';
 
@@ -104,7 +106,8 @@ function textOf(value: unknown): string[] {
   if (typeof value === 'boolean') {
     return [value ? '1' : '0'];
   }
-  return value === null || value === undefined || value === '' ? [] : [String(value)];
+  const isFilled = typeof value === 'number' || (typeof value === 'string' && value !== '');
+  return isFilled ? [String(value)] : [];
 }
 
 /** Offers only rows in a lookup that have the same value as a column on the form. */

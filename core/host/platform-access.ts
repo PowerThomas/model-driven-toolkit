@@ -37,8 +37,8 @@ interface ClientApi {
     'navigateTo' | 'navigateBack' | 'openAlertDialog' | 'openErrorDialog' | 'openFile'
   >;
   Utility?: Pick<Platform, 'lookupObjects'> & {
-    showProgressIndicator?(message: string): void;
-    closeProgressIndicator?(): void;
+    showProgressIndicator?: (message: string) => void;
+    closeProgressIndicator?: () => void;
     getEntityMetadata?(
       table: string,
       columns: string[],
@@ -59,7 +59,7 @@ export interface HostContext {
 }
 
 declare global {
-  const Xrm: ClientApi | undefined;
+  const Xrm: ClientApi | null | undefined;
 }
 
 function clientApi(): ClientApi {

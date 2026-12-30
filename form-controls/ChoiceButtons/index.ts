@@ -53,7 +53,7 @@ export class ChoiceButtons implements ComponentFramework.ReactControl<IInputs, I
 
   public getOutputs(): IOutputs {
     const value = this.isMultiple ? this.selection : this.selection[0];
-    return { Choice: value } as unknown as IOutputs;
+    return { Choice: value };
   }
 
   public destroy(): void {

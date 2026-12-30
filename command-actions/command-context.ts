@@ -75,7 +75,7 @@ function fromGrid(grid: GridControl): CommandContext {
 }
 
 const isForm = (control: unknown): control is FormControl =>
-  typeof (control as FormControl | null)?.data?.entity === 'object';
+  typeof (control as Partial<FormControl> | null)?.data?.entity === 'object';
 
 const isGrid = (control: unknown): control is GridControl =>
   typeof (control as GridControl | null)?.getGrid === 'function';

@@ -129,8 +129,12 @@ test('every example in the catalog is a valid parameter', () => {
     blocks: { name: string; examples: { data: string }[] }[];
   };
   const [messageBar, emptyState, stepper] = blocks;
-  messageBar.examples.forEach(({ data }) => assert.ok(readMessageBar(data, '1033').title));
-  emptyState.examples.forEach(({ data }) => assert.ok(readEmptyState(data, '1033').title));
+  messageBar.examples.forEach(({ data }) => {
+    assert.ok(readMessageBar(data, '1033').title);
+  });
+  emptyState.examples.forEach(({ data }) => {
+    assert.ok(readEmptyState(data, '1033').title);
+  });
   stepper.examples.forEach(({ data }) => {
     const settings = readStepSettings(data);
     assert.ok(stepList(phase(100000001), settings.values).steps.length > 0);
