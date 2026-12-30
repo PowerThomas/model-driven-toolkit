@@ -307,7 +307,7 @@ Read [references/controls.md](references/controls.md) for the properties, output
   | All types | `is empty`, `is not empty` | None |
 
   Put a semicolon between several values of `=`, `<>`, `contains` and `starts with`; one match is enough. With several tables, write `contact.statecode`. An empty value is a mistake, so leave that line out with `If(IsBlank(...))`. `<>` also gives records where the column is empty. FetchXML, OData and "or" between columns do not work here: use a view with `DefaultViewId`.
-- `DefaultViewId` and `ViewIds` need the GUID of a system view, with its name as a note: `"<GUID> // Active Accounts"`. Look up the GUID yourself when you can reach Dataverse: read `savedqueryid` and `name` from `savedqueries` where `returnedtypecode` is the table. Otherwise ask the maker to open the view in the app and copy the part after `viewid=`. Never use `'Accounts (Views)'.'Active Accounts'` here: Power Fx only gives its name, which can differ per language. A view and a `Filter` work together.
+- `DefaultViewId` and `ViewIds` need the GUID of a system view, with its name as a note: `"<GUID> // Active Accounts"`. Look up the GUID yourself when you can reach Dataverse: read `savedqueryid` and `name` from `savedqueries` where `returnedtypecode` is the table. Otherwise ask the maker to open the view in the app and copy the part after `viewid=`. Never use `'Accounts (Views)'.'Active Accounts'` here: Power Fx only gives its name, which can differ per language. A view and a `Filter` work together. With only a view, set `HideRecentRecords` to `true`, because recent records do not have to fit the view.
 - Busy Overlay has no request ID. It follows `IsBusy`.
 - Test in the published model-driven app. The controls need the app around the page.
 

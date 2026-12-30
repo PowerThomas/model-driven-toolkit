@@ -185,6 +185,8 @@ If(
 "00000000-0000-0000-00aa-000010001002 // Active Accounts"
 ```
 
+The window can start with the records that the user opened last. Those do not have to fit the view. Set `HideRecentRecords` to `true` to leave them out.
+
 To find the GUID, open the view in the app. Copy the part after `viewid=` in the address of the browser. Only system views work, not personal views.
 
 The GUID is the same in every language. It is also the same in test and production when the view gets there with your solution. Did somebody make the view or the table by hand in the other environment? Then the GUID is different there, and `ErrorMessage` tells you that the view does not exist.
