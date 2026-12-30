@@ -21,9 +21,10 @@ function showWhen(place: Place, form: FormContext, columnName: string, values: s
 /** Shows a tab when a column has one of the values, and hides it otherwise. */
 export function showTabWhen(event: FormEvent, ...parameters: unknown[]): void {
   const [tabName, columnName, ...values] = parameters.map(withoutNote);
-  startRule('showTabWhen', event, (form) =>
-    showWhen(findTab(form, tabName), form, columnName, values),
-  );
+  startRule('showTabWhen', event, (form) => {
+    requireOnLoad(event);
+    return showWhen(findTab(form, tabName), form, columnName, values);
+  });
 }
 
 /** Shows a section when a column has one of the values, and hides it otherwise. */

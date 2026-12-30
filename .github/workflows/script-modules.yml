@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       release:
-        description: Publish a pre-release of this module (main only)
+        description: Publish this module (main only). A version below 1.0.0 is a pre-release
         type: choice
         options: [none, form-actions, command-actions, form-blocks, page-templates, form-controls]
         default: none
@@ -89,7 +89,7 @@ jobs:
           path: packages/
           if-no-files-found: error
   release:
-    name: Publish pre-release
+    name: Publish release
     needs: package
     if: ${{ !cancelled() && needs.package.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.release != 'none' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
@@ -107,7 +107,7 @@ jobs:
           persist-credentials: false
       - name: Download the packages of this run
         run: gh run download "$GITHUB_RUN_ID" --name "$MODULE" --dir packages
-      - name: Check packages and create the pre-release
+      - name: Check packages and create the release
         run: |
           set -euo pipefail
           manifest="$MODULE/solution/src/Other/Solution.xml"
@@ -122,11 +122,16 @@ jobs:
             unzip -p "$package" solution.xml | grep -F "<Version>$version</Version>"
           done
           # Fails if the release already exists, so a version is never replaced.
-          # Custom Page Controls stays the latest release.
+          # A version below 1.0.0 is a preview. Custom Page Controls stays the latest release.
+          name="$title $version"
+          options=(--latest=false)
+          if [ "${version%%.*}" = 0 ]; then
+            name="$name (preview)"
+            options+=(--prerelease)
+          fi
           gh release create "$MODULE-v$version" \
             "${solution}_managed.zip" "$solution.zip" model-driven-toolkit-skill.zip SHA256SUMS \
             --target "$GITHUB_SHA" \
-            --title "$title $version (preview)" \
+            --title "$name" \
             --notes-file "../$notes" \
-            --prerelease \
-            --latest=false
+            "${options[@]}"

@@ -74,7 +74,7 @@ A business rule has no trigger: it runs when the form opens and after a change. 
 
 Read [references/form-actions.md](references/form-actions.md) for the functions and their parameters.
 
-Form Actions are a preview in their own solution, `ModelDrivenToolkitFormActions`. Check that the web resource `mdt_/formactions.js` is in the environment. If it is not, stop and say that the maker has to import `ModelDrivenToolkitFormActions_managed.zip` from the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases) first.
+Form Actions have their own solution, `ModelDrivenToolkitFormActions`. Check that the web resource `mdt_/formactions.js` is in the environment. If it is not, stop and say that the maker has to import `ModelDrivenToolkitFormActions_managed.zip` from the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases) first.
 
 ### Collect the facts
 
@@ -295,7 +295,7 @@ The button is a Command Action `openSideDialog` on the view, with **SelectedCont
 
 ## Command Actions
 
-Read [references/command-actions.md](references/command-actions.md) for the functions and their parameters. This module is a preview too. Check that the web resource `mdt_/commandactions.js` is in the environment.
+Read [references/command-actions.md](references/command-actions.md) for the functions and their parameters. Check that the web resource `mdt_/commandactions.js` is in the environment.
 
 First check if you need it: to open a custom page full screen, use `Navigate` in a Power Fx command.
 

@@ -449,6 +449,7 @@ test('rules that start each other stop, and an equal value starts nothing', () =
 
 const newMistakes: [Rule, 'event' | 'save', unknown[], RegExp][] = [
   [actions.showSectionWhen, 'save', ['sec_a'], /move this event handler to On Load/],
+  [actions.showTabWhen, 'save', ['tab_general'], /move this event handler to On Load/],
   [actions.showSectionWhen, 'event', ['sec_x'], /The sections on this form are "sec_a", "sec_b"/],
   [actions.showSectionWhen, 'event', ['sec_b'], /more than one section/],
   [actions.lockFieldWhen, 'event', ['sec_x/contoso_note'], /no section with the name "sec_x"/],

@@ -27,7 +27,7 @@ A green check does not prove that a control works in the app. Test changes in a 
 npm run write:skill
 ```
 
-The tests fail when these files are out of date, or when an action is missing in the catalog. Never change how an existing action behaves: makers have rules that depend on it. Add a new action instead.
+The tests fail when these files are out of date, or when an action is missing in the catalog. Never change how an existing action behaves, or the order of its parameters: makers have rules that depend on it. Add a new action instead.
 
 An action that sets the value of a column also calls `fireOnChange` on it, but only when the value really changed. A script that sets a value does not start On Change by itself, so other rules and the Stepper would miss it. The maker should not have to know this.
 
@@ -50,7 +50,9 @@ Every module has its own version, workflow and release. Run the workflow on `mai
 | Page Templates       | `page-templates/solution/src/Other/Solution.xml`                                                                         | `docs/releases/page-templates-v<version>.md`       | **Package modules**              |
 | Form Controls        | `form-controls/solution/src/Other/Solution.xml` and the control manifests                                                | `docs/releases/form-controls-v<version>.md`        | **Package modules**              |
 
-The other modules are published as pre-releases, so Custom Page Controls stays the latest release.
+A version below 1.0.0 is published as a pre-release. Custom Page Controls stays the latest release, because the guides link to it.
+
+Before you release a module, import the new version over the last released one in a development environment. Check that existing forms, buttons and pages still work.
 
 ## Change a page template
 
