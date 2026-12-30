@@ -1,6 +1,6 @@
 ---
 name: model-driven-toolkit
-description: Sets up the Model-Driven Toolkit in Power Apps. Use it to show, hide or lock a tab, section or field on a model-driven form, to filter the options of a choice or the rows of a lookup, to fill in or empty a column when a form opens, a column changes or the user saves, to show a message, an empty state or process steps on a model-driven form, to show the options of a choice column as buttons, to start with a ready-made custom page for an approval, to open a custom page or generative page as a dialog from a command bar button, or to give a custom page the native lookup window, side panes, dialogs, an answer from a dialog, a progress indicator or a file download.
+description: Sets up the Model-Driven Toolkit in Power Apps. Use it to show, hide or lock a tab, section or field on a model-driven form, to filter the options of a choice or the rows of a lookup, to fill in or empty a column when a form opens, a column changes or the user saves, to show a message, an empty state or process steps on a model-driven form, to show the options of a choice column as buttons, to start with a ready-made custom page for an approval or for a wizard that creates a record in a few steps, to open a custom page or generative page as a dialog from a command bar button, or to give a custom page the native lookup window, side panes, dialogs, an answer from a dialog, a progress indicator or a file download.
 ---
 
 # Model-Driven Toolkit
@@ -172,7 +172,7 @@ In the form XML, a block is one cell. Every ID is a new GUID, and the name after
 </row>
 ```
 
-Check it in the published app: a new record, the first save, and a change of the column. A text that starts with "Message Bar:" or "Stepper:" tells what to fix.
+Check it in the published app: a new record, the first save, and a change of the column. A text that starts with "Message Bar:" or "Stepper:", or an Empty State with the title "Empty State", tells what to fix.
 
 ## Form Controls
 
@@ -207,7 +207,11 @@ The values are `horizontal` or `vertical`, `fit` or `full`, and `choice` or `the
 
 ## Page Templates
 
-The template **Approval** is a complete custom page to approve or reject one record. A maker gets it with **Save as** from the solution `ModelDrivenToolkitPageTemplates`. Never change the template itself, only the copy.
+There are three templates: **Approval**, [**Approval with answer**](#approval-with-answer) and [**Steps**](#steps). A maker gets one with **Save as** from the solution `ModelDrivenToolkitPageTemplates`. Never change the template itself, only the copy. This module is a preview too.
+
+### Approval
+
+A complete custom page to approve or reject one record.
 
 The complete text is in this skill:
 
@@ -303,7 +307,7 @@ First check if you need it: to open a custom page full screen, use `Navigate` in
 - Always add a note that says what the value is, such as `Approve // title` or `600px // width`. The designer only shows "Parameter 3", so without a note the maker cannot see what it means.
 - Two buttons that do almost the same, such as Approve and Reject, can share one page. Give each button its own extra input (parameter 6), and change how the page reads `Param("recordId")`: with an extra input it is more than an ID.
 - Leave out the last parameters that the maker does not need. A shorter command is easier to change.
-- On a view or subgrid, set **Visibility** to the formula `CountRows(Self.Selected.AllItems) = 1`. With only **Show**, the button disappears as soon as the user selects a row.
+- On a view or subgrid, set **Visibility** to the formula `CountRows(Self.Selected.AllItems) = 1`. With only **Show**, the button disappears as soon as the user selects a row. That is only right for a button that needs no row, such as New.
 - The page must handle a missing record: `If(IsBlank(Param("recordId")), ...)`. The Approval template opens from a saved form, so there it always has a record.
 
 Test in the published app: click the button with a changed form, with one selected row, and close the dialog.

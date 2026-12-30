@@ -193,6 +193,7 @@ Not confirmed for 2.1.0: `HideRecentRecords`. The lookup window showed no recent
 - **First outputs.** Outputs stay blank until a control notifies the host. Since 0.2.0 every control reports once at the start.
 - **Wrong page name.** `navigateTo` and `navigate` succeed for a custom page that does not exist, so the controls report `Completed`. A pane shows "Page not found"; a dialog shows nothing. The controls cannot detect this from the result.
 - **Event timing.** In 0.2.0 `OnTimeout` ran before `HasTimedOut` was updated. Fixed in 0.2.1 in the same way as the other controls.
+- **Reusing a pane.** Found on 2026-12-30 in the code of 2.1.0: Open or reuse does not change the title and width of a pane that is already open, although the description of `Title` in Studio suggests it. The operation Update does. The maker guide says so.
 - **Closing a pane.** The app removes a pane shortly after `close()`. Since 0.2.1 the control waits up to one second, so `OpenPaneIds` is correct.
 - **Record ids.** A saved record came back as `{5E5B...}`, while Record Picker returned plain lower case. Since 0.2.2 both controls return the plain form.
 - **Opening a file.** Without `MimeType` the browser downloads the file, even with `Mode` = Open. Set `MimeType` to open it.
