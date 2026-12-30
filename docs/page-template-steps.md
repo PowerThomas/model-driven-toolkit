@@ -267,4 +267,6 @@ Delete its line in `WizardSteps` and its lines in `Checks` and `SummaryDetails`.
 
 ## Tested
 
-Tested on 2026-12-30 in a published model-driven app, desktop browser, in a side dialog that opens from a view: all steps, required fields, a step that appears and disappears, adding and removing order lines, **Edit**, **Cancel**, saving an order with lines to real tables, an error in the order, an error in a line, and trying again after an error. Also tested: **Save as** from the managed solution, pasting both texts into a new page, a dialog of 400 pixels wide, adding a field and a step as in the recipes, and hiding **New**. Not tested: the mobile app and a screen reader.
+Tested on 2026-12-30 in a published model-driven app, desktop browser, in a side dialog that opens from a view: all steps, required fields, a step that appears and disappears, adding and removing order lines, **Edit**, **Cancel**, saving an order with lines to real tables, an error in the order, an error in a line, and trying again after an error. Also tested: **Save as** from the managed solution, pasting both texts into a new page, a dialog of 400 pixels wide, adding a field and a step as in the recipes, and hiding **New**.
+
+Tested on 2026-12-30 in the mobile app on an iPhone: the first step, upright and on its side. The circles of the steps were not completely round. That is fixed in 1.0.0. Is your copy from 0.3.0? Set the four `Radius` properties of `conRingRail` and `conRingTop` to 16.

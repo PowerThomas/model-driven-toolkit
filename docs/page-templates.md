@@ -2,8 +2,7 @@
 
 Page Templates are ready-made custom pages with the look of a model-driven app. You make a copy, put in your own table, and change what is different. After that the page is yours: it does not depend on the toolkit.
 
-> [!NOTE]
-> This is a preview. Try it in a development environment first, and tell us what you miss in an [issue](https://github.com/PowerThomas/model-driven-toolkit/issues).
+An update never changes a page that you made from a template: your copy is yours. Do you miss something? Tell us in an [issue](https://github.com/PowerThomas/model-driven-toolkit/issues).
 
 | Template                                          | Use it for                                                                                 | Your copy needs                                |
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------- |
@@ -21,7 +20,7 @@ Not sure which approval you need? Take **Approval**.
 You only do this in your development environment. The templates never go to test or production.
 
 1. Import [Custom Page Controls](maker-experience.md#install) 2.0.0 or newer. One of the templates uses it, so Power Apps asks for it.
-2. Download `ModelDrivenToolkitPageTemplates_managed.zip` from the newest **Page Templates** pre-release on the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases).
+2. Download `ModelDrivenToolkitPageTemplates_managed.zip` from the newest **Page Templates** release on the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases).
 3. Import it in Power Apps under **Solutions**.
 
 ### 2. Make your own copy

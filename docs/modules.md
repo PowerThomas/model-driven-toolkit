@@ -8,7 +8,7 @@ Decided on 2026-12-29. Model-Driven Toolkit is the name of the whole. It consist
 | [Form Actions](form-actions.md)             | Forms                     | `ModelDrivenToolkitFormActions`         | Released                                                                      |
 | [Command Actions](command-actions.md)       | Buttons on a command bar  | `ModelDrivenToolkitCommandActions`      | Released                                                                      |
 | [Form Blocks](form-blocks.md)               | Forms, without a column   | `ModelDrivenToolkitFormBlocks`          | Released                                                                      |
-| [Page Templates](page-templates.md)         | Custom pages, only in development | `ModelDrivenToolkitPageTemplates` | Preview                                                                       |
+| [Page Templates](page-templates.md)         | Custom pages, only in development | `ModelDrivenToolkitPageTemplates` | Released                                                                      |
 | [Form Controls](form-controls.md)           | Fields on a form          | `ModelDrivenToolkitFormControls`        | Released                                                                      |
 
 ## Rules
