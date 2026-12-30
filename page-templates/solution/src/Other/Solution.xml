@@ -25,6 +25,7 @@
     <RootComponents>
       <RootComponent type="300" schemaName="mdt_approval_ced2e" behavior="0" />
       <RootComponent type="300" schemaName="mdt_approvalwithanswer_76873" behavior="0" />
+      <RootComponent type="300" schemaName="mdt_stepswizard_0948d" behavior="0" />
     </RootComponents>
     <MissingDependencies>
       <MissingDependency>

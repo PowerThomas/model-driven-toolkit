@@ -66,11 +66,29 @@ const TEMPLATES = [
     screen: readFileSync('page-templates/approval-with-answer/2-screen.yaml', 'utf8'),
     control: 'mdt_ModelDrivenToolkit.DialogResult',
   },
+  {
+    name: 'Steps',
+    screenName: 'Steps page',
+    id: 'mdt_stepswizard_0948d',
+    page: readFileSync(
+      'page-templates/solution/src/CanvasApps/mdt_stepswizard_0948d_DocumentUri.msapp',
+    ),
+    meta: readFileSync(
+      'page-templates/solution/src/CanvasApps/mdt_stepswizard_0948d.meta.xml',
+      'utf8',
+    ),
+    solution: readFileSync('page-templates/solution/src/Other/Solution.xml', 'utf8'),
+    formulas: readFileSync('page-templates/steps/1-formulas.txt', 'utf8'),
+    screen: readFileSync('page-templates/steps/2-screen.yaml', 'utf8'),
+    control: undefined,
+  },
 ];
 
 const controls = (text) => lines(text).filter((line) => /^- \w+:$/.test(line));
 
-for (const { name, id, page, meta, solution, formulas, screen, control } of TEMPLATES) {
+for (const template of TEMPLATES) {
+  const { name, screenName = name, id, page, meta, solution, formulas, screen, control } = template;
+
   test(`the page ${name} in the solution has the same formulas as the text file`, () => {
     const app = lines(unzip(page, 'Src/App.pa.yaml'));
     const start = app.findIndex((line) => line.startsWith('Formulas:')) + 1;
@@ -80,7 +98,7 @@ for (const { name, id, page, meta, solution, formulas, screen, control } of TEMP
   });
 
   test(`the page ${name} in the solution has the same controls as the text file`, () => {
-    assert.deepEqual(controls(unzip(page, `Src/${name}.pa.yaml`)), controls(screen));
+    assert.deepEqual(controls(unzip(page, `Src/${screenName}.pa.yaml`)), controls(screen));
   });
 
   test(`the solution contains the page ${name} and names what it needs`, () => {
@@ -100,6 +118,21 @@ for (const { name, id, page, meta, solution, formulas, screen, control } of TEMP
     const addresses = unzip(page, 'Properties.json').match(/[\w-]+\.crm\d*\.dynamics\.com/g) ?? [];
     assert.deepEqual(
       addresses.filter((address) => address !== 'contoso.crm.dynamics.com'),
+      [],
+    );
+  });
+
+  test(`the page ${name} is not connected to a table`, () => {
+    assert.ok(meta.includes('<ConnectionReferences>{}</ConnectionReferences>'));
+    const start = meta.indexOf('<CdsDependencies>') + '<CdsDependencies>'.length;
+    const needed = JSON.parse(meta.slice(start, meta.indexOf('</CdsDependencies>')));
+    assert.deepEqual(
+      needed.cdsdependencies.map((dependency) => dependency.logicalname),
+      control ? [control] : [],
+    );
+    const sources = JSON.parse(unzip(page, 'References/DataSources.json')).DataSources;
+    assert.deepEqual(
+      sources.filter((source) => source.IsSampleData !== true),
       [],
     );
   });
