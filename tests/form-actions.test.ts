@@ -52,7 +52,7 @@ function column(
       });
     },
     addOnChange: (handler) => {
-      handlers.push(handler as Handler);
+      handlers.push(handler);
     },
     controls: { get: () => fields },
     ...(options && { getOptions: () => options }),
@@ -138,7 +138,7 @@ function form(
 }
 
 const showTabWhen = (event: FormEvent, ...parameters: unknown[]) => {
-  (actions.showTabWhen as (event: FormEvent, ...rest: unknown[]) => void)(event, ...parameters);
+  actions.showTabWhen(event, ...parameters);
 };
 
 test('the tab follows the choice on load, on change and after a refresh', () => {

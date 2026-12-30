@@ -1,4 +1,4 @@
-import { LookupOptions, Platform } from '../core/host/platform';
+import { LookupOptions, Platform, RecordReference } from '../core/host/platform';
 import { list, logicalName, plainId, text } from '../core/inputs';
 import { invalid, unavailable } from '../core/operation-error';
 import { RequestControl } from '../core/request-control';
@@ -88,7 +88,9 @@ export class RecordPicker extends RequestControl<IInputs, typeof NO_SELECTION> {
     await checkViews([defaultViewId, views].flat(), options.entityTypes);
     const records = (await openLookup(platform, options, extras)) ?? [];
     const ids = records.map((record) => plainId(record.id));
-    const [first] = records;
+    // The user can close the lookup without a choice, so there may be no first record.
+    const chosen: readonly (RecordReference | undefined)[] = records;
+    const [first] = chosen;
     const [firstId = ''] = ids;
     return {
       SelectedCount: records.length,

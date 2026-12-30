@@ -21,7 +21,9 @@ interface Filter {
 const filters = new WeakMap<FormField, Filter>();
 
 const isOptionField = (field: FormField): field is OptionField =>
-  Boolean(field.getOptions && field.addOption && field.removeOption);
+  field.getOptions !== undefined &&
+  field.addOption !== undefined &&
+  field.removeOption !== undefined;
 
 function filterOf(field: OptionField): Filter {
   const filter = filters.get(field) ?? {

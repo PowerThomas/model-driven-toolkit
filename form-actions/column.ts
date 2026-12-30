@@ -88,11 +88,11 @@ export function changeValues(
       closed.set(column.getName(), permission);
     }
   });
-  const [first] = closed;
-  if (first) {
+  const [permission] = closed.values();
+  if (permission) {
     const names = [...closed.keys()].map((name) => `"${name}"`).join(', ');
     throw new SettingError(
-      `column security does not let this user change ${names}, so it was skipped. Give the ${first[1]} permission in the column security profile, or fill in the column on the server.`,
+      `column security does not let this user change ${names}, so it was skipped. Give the ${permission} permission in the column security profile, or fill in the column on the server.`,
     );
   }
 }

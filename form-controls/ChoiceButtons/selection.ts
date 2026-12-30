@@ -81,5 +81,5 @@ const AROUND_TEXT = '56px';
 /** As many equal columns as fit the longest text. More options continue on the next row. */
 export const equalColumns = (options: readonly Option[]): string => {
   const longest = Math.max(...options.map((option) => option.label.length), 0);
-  return `repeat(auto-fit, minmax(min(100%, calc(${longest}ch + ${AROUND_TEXT})), 1fr))`;
+  return `repeat(auto-fit, minmax(min(100%, calc(${String(longest)}ch + ${AROUND_TEXT})), 1fr))`;
 };

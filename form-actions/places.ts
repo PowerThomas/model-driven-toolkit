@@ -18,7 +18,10 @@ export function findTab(form: FormContext, name: string | undefined): FormTab {
 
 export function findSection(form: FormContext, name: string | undefined): FormSection {
   const sections = form.ui.tabs.get().flatMap((tab) => tab.sections.get());
-  const [section, second] = sections.filter((candidate) => candidate.getName() === name);
+  const found: readonly (FormSection | undefined)[] = sections.filter(
+    (candidate) => candidate.getName() === name,
+  );
+  const [section, second] = found;
   if (!section) {
     throw new SettingError(
       `there is no section with the name "${name ?? ''}". The sections on this form are ${listOf(sections)}.`,
@@ -39,7 +42,8 @@ const isIn = (field: FormField, place: string) =>
 
 /** "contoso_type" is every field of the column. "sec_order/contoso_type" is only the one in that section. */
 export function findFields(form: FormContext, name: string | undefined): FormField[] {
-  const [columnName, place] = (name ?? '').split('/').reverse();
+  const parts: readonly (string | undefined)[] = (name ?? '').split('/').reverse();
+  const [columnName, place] = parts;
   const fields = columnOf(form, columnName, 'first').controls.get();
   if (place === undefined) {
     return fields;
@@ -49,7 +53,7 @@ export function findFields(form: FormContext, name: string | undefined): FormFie
   }
   const found = fields.filter((field) => isIn(field, place));
   if (found.length === 0) {
-    throw new SettingError(`the column "${columnName}" has no field in "${place}".`);
+    throw new SettingError(`the column "${columnName ?? ''}" has no field in "${place}".`);
   }
   return found;
 }

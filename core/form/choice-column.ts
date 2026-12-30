@@ -47,7 +47,7 @@ function choiceNumber(column: FormColumn, value: string): number {
   }
   const number = Number(value);
   const options = choicesOf(column);
-  if (options.length > 0 && !options.some((option) => Number(option.value) === number)) {
+  if (options.length > 0 && !options.some((option) => String(option.value) === String(number))) {
     throw new SettingError(
       `the column has no choice with the number ${value}.${hintFor(column, '')}`,
     );

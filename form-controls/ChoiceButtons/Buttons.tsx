@@ -32,7 +32,8 @@ const useStyles = makeStyles({
     display: 'flex',
     flexWrap: 'wrap',
     width: '100%',
-    ...shorthands.gap(tokens.spacingVerticalS, tokens.spacingHorizontalS),
+    rowGap: tokens.spacingVerticalS,
+    columnGap: tokens.spacingHorizontalS,
   },
   /** Without the full width, all buttons are as wide as the longest one. */
   vertical: { flexDirection: 'column', alignItems: 'stretch', maxWidth: 'fit-content' },
@@ -45,7 +46,12 @@ const useStyles = makeStyles({
     '@media (pointer: coarse)': { minHeight: '44px' },
   },
   /** Buttons that do not fit continue on the next row. Only a text wider than the field is cut off. */
-  text: { ...shorthands.overflow('hidden'), textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  text: {
+    overflowX: 'hidden',
+    overflowY: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  },
   grid: { display: 'grid' },
   centered: { justifyContent: 'center' },
   selected: {
@@ -70,7 +76,10 @@ const useStyles = makeStyles({
     display: 'inline-block',
     width: '10px',
     height: '10px',
-    ...shorthands.borderRadius(tokens.borderRadiusCircular),
+    borderTopLeftRadius: tokens.borderRadiusCircular,
+    borderTopRightRadius: tokens.borderRadiusCircular,
+    borderBottomRightRadius: tokens.borderRadiusCircular,
+    borderBottomLeftRadius: tokens.borderRadiusCircular,
   },
 });
 
