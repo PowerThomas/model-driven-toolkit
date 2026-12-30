@@ -87,6 +87,6 @@ The control is for a form. A grid or subgrid that users edit in the row has its 
 
 Tested on 2026-12-29 with column security: a user without the Read permission sees `***`, and a user with only the Read permission sees the buttons with their color, but cannot select them. After a change in the column security profile, the user may have to refresh the app twice.
 
-Tested on 2026-12-30: in a side pane, in a form in a dialog, with a second language, and with the page enlarged to 200%. A screen reader gets the name of the field, the kind of group and the selected option. VoiceOver on an iPhone reads the options and says which one is selected. The words "checked" and "unchecked" come from the screen reader itself.
+Tested on 2026-12-30: in a side pane, in a form in a dialog, with a second language, and with the page enlarged to 200%. A screen reader gets the name of the field, the kind of group and the selected option. VoiceOver on an iPhone reads the options and says which one is selected. The words for selected and not selected come from the screen reader itself, in the language of the phone. When the app has another language, they can sound strange: a Dutch iPhone reads an English app in an English voice, and says the Dutch word "aangekruist" in that voice.
 
 Tested on 2026-12-30 for version 1.0.0, with a test package of the same code imported over 0.1.2: the buttons on two existing forms work as before, with one choice and with several, in the colors of the options and of the theme.

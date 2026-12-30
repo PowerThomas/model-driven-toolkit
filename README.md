@@ -49,7 +49,7 @@ Each part is a solution. [Download](https://github.com/PowerThomas/model-driven-
 | Form Controls        | Every environment that uses it                   | [Releases](https://github.com/PowerThomas/model-driven-toolkit/releases?q=form-controls)  |
 | Form Actions         | Every environment that uses it                   | [Releases](https://github.com/PowerThomas/model-driven-toolkit/releases?q=form-actions)   |
 | Command Actions      | Every environment that uses it                   | [Releases](https://github.com/PowerThomas/model-driven-toolkit/releases?q=command-actions) |
-| Page Templates       | **Development only**, with Custom Page Controls. Your copy is part of your own solution | [Preview](https://github.com/PowerThomas/model-driven-toolkit/releases?q=page-templates)  |
+| Page Templates       | **Development only**, with Custom Page Controls. Your copy is part of your own solution | [Releases](https://github.com/PowerThomas/model-driven-toolkit/releases?q=page-templates) |
 | Custom Page Controls | Every environment that uses it                   | [Latest release](https://github.com/PowerThomas/model-driven-toolkit/releases/latest)     |
 
 How the parts are divided is in [modules](docs/modules.md).
@@ -95,7 +95,7 @@ contoso_approve_ab12c // page
 
 The form is saved first and refreshed afterwards. A mistake shows an error that tells you what to change. See the [Command Actions guide](docs/command-actions.md).
 
-## Page Templates (preview)
+## Page Templates
 
 Ready-made custom pages with the look of a model-driven app. You make a copy with **Save as** and replace the example data with your own table.
 
@@ -154,7 +154,7 @@ Three measures limit the impact:
 - **Daily watch.** A scheduled workflow checks Microsoft's documentation and published type definitions, and opens an issue when something changes. It cannot see an undocumented change in the running platform.
 - **One place to fix.** Only one file in the code touches the platform.
 
-The controls are tested in a published app. See the [test results](docs/architecture.md#host-tests). The module marked as preview is tested too, but is new: try it in a development environment first.
+The controls are tested in a published app. See the [test results](docs/architecture.md#host-tests). The guide of each module has its own results.
 
 ## Versions and support
 

@@ -207,7 +207,7 @@ The values are `horizontal` or `vertical`, `fit` or `full`, and `choice` or `the
 
 ## Page Templates
 
-There are three templates: **Approval**, [**Approval with answer**](#approval-with-answer) and [**Steps**](#steps). A maker gets one with **Save as** from the solution `ModelDrivenToolkitPageTemplates`. Never change the template itself, only the copy. This module is still a preview.
+There are three templates: **Approval**, [**Approval with answer**](#approval-with-answer) and [**Steps**](#steps). A maker gets one with **Save as** from the solution `ModelDrivenToolkitPageTemplates`. Never change the template itself, only the copy.
 
 ### Approval
 

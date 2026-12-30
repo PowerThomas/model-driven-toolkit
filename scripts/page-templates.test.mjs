@@ -86,6 +86,8 @@ const TEMPLATES = [
 
 const controls = (text) => lines(text).filter((line) => /^- \w+:$/.test(line));
 
+const corners = (text) => lines(text).filter((line) => line.startsWith('Radius'));
+
 for (const template of TEMPLATES) {
   const { name, screenName = name, id, page, meta, solution, formulas, screen, control } = template;
 
@@ -98,7 +100,9 @@ for (const template of TEMPLATES) {
   });
 
   test(`the page ${name} in the solution has the same controls as the text file`, () => {
-    assert.deepEqual(controls(unzip(page, `Src/${screenName}.pa.yaml`)), controls(screen));
+    const source = unzip(page, `Src/${screenName}.pa.yaml`);
+    assert.deepEqual(controls(source), controls(screen));
+    assert.deepEqual(corners(source), corners(screen));
   });
 
   test(`the solution contains the page ${name} and names what it needs`, () => {
