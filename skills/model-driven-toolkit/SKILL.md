@@ -34,6 +34,7 @@ The toolkit replaces custom code with settings. Your job is to fill in those set
 | Open a form or page as a dialog from a custom page         | Page Dialog                                     |
 | Create a record from a custom page, with values filled in | Page Dialog, with Table form or Quick create form |
 | Return an answer from a custom page in a dialog            | Dialog Result, together with Page Dialog        |
+| Show a message that the user must read, or an error with technical details | Message Dialog |
 | Block the app while something runs                         | Busy Overlay                                    |
 | Save or open a file from base64 text                       | File Saver                                      |
 
@@ -349,6 +350,7 @@ Read [references/controls.md](references/controls.md) for the properties, output
 
   Write a choice as its number, choices as `1; 2`, yes/no as `1` or `0`, a number as `1250.50`, a date as `2027-01-31` or `2027-01-31 14:30`, and a lookup as the ID of the record. For a lookup to more than one table, put the table in front: `contoso_customer = account: <ID>`. Use `me` for the current user. A line without a value fills in nothing. The column must be on the form, because the form skips other columns without a message. This only works for a new record, so leave `RecordId` blank.
 - After Page Dialog, check `SavedRecordId`: it is blank when the user cancelled. A quick create form can save more records, and `SavedRecordIds` has them all.
+- Choose how to tell the user something: `Notify` for a short message, `Confirm` for a question with two answers, Message Dialog for something the user must read first. `Title`, `ButtonText` and `DialogWidth` only work with `DialogType` Message, and `Details` only with Error. The error dialog does not show `Details`, so put what the user must know in `Message`.
 - Busy Overlay has no request ID. It follows `IsBusy`.
 - Test in the published model-driven app. The controls need the app around the page.
 

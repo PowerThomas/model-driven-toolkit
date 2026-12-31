@@ -160,6 +160,17 @@ Results for 2.0.0, published app, desktop browser, 2026-12-29. A local build of 
 
 Not tested for 2.0.0: downloading with File Saver, and deleting the old solution. The code of the controls did not change.
 
+Results for 2.3.0, published app, desktop browser, 2026-12-31. A local build of the same code with version 2.2.901:
+
+- [x] The solution imports as an upgrade from 2.1.902. Studio updates the existing controls and imports Message Dialog.
+- [x] Message Dialog, message: title, two lines of text, own button text and width. Also with only a text.
+- [x] Message Dialog, error: with and without `Details`.
+- [x] `OnCompleted` runs once after the button, the cross and Escape.
+- [x] `Title` with an error, `Details` with a message, and an empty `Message`: `INVALID_REQUEST` with the fix, and nothing opens.
+- [x] Side Pane Manager, Record Picker and Page Dialog still open their pane, lookup and quick create form.
+
+Not tested for 2.3.0: the mobile app.
+
 Results for 2.2.0, published app, desktop browser, 2026-12-31. A local build of the same code with version 2.1.902:
 
 - [x] Page Dialog, quick create form: `DefaultValues` with text, a number, a choice, yes/no, a date, a date with a time, a lookup, a customer column with a contact, `me` and an empty line. The form shows every value.
@@ -209,6 +220,7 @@ Not confirmed for 2.1.0: `HideRecentRecords`. The lookup window showed no recent
 - **Reusing a pane.** Until 2.1.0, Open or reuse did not change the title and width of a pane that was already open. Since 2.2.0 it does.
 - **Quick create.** Found on 2026-12-31 in a published app: `openForm` with `useQuickCreateForm` resolves after Cancel with `savedEntityReference` = null, and after **Save & Create New** with every saved record. For a table without quick create, it opens the full form in place of the page and resolves at once with a record without an ID. Page Dialog checks `IsQuickCreateEnabled` first.
 - **Default values.** Found on the same day: a form ignores a column that does not exist, although Microsoft writes that it gives an error. It also does not save a value for a column that is not on the form. A lookup without a name shows "(No Name)". A `tabName` that does not exist opens the first tab. `getEntityMetadata` gives the tables of a lookup in `Targets`, and those of a customer or owner column only in `attributeDescriptor.Targets`. Neither is documented.
+- **Message and error dialog.** Found on 2026-12-31 in a published app: both resolve once, also after Escape. A message keeps line breaks and its height follows the text. An error shows its text on one line, and its details only in the log file. A message also opens on top of a dialog. Two at the same time open on top of each other, so the control refuses the second. The documented PCF methods work on a custom page: they call the methods of the app and pass on the width.
 - **App notification.** Found on the same day, for #8: the message bar of the app moves the page down by 35 pixels. It stays when the user opens another page or closes a dialog, its button keeps working, and a timer can remove it. With more than one message, the bar only shows "You have 2 notifications".
 - **Closing a pane.** The app removes a pane shortly after `close()`. Since 0.2.1 the control waits up to one second, so `OpenPaneIds` is correct.
 - **Record ids.** A saved record came back as `{5E5B...}`, while Record Picker returned plain lower case. Since 0.2.2 both controls return the plain form.

@@ -40,7 +40,7 @@ jobs:
           set -euo pipefail
           cd solution/bin/Release
           for package in ModelDrivenToolkitCustomPageControls.zip ModelDrivenToolkitCustomPageControls_managed.zip; do
-            for control in BusyOverlay DialogResult FileSaver PageDialog RecordPicker SidePaneManager; do
+            for control in BusyOverlay DialogResult FileSaver MessageDialog PageDialog RecordPicker SidePaneManager; do
               unzip -l "$package" | grep -E "ModelDrivenToolkit\.$control/bundle\.js"
             done
             # The controls for forms have their own solution.

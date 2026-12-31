@@ -38,12 +38,14 @@ export const TYPE_CHECKS = [
   })),
   ...[
     ['openFile', /\bopenFile\s*\(/],
+    ['openAlertDialog', /\bopenAlertDialog\s*\(/],
+    ['openErrorDialog', /\bopenErrorDialog\s*\(/],
     ['lookupObjects', /\blookupObjects\s*\(/],
   ].map(([name, pattern]) => ({
     package: PCF,
     pattern,
     expected: true,
-    changed: `PCF no longer declares ${name}. Check File Saver and Record Picker.`,
+    changed: `PCF no longer declares ${name}. Check File Saver, Record Picker and Message Dialog.`,
   })),
 ];
 

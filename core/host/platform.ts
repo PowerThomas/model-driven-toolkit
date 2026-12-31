@@ -65,9 +65,12 @@ export interface Platform {
   /** Closes the dialog that the page is in. */
   navigateBack?: () => PromiseLike<unknown>;
   /** A message with one button. */
-  openAlertDialog?: (alert: { title: string; text: string }) => PromiseLike<unknown>;
+  openAlertDialog?: (
+    alert: { title?: string; text: string; confirmButtonLabel?: string },
+    options?: { width: number },
+  ) => PromiseLike<unknown>;
   /** The error message of the app, with a red icon. */
-  openErrorDialog?: (error: { message: string }) => PromiseLike<unknown>;
+  openErrorDialog?: (error: { message: string; details?: string }) => PromiseLike<unknown>;
   lookupObjects?: (options: LookupOptions) => PromiseLike<RecordReference[] | null | undefined>;
   /** Only the Client API documents these extras, so there is no second route. */
   lookupWithExtras?: (

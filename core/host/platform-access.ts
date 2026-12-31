@@ -9,12 +9,12 @@ import { PaneCollection, Platform } from './platform';
  * control is not supported by Microsoft. If a platform update changes access, fix it here.
  *
  * Route order:
- * - Lookup and file: documented PCF API first, Client API only if PCF does not implement it.
+ * - Lookup, file, message and error: documented PCF API first, Client API only if PCF does not implement it.
  * - Lookup with a filter, search text or without recent records: Client API only. PCF does not
  *   document them, and a lookup that ignores its filter is worse than an error.
  * - Record Picker checks columns and views first, because the lookup window does not report a
  *   mistake: with an unknown view it keeps loading.
- * - Dialogs: Client API first. The PCF method is undocumented and used only if it is absent.
+ * - Pages in a dialog: Client API first. The PCF method is undocumented and used only if it is absent.
  * - Command Actions run as a normal script in the app, where the Client API is supported.
  * - Quick create: Client API only. PCF documents openForm for model-driven apps, not for custom
  *   pages. A table without quick create would open a full form and leave the page, so Page Dialog
@@ -68,7 +68,7 @@ interface ClientApi {
 }
 
 export interface HostContext {
-  navigation?: Pick<Platform, 'navigateTo' | 'openFile'>;
+  navigation?: Pick<Platform, 'navigateTo' | 'openAlertDialog' | 'openErrorDialog' | 'openFile'>;
   utils?: Pick<Platform, 'lookupObjects'>;
 }
 
@@ -120,8 +120,14 @@ export function resolvePlatform({ navigation, utils }: HostContext): Platform {
       bind(Navigation, (api) => api.navigateTo) ?? bind(navigation, (api) => api.navigateTo),
     openForm: bind(Navigation, (api) => api.openForm),
     navigateBack: bind(Navigation, (api) => api.navigateBack),
-    openAlertDialog: bind(Navigation, (api) => api.openAlertDialog),
-    openErrorDialog: bind(Navigation, (api) => api.openErrorDialog),
+    openAlertDialog: preferFirst(
+      bind(navigation, (api) => api.openAlertDialog),
+      bind(Navigation, (api) => api.openAlertDialog),
+    ),
+    openErrorDialog: preferFirst(
+      bind(navigation, (api) => api.openErrorDialog),
+      bind(Navigation, (api) => api.openErrorDialog),
+    ),
     openFile: preferFirst(
       bind(navigation, (api) => api.openFile),
       bind(Navigation, (api) => api.openFile),
