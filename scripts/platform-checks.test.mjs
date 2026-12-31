@@ -4,7 +4,8 @@ import { checkTypes, compareDocuments, fingerprint } from './platform-checks.mjs
 
 const PCF = '@types/powerapps-component-framework';
 const CLIENT = '@types/xrm';
-const pcf = 'openFile(file): void; lookupObjects(options): void;';
+const pcf =
+  'openFile(file): void; openAlertDialog(text): void; openErrorDialog(error): void; lookupObjects(options): void;';
 const client =
   'navigateTo(page): void; sidePanes: {}; showProgressIndicator(m): void; closeProgressIndicator(): void;';
 
