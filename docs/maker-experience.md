@@ -469,6 +469,8 @@ That is all. The control delivers the answer and then closes the dialog. The pag
 
 Shows a message with one button, or an error. The user must close it before they can go on.
 
+![A message with the title Order saved and the button Got it, next to an error with a Show Details link](images/message-dialog.webp)
+
 **Choose the right way to tell something:**
 
 | What you want | Use |
@@ -512,7 +514,7 @@ IfError(
 
 **Watch out:**
 
-- The error dialog does not show `Details`. The user selects **Show Details** and then **Download Log File**. So put what the user must know in `Message`.
+- The error dialog does not show `Details`. The user selects **Show Details** and then **Download Log File**. So put what the user must know in `Message`. The app always shows **Show Details**, also without `Details`.
 - An error shows all its text without line breaks, and its title is always **Error**.
 - The button, the cross and Escape all give `OnCompleted`. Use `Confirm` when you need to know what the user chose.
 - Opens a second message while the first is open? Then `ErrorCode` is `BUSY`.
