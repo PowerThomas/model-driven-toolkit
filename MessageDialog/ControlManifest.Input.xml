@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest>
+  <control namespace="ModelDrivenToolkit" constructor="MessageDialog" version="2.3.0" display-name-key="Control" description-key="Control_Desc" control-type="standard">
+    <external-service-usage enabled="false" />
+    <event name="OnCompleted" display-name-key="OnCompleted" description-key="OnCompleted_Desc" />
+    <event name="OnFailed" display-name-key="OnFailed" description-key="OnFailed_Desc" />
+    <property name="RequestId" display-name-key="RequestId" description-key="RequestId_Desc" of-type="SingleLine.Text" usage="input" required="true" />
+    <property name="DialogType" display-name-key="DialogType" description-key="DialogType_Desc" of-type="Enum" usage="input" required="false" default-value="message">
+      <value name="Message" display-name-key="DialogType_Message">message</value>
+      <value name="Error" display-name-key="DialogType_Error">error</value>
+    </property>
+    <property name="Message" display-name-key="Message" description-key="Message_Desc" of-type="Multiple" usage="input" required="false" />
+    <property name="Title" display-name-key="Title" description-key="Title_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="ButtonText" display-name-key="ButtonText" description-key="ButtonText_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="DialogWidth" display-name-key="DialogWidth" description-key="DialogWidth_Desc" of-type="Whole.None" usage="input" required="false" />
+    <property name="Details" display-name-key="Details" description-key="Details_Desc" of-type="Multiple" usage="input" required="false" />
+    <property name="IsAvailable" display-name-key="IsAvailable" description-key="IsAvailable_Desc" of-type="TwoOptions" usage="output" required="false" />
+    <property name="Status" display-name-key="Status" description-key="Status_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="CompletedRequestId" display-name-key="CompletedRequestId" description-key="CompletedRequestId_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="ErrorCode" display-name-key="ErrorCode" description-key="ErrorCode_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="ErrorMessage" display-name-key="ErrorMessage" description-key="ErrorMessage_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <resources>
+      <code path="index.ts" order="1" />
+      <resx path="strings/MessageDialog.1033.resx" version="1.0.0" />
+    </resources>
+  </control>
+</manifest>

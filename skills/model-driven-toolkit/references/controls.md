@@ -141,6 +141,32 @@ Control name: `ModelDrivenToolkit.DialogResult`
 
 Events: `OnCompleted`, `OnFailed`
 
+## Message Dialog
+
+Shows a message with one button, or an error with a log file, which Power Fx Confirm cannot do.
+
+Control name: `ModelDrivenToolkit.MessageDialog`
+
+| Input | Required | Description | Options |
+| --- | --- | --- | --- |
+| `RequestId` | yes | Set a new value, for example Text(GUID()), to run the operation once. |  |
+| `DialogType` | no | Message shows a text with one button. Error shows an error, with an optional log file. | Message, Error |
+| `Message` | no | The text of the dialog. |  |
+| `Title` | no | Optional, only for a message. |  |
+| `ButtonText` | no | Optional, only for a message. Blank shows OK. |  |
+| `DialogWidth` | no | Optional, only for a message. Width in pixels, 0 or blank uses the default. |  |
+| `Details` | no | Optional, only for an error. Technical text that the user can download as a log file. |  |
+
+| Output | Description |
+| --- | --- |
+| `IsAvailable` | True when this app can run the operation. Use it to choose a Power Fx fallback. |
+| `Status` | Idle, Completed or Failed. |
+| `CompletedRequestId` | The request that the current result belongs to. |
+| `ErrorCode` | Blank, or INVALID_REQUEST, CAPABILITY_UNAVAILABLE, BUSY, PANE_NOT_FOUND or HOST_ERROR. |
+| `ErrorMessage` | Explanation of the last failure. |
+
+Events: `OnCompleted`, `OnFailed`
+
 ## Busy Overlay
 
 Shows the native progress indicator over the app.

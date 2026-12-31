@@ -1,6 +1,6 @@
 # Maker guide: Custom Page Controls
 
-Everything you need to use the six controls in a custom page. You only set properties and write Power Fx.
+Everything you need to use the seven controls in a custom page. You only set properties and write Power Fx.
 
 - [Install](#install)
 - [Move from 1.x](#move-from-1x)
@@ -10,6 +10,7 @@ Everything you need to use the six controls in a custom page. You only set prope
 - [Side Pane Manager](#side-pane-manager)
 - [Page Dialog](#page-dialog)
 - [Dialog Result](#dialog-result)
+- [Message Dialog](#message-dialog)
 - [Busy Overlay](#busy-overlay)
 - [File Saver](#file-saver)
 - [Complete example: schedule a service visit](#complete-example-schedule-a-service-visit)
@@ -72,7 +73,7 @@ If you still see the old page, refresh the browser once more.
 
 ## The pattern behind every control
 
-Record Picker, Side Pane Manager, Page Dialog, Dialog Result and File Saver all work like this:
+Record Picker, Side Pane Manager, Page Dialog, Dialog Result, Message Dialog and File Saver all work like this:
 
 1. **Set the properties.** Changing them never starts anything.
 2. **Start it** by giving `RequestId` a new value. Each new value runs the operation once.
@@ -464,6 +465,58 @@ That is all. The control delivers the answer and then closes the dialog. The pag
 - `IsAvailable` is false when the page was not opened by Page Dialog, for example from the navigation. Use it to hide the buttons.
 - The answer goes only to the page that opened this dialog, not to other tabs. It is not stored. Do not use it as proof of an approval: save decisions that matter in Dataverse.
 
+## Message Dialog
+
+Shows a message with one button, or an error. The user must close it before they can go on.
+
+**Choose the right way to tell something:**
+
+| What you want | Use |
+| --- | --- |
+| A short message that does not stop the user | `Notify` in Power Fx |
+| A question with two answers | `Confirm` in Power Fx |
+| Something the user must read first | Message Dialog |
+| An error with technical details for support | Message Dialog, with `DialogType` Error |
+
+| Property      | Fill in                                                                  |
+| ------------- | ------------------------------------------------------------------------ |
+| `RequestId`   | A variable, for example `ctxMessage`                                     |
+| `DialogType`  | Message (default) or Error                                               |
+| `Message`     | The text. In a message, `Char(10)` starts a new line                     |
+| `Title`       | Optional, only for a message                                             |
+| `ButtonText`  | Optional, only for a message. Blank shows OK                             |
+| `DialogWidth` | Optional, only for a message. In pixels. The height follows the text     |
+| `Details`     | Optional, only for an error. Technical text for a log file               |
+
+**Example: tell what happens next.** Set `Title` to `"Order sent"`, `Message` to `"Your manager gets a message to approve it."` and `ButtonText` to `"Got it"`. `OnSelect` of the button:
+
+```powerfx
+UpdateContext({ ctxMessage: Text(GUID()) })
+```
+
+`OnCompleted` runs when the user closes the dialog, for example to go back:
+
+```powerfx
+Back()
+```
+
+**Example: show an error when saving fails.** Set `DialogType` to Error, `Message` to `"The order could not be saved. Try again, or send the log file to support."` and `Details` to `ctxDetails`. `OnSelect` of the button:
+
+```powerfx
+IfError(
+    Patch(Orders, Defaults(Orders), { Name: txtName.Value }),
+    UpdateContext({ ctxDetails: FirstError.Message, ctxError: Text(GUID()) }),
+    Notify("Saved", NotificationType.Success)
+)
+```
+
+**Watch out:**
+
+- The error dialog does not show `Details`. The user selects **Show Details** and then **Download Log File**. So put what the user must know in `Message`.
+- An error shows all its text without line breaks, and its title is always **Error**.
+- The button, the cross and Escape all give `OnCompleted`. Use `Confirm` when you need to know what the user chose.
+- Opens a second message while the first is open? Then `ErrorCode` is `BUSY`.
+
 ## Busy Overlay
 
 Blocks the whole app and shows a message while something is running.
@@ -519,7 +572,7 @@ UpdateContext({ ctxFile: Text(GUID()) })
 
 ## Complete example: schedule a service visit
 
-This example uses all six controls. A service coordinator finds a customer, keeps the details in view, creates a work order, chooses a time for the visit and downloads the paperwork. The time is chosen on a second custom page, which opens in a dialog and returns the answer.
+This example uses six of the controls. A service coordinator finds a customer, keeps the details in view, creates a work order, chooses a time for the visit and downloads the paperwork. The time is chosen on a second custom page, which opens in a dialog and returns the answer.
 
 ![The demo page after planning: the chosen time is shown and the customer is open in a side pane](images/demo-page.webp)
 

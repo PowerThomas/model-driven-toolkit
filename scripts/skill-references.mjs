@@ -71,6 +71,10 @@ export const readControls = () => [
     resx: readFileSync('DialogResult/strings/DialogResult.1033.resx', 'utf8'),
   },
   {
+    manifest: readFileSync('MessageDialog/ControlManifest.Input.xml', 'utf8'),
+    resx: readFileSync('MessageDialog/strings/MessageDialog.1033.resx', 'utf8'),
+  },
+  {
     manifest: readFileSync('BusyOverlay/ControlManifest.Input.xml', 'utf8'),
     resx: readFileSync('BusyOverlay/strings/BusyOverlay.1033.resx', 'utf8'),
   },

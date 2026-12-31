@@ -18,6 +18,11 @@ const CONTROLS = {
     manifest: readFileSync('DialogResult/ControlManifest.Input.xml', 'utf8'),
     labels: readFileSync('DialogResult/strings/DialogResult.1033.resx', 'utf8'),
   },
+  MessageDialog: {
+    code: readFileSync('MessageDialog/index.ts', 'utf8'),
+    manifest: readFileSync('MessageDialog/ControlManifest.Input.xml', 'utf8'),
+    labels: readFileSync('MessageDialog/strings/MessageDialog.1033.resx', 'utf8'),
+  },
   FileSaver: {
     code: readFileSync('FileSaver/index.ts', 'utf8'),
     manifest: readFileSync('FileSaver/ControlManifest.Input.xml', 'utf8'),
