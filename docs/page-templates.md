@@ -8,7 +8,6 @@ An update never changes a page that you made from a template: your copy is yours
 | ------------------------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------- |
 | [**Approval**](#approval)                         | Approve or reject a record from a button. **The page saves the decision itself**            | Nothing extra                                  |
 | [**Approval with answer**](#approval-with-answer) | Approve or reject from your own custom page. **Your page gets the answer** and decides what happens | [Custom Page Controls](maker-experience.md) 2.0.0 |
-
 | [**Steps**](page-template-steps.md)               | Create a record in a few short steps, also with related records such as order lines        | Nothing extra                                  |
 
 Not sure which approval you need? Take **Approval**.
