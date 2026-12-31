@@ -57,6 +57,11 @@ export interface PaneCollection {
 /** Everything the controls need from the app. A missing member means: not available here. */
 export interface Platform {
   navigateTo?: (page: PageInput, options?: DialogOptions) => PromiseLike<unknown>;
+  /** Opens a quick create form. It resolves with all saved records, or with null after Cancel. */
+  openForm?: (
+    form: { entityName: string; useQuickCreateForm: true; createFromEntity?: RecordReference },
+    values?: object,
+  ) => PromiseLike<unknown>;
   /** Closes the dialog that the page is in. */
   navigateBack?: () => PromiseLike<unknown>;
   /** A message with one button. */

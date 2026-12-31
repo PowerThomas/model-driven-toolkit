@@ -115,7 +115,7 @@ See the [Page Templates guide](docs/page-templates.md).
 | --------------------------------------------------------------- | ----------------------------------------------------------- |
 | [**Record Picker**](docs/maker-experience.md#record-picker)     | Select records in the app's own lookup window               |
 | [**Side Pane Manager**](docs/maker-experience.md#side-pane-manager) | Open, update, select or close a pane next to your page  |
-| [**Page Dialog**](docs/maker-experience.md#page-dialog)         | Open a form or page as a center or side dialog              |
+| [**Page Dialog**](docs/maker-experience.md#page-dialog)         | Open a form, quick create form or page as a dialog          |
 | [**Dialog Result**](docs/maker-experience.md#dialog-result)     | Return an answer from a custom page in a dialog             |
 | [**Busy Overlay**](docs/maker-experience.md#busy-overlay)       | Block the app with the native progress indicator            |
 | [**File Saver**](docs/maker-experience.md#file-saver)           | Save or open a file from base64 text                        |

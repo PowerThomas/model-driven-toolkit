@@ -106,6 +106,17 @@ test('opening twice with the same ID reuses the pane', async () => {
   assert.equal(host.outputs().SelectedPaneId, 'details');
 });
 
+test('a reused pane gets the new title and width, and keeps them when they are blank', async () => {
+  const { area, host } = setup();
+  await host.update({ RequestId: '1', Title: 'First', PaneWidth: 400 });
+  await host.update({ RequestId: '2', Title: 'Second', PaneWidth: 500 });
+  assert.equal(area.panes[0].title, 'Second');
+  assert.equal(area.panes[0].width, 500);
+  await host.update({ RequestId: '3', Title: '', PaneWidth: 0 });
+  assert.equal(area.panes[0].title, 'Second');
+  assert.equal(area.panes[0].width, 500);
+});
+
 test('a blank ID creates a pane and returns the generated ID', async () => {
   const { host } = setup();
   await host.update({ RequestId: '1', PaneId: '' });

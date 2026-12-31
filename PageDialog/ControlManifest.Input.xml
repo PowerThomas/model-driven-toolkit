@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest>
-  <control namespace="ModelDrivenToolkit" constructor="PageDialog" version="2.1.0" display-name-key="Control" description-key="Control_Desc" control-type="standard">
+  <control namespace="ModelDrivenToolkit" constructor="PageDialog" version="2.2.0" display-name-key="Control" description-key="Control_Desc" control-type="standard">
     <external-service-usage enabled="false" />
     <event name="OnCompleted" display-name-key="OnCompleted" description-key="OnCompleted_Desc" />
     <event name="OnFailed" display-name-key="OnFailed" description-key="OnFailed_Desc" />
@@ -10,6 +10,7 @@
       <value name="Tableform" display-name-key="PageType_Tableform">entityrecord</value>
       <value name="Webresource" display-name-key="PageType_Webresource">webresource</value>
       <value name="Generativepage" display-name-key="PageType_Generativepage">generative</value>
+      <value name="Quickcreateform" display-name-key="PageType_Quickcreateform">quickcreate</value>
     </property>
     <property name="PageName" display-name-key="PageName" description-key="PageName_Desc" of-type="SingleLine.Text" usage="input" required="false" />
     <property name="TableName" display-name-key="TableName" description-key="TableName_Desc" of-type="SingleLine.Text" usage="input" required="false" />
@@ -31,6 +32,10 @@
       <value name="Percent" display-name-key="DialogHeightUnit_Percent">%</value>
     </property>
     <property name="WebResourceData" display-name-key="WebResourceData" description-key="WebResourceData_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="DefaultValues" display-name-key="DefaultValues" description-key="DefaultValues_Desc" of-type="Multiple" usage="input" required="false" />
+    <property name="ParentTableName" display-name-key="ParentTableName" description-key="ParentTableName_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="ParentRecordId" display-name-key="ParentRecordId" description-key="ParentRecordId_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="TabName" display-name-key="TabName" description-key="TabName_Desc" of-type="SingleLine.Text" usage="input" required="false" />
     <property name="IsAvailable" display-name-key="IsAvailable" description-key="IsAvailable_Desc" of-type="TwoOptions" usage="output" required="false" />
     <property name="Status" display-name-key="Status" description-key="Status_Desc" of-type="SingleLine.Text" usage="output" required="false" />
     <property name="CompletedRequestId" display-name-key="CompletedRequestId" description-key="CompletedRequestId_Desc" of-type="SingleLine.Text" usage="output" required="false" />
@@ -40,6 +45,7 @@
     <property name="SavedRecordId" display-name-key="SavedRecordId" description-key="SavedRecordId_Desc" of-type="SingleLine.Text" usage="output" required="false" />
     <property name="SavedRecordName" display-name-key="SavedRecordName" description-key="SavedRecordName_Desc" of-type="SingleLine.Text" usage="output" required="false" />
     <property name="SavedRecordTable" display-name-key="SavedRecordTable" description-key="SavedRecordTable_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="SavedRecordIds" display-name-key="SavedRecordIds" description-key="SavedRecordIds_Desc" of-type="Multiple" usage="output" required="false" />
     <resources>
       <code path="index.ts" order="1" />
       <resx path="strings/PageDialog.1033.resx" version="1.1.0" />

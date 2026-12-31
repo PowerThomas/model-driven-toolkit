@@ -24,7 +24,9 @@ const CONTROLS = {
     labels: readFileSync('FileSaver/strings/FileSaver.1033.resx', 'utf8'),
   },
   PageDialog: {
-    code: readFileSync('PageDialog/index.ts', 'utf8'),
+    code:
+      readFileSync('PageDialog/index.ts', 'utf8') +
+      readFileSync('PageDialog/new-record.ts', 'utf8'),
     manifest: readFileSync('PageDialog/ControlManifest.Input.xml', 'utf8'),
     labels: readFileSync('PageDialog/strings/PageDialog.1033.resx', 'utf8'),
   },

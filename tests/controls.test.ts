@@ -21,6 +21,10 @@ const DIALOG = {
   DialogWidthUnit: 'px',
   DialogHeight: 0,
   DialogHeightUnit: 'px',
+  DefaultValues: '',
+  ParentTableName: '',
+  ParentRecordId: '',
+  TabName: '',
 };
 
 afterEach(() => {

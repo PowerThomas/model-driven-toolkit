@@ -32,6 +32,7 @@ The toolkit replaces custom code with settings. Your job is to fill in those set
 | Select records in the native lookup window, also only some of the records | Record Picker, with `Filter`   |
 | Open a pane next to the page                               | Side Pane Manager                               |
 | Open a form or page as a dialog from a custom page         | Page Dialog                                     |
+| Create a record from a custom page, with values filled in | Page Dialog, with Table form or Quick create form |
 | Return an answer from a custom page in a dialog            | Dialog Result, together with Page Dialog        |
 | Block the app while something runs                         | Busy Overlay                                    |
 | Save or open a file from base64 text                       | File Saver                                      |
@@ -338,6 +339,16 @@ Read [references/controls.md](references/controls.md) for the properties, output
 
   Put a semicolon between several values of `=`, `<>`, `contains` and `starts with`; one match is enough. With several tables, write `contact.statecode`. An empty value is a mistake, so leave that line out with `If(IsBlank(...))`. `<>` also gives records where the column is empty. FetchXML, OData and "or" between columns do not work here: use a view with `DefaultViewId`.
 - `DefaultViewId` and `ViewIds` need the GUID of a system view, with its name as a note: `"<GUID> // Active Accounts"`. Look up the GUID yourself when you can reach Dataverse: read `savedqueryid` and `name` from `savedqueries` where `returnedtypecode` is the table. Otherwise ask the maker to open the view in the app and copy the part after `viewid=`. Never use `'Accounts (Views)'.'Active Accounts'` here: Power Fx only gives its name, which can differ per language. A view and a `Filter` work together. With only a view, set `HideRecentRecords` to `true`, because recent records do not have to fit the view.
+- To create a record, use Page Dialog with `PageType` Table form, or Quick create form when the table allows it. Set `ParentTableName` and `ParentRecordId` first: the form then fills in the lookup to the parent and the mapped columns. For other columns, set `DefaultValues`, with one column on every line:
+
+  ```powerfx
+  $"contoso_name = {txtName.Value}
+  contoso_type = 100000001 // Corporate
+  contoso_account = {ctxAccountId}"
+  ```
+
+  Write a choice as its number, choices as `1; 2`, yes/no as `1` or `0`, a number as `1250.50`, a date as `2027-01-31` or `2027-01-31 14:30`, and a lookup as the ID of the record. For a lookup to more than one table, put the table in front: `contoso_customer = account: <ID>`. Use `me` for the current user. A line without a value fills in nothing. The column must be on the form, because the form skips other columns without a message. This only works for a new record, so leave `RecordId` blank.
+- After Page Dialog, check `SavedRecordId`: it is blank when the user cancelled. A quick create form can save more records, and `SavedRecordIds` has them all.
 - Busy Overlay has no request ID. It follows `IsBusy`.
 - Test in the published model-driven app. The controls need the app around the page.
 
