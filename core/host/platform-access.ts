@@ -68,7 +68,7 @@ interface ClientApi {
 }
 
 export interface HostContext {
-  navigation?: Pick<Platform, 'navigateTo' | 'openFile'>;
+  navigation?: Pick<Platform, 'navigateTo' | 'openAlertDialog' | 'openErrorDialog' | 'openFile'>;
   utils?: Pick<Platform, 'lookupObjects'>;
 }
 
