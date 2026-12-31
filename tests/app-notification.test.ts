@@ -60,13 +60,24 @@ async function request(values: Raw = {}) {
   return host;
 }
 
-beforeEach(async () => {
-  app();
-  await request({ Operation: 'clear' });
+/** The storage of one browser tab. */
+function useStorage(get: () => unknown): void {
+  Object.defineProperty(globalThis, 'sessionStorage', { get, configurable: true });
+}
+
+beforeEach(() => {
+  const items = new Map<string, string>();
+  const storage = {
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, value: string) => items.set(key, value),
+    removeItem: (key: string) => items.delete(key),
+  };
+  useStorage(() => storage);
 });
 
 afterEach(() => {
   setClientApi(undefined);
+  Reflect.deleteProperty(globalThis, 'sessionStorage');
 });
 
 test('a message has a level and a close button', async () => {
@@ -177,6 +188,16 @@ test('a mistake names the property, and the previous message stays', async () =>
     assert.match(host.outputs().ErrorMessage, message);
   }
   assert.deepEqual(messages(), ['First']);
+});
+
+test('a message is shown when the browser blocks storage', async () => {
+  useStorage(() => {
+    throw new Error('Blocked');
+  });
+  const { messages } = app();
+  const host = await request();
+  assert.equal(host.outputs().Status, 'Completed');
+  assert.deepEqual(messages(), ['Import finished']);
 });
 
 test('without the notification area of an app, the request fails', async () => {

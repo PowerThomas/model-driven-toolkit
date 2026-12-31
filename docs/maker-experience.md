@@ -523,7 +523,7 @@ IfError(
 
 ## App Notification
 
-Shows a message at the top of the app. It stays when the user opens another page, or when your page closes. It can also have a link to a record or page.
+Shows a message at the top of the app. It stays when the user opens another page, or when your page closes. It can also have a button that opens a record or page.
 
 **App Notification or `Notify`?** Take `Notify` in Power Fx first. It needs no control. Use App Notification when the message must stay after your page closes, for example **Saved** after a wizard, or when the user must be able to open the result.
 
@@ -535,12 +535,12 @@ Shows a message at the top of the app. It stays when the user opens another page
 | `Message`        | The text                                                                             |
 | `SecondsVisible` | Optional. The message goes away after this time. Blank or 0 keeps it                 |
 | `CanClose`       | Shows a close button. Default: `true`                                                |
-| `ActionText`     | Optional. The text of a link in the message. Also fill in what it opens, see below   |
+| `ActionText`     | Optional. The text of a button in the message. Also fill in what it opens, see below   |
 | `PageName`       | Only with `ActionText`. The logical name of a custom page                            |
 | `TableName`      | Only with `ActionText`. The table of the record                                      |
 | `RecordId`       | Only with `ActionText`. The record                                                   |
 
-**Example: tell that a record is saved, with a link to it.** Set `Level` to Success, `Message` to `"Order saved"`, `ActionText` to `"Open order"`, `TableName` to `"contoso_order"` and `RecordId` to `ctxOrderId`. `OnSelect` of the button:
+**Example: tell that a record is saved, with a button to open it.** Set `Level` to Success, `Message` to `"Order saved"`, `ActionText` to `"Open order"`, `TableName` to `"contoso_order"` and `RecordId` to `ctxOrderId`. `OnSelect` of the button:
 
 ```powerfx
 UpdateContext({ ctxOrderId: Text(Patch(Orders, Defaults(Orders), { Name: txtName.Value }).Order) });
@@ -553,13 +553,13 @@ Must the page close after that? Do it in `OnCompleted`, so the message is there 
 Back()
 ```
 
-**What the link opens.** Fill in `PageName` for a custom page, or `TableName` and `RecordId` for a record. With all three, the custom page gets the record. The page must be [part of the app](#open-a-custom-page). The link opens the page in place of the page that the user is on, and removes the message.
+**What the button opens.** Fill in `PageName` for a custom page, or `TableName` and `RecordId` for a record. With all three, the custom page gets the record. The page must be [part of the app](#open-a-custom-page). It opens the page in place of the page that the user is on, and removes the message.
 
 **Watch out:**
 
 - There is one message of this control at a time, in the whole app. A new one replaces it. With more messages, the app only shows how many there are. Messages of the app itself still count, such as the one in a developer environment.
-- `OnCompleted` runs when the message is shown, not when the user closes it or selects the link. The link cannot run a formula, because your page can be closed by then.
-- With `CanClose` false, also use `SecondsVisible`, a link or Clear. Otherwise the user cannot remove the message.
+- `OnCompleted` runs when the message is shown, not when the user closes it or selects the button. The button cannot run a formula, because your page can be closed by then.
+- With `CanClose` false, also use `SecondsVisible`, a button or Clear. Otherwise the user cannot remove the message.
 - The message moves the page down a little, the same as `Notify`.
 - After a refresh of the browser, the message is gone.
 

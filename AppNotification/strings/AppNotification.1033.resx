@@ -76,7 +76,7 @@
     <value>Action text</value>
   </data>
   <data name="ActionText_Desc" xml:space="preserve">
-    <value>Optional. The text of a link in the message, for example Open result.</value>
+    <value>Optional. The text of a button in the message, for example Open result.</value>
   </data>
   <data name="PageName" xml:space="preserve">
     <value>Page name</value>

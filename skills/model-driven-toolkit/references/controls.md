@@ -181,7 +181,7 @@ Control name: `ModelDrivenToolkit.AppNotification`
 | `Message` | no | The text. A new message replaces the previous one. |  |
 | `SecondsVisible` | no | Optional. Blank or 0 keeps the message until the user closes it. |  |
 | `CanClose` | no | Shows a close button. |  |
-| `ActionText` | no | Optional. The text of a link in the message, for example Open result. |  |
+| `ActionText` | no | Optional. The text of a button in the message, for example Open result. |  |
 | `PageName` | no | Only with an action. Logical name of the custom page that it opens. |  |
 | `TableName` | no | Only with an action. Logical name of the table of the record. |  |
 | `RecordId` | no | Only with an action. The record that it opens, or that the custom page gets. |  |
