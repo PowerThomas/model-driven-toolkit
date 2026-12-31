@@ -118,6 +118,7 @@ See the [Page Templates guide](docs/page-templates.md).
 | [**Page Dialog**](docs/maker-experience.md#page-dialog)         | Open a form, quick create form or page as a dialog          |
 | [**Dialog Result**](docs/maker-experience.md#dialog-result)     | Return an answer from a custom page in a dialog             |
 | [**Message Dialog**](docs/maker-experience.md#message-dialog)   | Show a message with one button, or an error with a log file |
+| [**App Notification**](docs/maker-experience.md#app-notification) | Show a message in the app that stays on every page    |
 | [**Busy Overlay**](docs/maker-experience.md#busy-overlay)       | Block the app with the native progress indicator            |
 | [**File Saver**](docs/maker-experience.md#file-saver)           | Save or open a file from base64 text                        |
 

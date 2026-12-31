@@ -54,6 +54,19 @@ export interface PaneCollection {
   getSelectedPane(): Pane | null | undefined;
 }
 
+/** The message bar at the top of the app. */
+export interface NotificationArea {
+  /** Gives the id of the message. */
+  add(notification: {
+    type: 2;
+    level: 1 | 2 | 3 | 4;
+    message: string;
+    showCloseButton: boolean;
+    action?: { actionLabel: string; eventHandler: () => void };
+  }): PromiseLike<string>;
+  clear(id: string): PromiseLike<unknown>;
+}
+
 /** Everything the controls need from the app. A missing member means: not available here. */
 export interface Platform {
   navigateTo?: (page: PageInput, options?: DialogOptions) => PromiseLike<unknown>;
@@ -80,4 +93,5 @@ export interface Platform {
   showProgress?: (message: string) => void;
   closeProgress?: () => void;
   sidePanes?: PaneCollection;
+  notifications?: NotificationArea;
 }

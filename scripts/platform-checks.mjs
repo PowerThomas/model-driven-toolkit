@@ -21,6 +21,12 @@ export const TYPE_CHECKS = [
   },
   {
     package: PCF,
+    pattern: /GlobalNotification\s*\(/,
+    expected: false,
+    changed: 'PCF now has official app notifications. Use them first in platform-access.ts.',
+  },
+  {
+    package: PCF,
     pattern: /ProgressIndicator\s*\(/,
     expected: false,
     changed: 'PCF now has an official progress indicator. Use it first in platform-access.ts.',
@@ -30,6 +36,8 @@ export const TYPE_CHECKS = [
     ['sidePanes', /\bsidePanes\s*:/],
     ['showProgressIndicator', /\bshowProgressIndicator\s*\(/],
     ['closeProgressIndicator', /\bcloseProgressIndicator\s*\(/],
+    ['addGlobalNotification', /\baddGlobalNotification\s*\(/],
+    ['clearGlobalNotification', /\bclearGlobalNotification\s*\(/],
   ].map(([name, pattern]) => ({
     package: CLIENT,
     pattern,
@@ -53,6 +61,8 @@ export const DOCUMENTS = [
   `${CLIENT_DOCS}reference/xrm-navigation/navigateto`,
   `${CLIENT_DOCS}reference/xrm-app-sidepanes`,
   `${CLIENT_DOCS}reference/xrm-app-appsidepane`,
+  `${CLIENT_DOCS}reference/xrm-app/addglobalnotification`,
+  `${CLIENT_DOCS}reference/xrm-app/clearglobalnotification`,
   `${CLIENT_DOCS}reference/xrm-utility/showprogressindicator`,
   `${CLIENT_DOCS}reference/xrm-utility/closeprogressindicator`,
   `${LEARN}developer/component-framework/reference/navigation`,

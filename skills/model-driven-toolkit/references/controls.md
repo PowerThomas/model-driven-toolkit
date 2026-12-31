@@ -167,6 +167,35 @@ Control name: `ModelDrivenToolkit.MessageDialog`
 
 Events: `OnCompleted`, `OnFailed`
 
+## App Notification
+
+Shows a message at the top of the app that stays when the user goes to another page, which Power Fx Notify cannot do.
+
+Control name: `ModelDrivenToolkit.AppNotification`
+
+| Input | Required | Description | Options |
+| --- | --- | --- | --- |
+| `RequestId` | yes | Set a new value, for example Text(GUID()), to run the operation once. |  |
+| `Operation` | no | Show a message, or clear the last one. | Show, Clear |
+| `Level` | no | The color and icon of the message. | Information, Success, Warning, Error |
+| `Message` | no | The text. A new message replaces the previous one. |  |
+| `SecondsVisible` | no | Optional. Blank or 0 keeps the message until the user closes it. |  |
+| `CanClose` | no | Shows a close button. |  |
+| `ActionText` | no | Optional. The text of a button in the message, for example Open result. |  |
+| `PageName` | no | Only with an action. Logical name of the custom page that it opens. |  |
+| `TableName` | no | Only with an action. Logical name of the table of the record. |  |
+| `RecordId` | no | Only with an action. The record that it opens, or that the custom page gets. |  |
+
+| Output | Description |
+| --- | --- |
+| `IsAvailable` | True when this app can run the operation. Use it to choose a Power Fx fallback. |
+| `Status` | Idle, Completed or Failed. |
+| `CompletedRequestId` | The request that the current result belongs to. |
+| `ErrorCode` | Blank, or INVALID_REQUEST, CAPABILITY_UNAVAILABLE, BUSY, PANE_NOT_FOUND or HOST_ERROR. |
+| `ErrorMessage` | Explanation of the last failure. |
+
+Events: `OnCompleted`, `OnFailed`
+
 ## Busy Overlay
 
 Shows the native progress indicator over the app.

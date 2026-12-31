@@ -1,3 +1,5 @@
+import { tabStorage } from './tab-storage';
+
 /**
  * Connects a custom page in a dialog to the Page Dialog that opened it.
  *
@@ -13,20 +15,12 @@ export interface DialogLink {
   close(): void;
 }
 
-/** Undefined when the browser blocks storage; dialogs must keep working without an answer. */
-function tabStorage(): Storage | undefined {
-  try {
-    return globalThis.sessionStorage;
-  } catch {
-    return undefined;
-  }
-}
-
 /** Every message is an answer from the dialog or the confirmation of the opening page. */
 type LinkMessage = { answer: string } | 'received';
 
 /** For the page that opens the dialog. The previous link returns when a nested dialog closes. */
 export function openDialogLink(): DialogLink {
+  // Dialogs must keep working without an answer.
   const storage = tabStorage();
   if (!storage) {
     return { answer: () => '', close: () => undefined };

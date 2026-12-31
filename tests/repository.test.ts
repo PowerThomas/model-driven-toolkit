@@ -23,6 +23,11 @@ const CONTROLS = {
     manifest: readFileSync('MessageDialog/ControlManifest.Input.xml', 'utf8'),
     labels: readFileSync('MessageDialog/strings/MessageDialog.1033.resx', 'utf8'),
   },
+  AppNotification: {
+    code: readFileSync('AppNotification/index.ts', 'utf8'),
+    manifest: readFileSync('AppNotification/ControlManifest.Input.xml', 'utf8'),
+    labels: readFileSync('AppNotification/strings/AppNotification.1033.resx', 'utf8'),
+  },
   FileSaver: {
     code: readFileSync('FileSaver/index.ts', 'utf8'),
     manifest: readFileSync('FileSaver/ControlManifest.Input.xml', 'utf8'),

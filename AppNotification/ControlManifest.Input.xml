@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest>
+  <control namespace="ModelDrivenToolkit" constructor="AppNotification" version="2.4.0" display-name-key="Control" description-key="Control_Desc" control-type="standard">
+    <external-service-usage enabled="false" />
+    <event name="OnCompleted" display-name-key="OnCompleted" description-key="OnCompleted_Desc" />
+    <event name="OnFailed" display-name-key="OnFailed" description-key="OnFailed_Desc" />
+    <property name="RequestId" display-name-key="RequestId" description-key="RequestId_Desc" of-type="SingleLine.Text" usage="input" required="true" />
+    <property name="Operation" display-name-key="Operation" description-key="Operation_Desc" of-type="Enum" usage="input" required="false" default-value="show">
+      <value name="Show" display-name-key="Operation_Show">show</value>
+      <value name="Clear" display-name-key="Operation_Clear">clear</value>
+    </property>
+    <property name="Level" display-name-key="Level" description-key="Level_Desc" of-type="Enum" usage="input" required="false" default-value="information">
+      <value name="Information" display-name-key="Level_Information">information</value>
+      <value name="Success" display-name-key="Level_Success">success</value>
+      <value name="Warning" display-name-key="Level_Warning">warning</value>
+      <value name="Error" display-name-key="Level_Error">error</value>
+    </property>
+    <property name="Message" display-name-key="Message" description-key="Message_Desc" of-type="Multiple" usage="input" required="false" />
+    <property name="SecondsVisible" display-name-key="SecondsVisible" description-key="SecondsVisible_Desc" of-type="Whole.None" usage="input" required="false" />
+    <property name="CanClose" display-name-key="CanClose" description-key="CanClose_Desc" of-type="TwoOptions" usage="input" required="false" default-value="true" />
+    <property name="ActionText" display-name-key="ActionText" description-key="ActionText_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="PageName" display-name-key="PageName" description-key="PageName_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="TableName" display-name-key="TableName" description-key="TableName_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="RecordId" display-name-key="RecordId" description-key="RecordId_Desc" of-type="SingleLine.Text" usage="input" required="false" />
+    <property name="IsAvailable" display-name-key="IsAvailable" description-key="IsAvailable_Desc" of-type="TwoOptions" usage="output" required="false" />
+    <property name="Status" display-name-key="Status" description-key="Status_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="CompletedRequestId" display-name-key="CompletedRequestId" description-key="CompletedRequestId_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="ErrorCode" display-name-key="ErrorCode" description-key="ErrorCode_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <property name="ErrorMessage" display-name-key="ErrorMessage" description-key="ErrorMessage_Desc" of-type="SingleLine.Text" usage="output" required="false" />
+    <resources>
+      <code path="index.ts" order="1" />
+      <resx path="strings/AppNotification.1033.resx" version="1.0.0" />
+    </resources>
+  </control>
+</manifest>

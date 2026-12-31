@@ -1,6 +1,6 @@
 # Maker guide: Custom Page Controls
 
-Everything you need to use the seven controls in a custom page. You only set properties and write Power Fx.
+Everything you need to use the eight controls in a custom page. You only set properties and write Power Fx.
 
 - [Install](#install)
 - [Move from 1.x](#move-from-1x)
@@ -11,6 +11,7 @@ Everything you need to use the seven controls in a custom page. You only set pro
 - [Page Dialog](#page-dialog)
 - [Dialog Result](#dialog-result)
 - [Message Dialog](#message-dialog)
+- [App Notification](#app-notification)
 - [Busy Overlay](#busy-overlay)
 - [File Saver](#file-saver)
 - [Complete example: schedule a service visit](#complete-example-schedule-a-service-visit)
@@ -73,7 +74,7 @@ If you still see the old page, refresh the browser once more.
 
 ## The pattern behind every control
 
-Record Picker, Side Pane Manager, Page Dialog, Dialog Result, Message Dialog and File Saver all work like this:
+Record Picker, Side Pane Manager, Page Dialog, Dialog Result, Message Dialog, App Notification and File Saver all work like this:
 
 1. **Set the properties.** Changing them never starts anything.
 2. **Start it** by giving `RequestId` a new value. Each new value runs the operation once.
@@ -476,6 +477,7 @@ Shows a message with one button, or an error. The user must close it before they
 | What you want | Use |
 | --- | --- |
 | A short message that does not stop the user | `Notify` in Power Fx |
+| A message that stays when the user goes to another page | [App Notification](#app-notification) |
 | A question with two answers | `Confirm` in Power Fx |
 | Something the user must read first | Message Dialog |
 | An error with technical details for support | Message Dialog, with `DialogType` Error |
@@ -518,6 +520,51 @@ IfError(
 - An error shows all its text without line breaks, and its title is always **Error**.
 - The button, the cross and Escape all give `OnCompleted`. Use `Confirm` when you need to know what the user chose.
 - Opens a second message while the first is open? Then `ErrorCode` is `BUSY`.
+
+## App Notification
+
+Shows a message at the top of the app. It stays when the user opens another page, or when your page closes. It can also have a button that opens a record or page.
+
+![A green bar at the top of the app with the text Order saved and the button Open order. The user is already on another page](images/app-notification.webp)
+
+**App Notification or `Notify`?** Take `Notify` in Power Fx first. It needs no control. Use App Notification when the message must stay after your page closes, for example **Saved** after a wizard, or when the user must be able to open the result.
+
+| Property         | Fill in                                                                              |
+| ---------------- | ------------------------------------------------------------------------------------ |
+| `RequestId`      | A variable, for example `ctxNotify`                                                  |
+| `Operation`      | Show (default) or Clear                                                              |
+| `Level`          | Information (default), Success, Warning or Error                                     |
+| `Message`        | The text                                                                             |
+| `SecondsVisible` | Optional. The message goes away after this time. Blank or 0 keeps it                 |
+| `CanClose`       | Shows a close button. Default: `true`                                                |
+| `ActionText`     | Optional. The text of a button in the message. Also fill in what it opens, see below   |
+| `PageName`       | Only with `ActionText`. The logical name of a custom page                            |
+| `TableName`      | Only with `ActionText`. The table of the record                                      |
+| `RecordId`       | Only with `ActionText`. The record                                                   |
+
+**Example: tell that a record is saved, with a button to open it.** Set `Level` to Success, `Message` to `"Order saved"`, `ActionText` to `"Open order"`, `TableName` to `"contoso_order"` and `RecordId` to `ctxOrderId`. `OnSelect` of the button:
+
+```powerfx
+UpdateContext({ ctxOrderId: Text(Patch(Orders, Defaults(Orders), { Name: txtName.Value }).Order) });
+UpdateContext({ ctxNotify: Text(GUID()) })
+```
+
+Must the page close after that? Do it in `OnCompleted`, so the message is there first:
+
+```powerfx
+Back()
+```
+
+**What the button opens.** Fill in `PageName` for a custom page, or `TableName` and `RecordId` for a record. With all three, the custom page gets the record. The page must be [part of the app](#open-a-custom-page). It opens the page in place of the page that the user is on, and removes the message.
+
+**Watch out:**
+
+- There is one message of this control at a time, in the whole app. A new one replaces it. With more messages, the app only shows how many there are. Messages of the app itself still count, such as the one in a developer environment.
+- `OnCompleted` runs when the message is shown, not when the user closes it or selects the button. The button cannot run a formula, because your page can be closed by then.
+- With `CanClose` false, also use `SecondsVisible`, a button or Clear. Otherwise the user cannot remove the message.
+- The message moves the page down a little, the same as `Notify`.
+- Select the button yourself once. With a wrong `PageName`, the message looks right, but the app says **Page not found** after the click.
+- After a refresh of the browser, the message is gone.
 
 ## Busy Overlay
 

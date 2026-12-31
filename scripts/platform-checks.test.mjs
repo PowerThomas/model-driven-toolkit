@@ -7,7 +7,7 @@ const CLIENT = '@types/xrm';
 const pcf =
   'openFile(file): void; openAlertDialog(text): void; openErrorDialog(error): void; lookupObjects(options): void;';
 const client =
-  'navigateTo(page): void; sidePanes: {}; showProgressIndicator(m): void; closeProgressIndicator(): void;';
+  'navigateTo(page): void; sidePanes: {}; showProgressIndicator(m): void; closeProgressIndicator(): void; addGlobalNotification(n): void; clearGlobalNotification(id): void;';
 
 test('the known situation raises no alert', () => {
   assert.deepEqual(
