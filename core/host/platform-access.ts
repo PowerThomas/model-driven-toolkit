@@ -1,6 +1,6 @@
 import { isNotImplemented } from '../operation-error';
 import { HostForm, HostSettings } from './host-form';
-import { PaneCollection, Platform } from './platform';
+import { NotificationArea, PaneCollection, Platform } from './platform';
 
 /**
  * The only file that reaches outside the documented PCF API (central exception EXC-0001).
@@ -19,7 +19,8 @@ import { PaneCollection, Platform } from './platform';
  * - Quick create: Client API only. PCF documents openForm for model-driven apps, not for custom
  *   pages. A table without quick create would open a full form and leave the page, so Page Dialog
  *   checks the table first.
- * - Closing a dialog, side panes and progress: Client API, because no PCF equivalent exists.
+ * - Closing a dialog, side panes, progress and app notifications: Client API, because no PCF
+ *   equivalent exists.
  * - Form Actions get the form from their event. Only the check of a column in another table is
  *   here. Record Picker uses it too.
  * - Form Blocks are web resources. They reach the form through the page around them, which is the
@@ -57,7 +58,11 @@ interface ClientApi {
     getEntityMetadata?(table: string, columns: string[]): PromiseLike<TableMetadata>;
     getGlobalContext?(): { userSettings: { userId: string } };
   };
-  App?: { sidePanes?: PaneCollection };
+  App?: {
+    sidePanes?: PaneCollection;
+    addGlobalNotification?: NotificationArea['add'];
+    clearGlobalNotification?: NotificationArea['clear'];
+  };
   WebApi?: {
     retrieveRecord(table: string, id: string, query: string): PromiseLike<Record<string, unknown>>;
     retrieveMultipleRecords(
@@ -113,6 +118,12 @@ function preferFirst<TArguments extends unknown[], TResult>(
   };
 }
 
+function notificationArea(app: ClientApi['App']): NotificationArea | undefined {
+  const add = bind(app, (api) => api.addGlobalNotification);
+  const clear = bind(app, (api) => api.clearGlobalNotification);
+  return add && clear && { add, clear };
+}
+
 export function resolvePlatform({ navigation, utils }: HostContext): Platform {
   const { Navigation, Utility, App } = clientApi();
   return {
@@ -140,6 +151,7 @@ export function resolvePlatform({ navigation, utils }: HostContext): Platform {
     showProgress: bind(Utility, (api) => api.showProgressIndicator),
     closeProgress: bind(Utility, (api) => api.closeProgressIndicator),
     sidePanes: App?.sidePanes,
+    notifications: notificationArea(App),
   };
 }
 
