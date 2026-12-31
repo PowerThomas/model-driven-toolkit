@@ -525,6 +525,8 @@ IfError(
 
 Shows a message at the top of the app. It stays when the user opens another page, or when your page closes. It can also have a button that opens a record or page.
 
+![A green bar at the top of the app with the text Order saved and the button Open order. The user is already on another page](images/app-notification.webp)
+
 **App Notification or `Notify`?** Take `Notify` in Power Fx first. It needs no control. Use App Notification when the message must stay after your page closes, for example **Saved** after a wizard, or when the user must be able to open the result.
 
 | Property         | Fill in                                                                              |
@@ -561,6 +563,7 @@ Back()
 - `OnCompleted` runs when the message is shown, not when the user closes it or selects the button. The button cannot run a formula, because your page can be closed by then.
 - With `CanClose` false, also use `SecondsVisible`, a button or Clear. Otherwise the user cannot remove the message.
 - The message moves the page down a little, the same as `Notify`.
+- Select the button yourself once. With a wrong `PageName`, the message looks right, but the app says **Page not found** after the click.
 - After a refresh of the browser, the message is gone.
 
 ## Busy Overlay
