@@ -56,7 +56,7 @@ How the parts are divided is in [modules](docs/modules.md).
 
 ## Form Blocks
 
-Ready-made blocks for a model-driven form, such as a message bar or a stepper. You add a web resource and fill in one parameter:
+Ready-made blocks for a model-driven form, such as a message bar, a stepper, an accordion or tabs. You add a web resource and fill in one parameter:
 
 ```text
 info | Save the order first. | Then you can add order lines. | until saved

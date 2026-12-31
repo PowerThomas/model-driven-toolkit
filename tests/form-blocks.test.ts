@@ -2,10 +2,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import type { FormColumn } from '../core/form/form';
-import type { HostForm } from '../core/host/host-form';
+import type { HostForm, HostItem, HostSection } from '../core/host/host-form';
+import { Accordion, startsOpen } from '../form-blocks/accordion';
 import { readEmptyState, readMessageBar } from '../form-blocks/block-text';
 import { isOwnForm } from '../form-blocks/own-form';
 import { readStepSettings, stepList } from '../form-blocks/step-list';
+import { fittingTabs, readTabList, TabList } from '../form-blocks/tab-list';
 import { readTheme } from '../form-blocks/theme';
 
 const PHASES = [
@@ -128,7 +130,7 @@ test('every example in the catalog is a valid parameter', () => {
   const { blocks } = JSON.parse(readFileSync('form-blocks/catalog.json', 'utf8')) as {
     blocks: { name: string; examples: { data: string }[] }[];
   };
-  const [messageBar, emptyState, stepper] = blocks;
+  const [messageBar, emptyState, stepper, accordion, tabList] = blocks;
   messageBar.examples.forEach(({ data }) => {
     assert.ok(readMessageBar(data, '1033').title);
   });
@@ -139,12 +141,28 @@ test('every example in the catalog is a valid parameter', () => {
     const settings = readStepSettings(data);
     assert.ok(stepList(phase(100000001), settings.values).steps.length > 0);
   });
+  accordion.examples.forEach(({ data }) => {
+    assert.doesNotThrow(() => startsOpen(data));
+  });
+  tabList.examples.forEach(({ data }) => {
+    assert.equal(readTabList(data, '1033').tabs.length, 2);
+  });
 });
 
 test('a block only uses the form of its own record', () => {
   const form = (id: string): HostForm => ({
-    data: { entity: { getEntityName: () => 'contoso_order', getId: () => id }, addOnLoad: () => 0 },
-    getAttribute: () => null,
+    data: {
+      entity: {
+        getEntityName: () => 'contoso_order',
+        getId: () => id,
+        addOnSave: () => 0,
+        removeOnSave: () => 0,
+      },
+      addOnLoad: () => 0,
+      removeOnLoad: () => 0,
+    },
+    ui: { tabs: { get: () => [] } },
+    getAttribute: () => [] as never,
     getControl: () => [],
   });
   assert.ok(isOwnForm(form('{507A1625-0000}'), 'contoso_order', '507a1625-0000'));
@@ -155,4 +173,245 @@ test('a block only uses the form of its own record', () => {
   assert.ok(!isOwnForm(form('{CCB4FE38-0000}'), 'contoso_order', '507a1625-0000'));
   assert.ok(!isOwnForm(form('{CCB4FE38-0000}'), 'contoso_order', ''));
   assert.ok(!isOwnForm(form(''), 'contoso_line', ''));
+});
+
+test('an accordion starts open or closed', () => {
+  assert.equal(startsOpen('closed // rarely used'), false);
+  assert.equal(startsOpen('Open'), true);
+  assert.equal(startsOpen(''), true);
+  assert.throws(() => startsOpen('Delivery | closed'), /must be open or closed/);
+});
+
+function formWithSections(level = 'none') {
+  const state = {
+    visible: new Map<string, boolean>(),
+    level,
+    value: null as unknown,
+    focused: 0,
+    tabFocused: 0,
+    field: true,
+  };
+  const column = {
+    getName: () => 'contoso_street',
+    getAttributeType: () => 'string',
+    getValue: () => state.value,
+    getRequiredLevel: () => state.level,
+    addOnChange: () => undefined,
+    removeOnChange: () => undefined,
+  };
+  const section = (name: string): HostSection => ({
+    getName: () => name,
+    getLabel: () => name,
+    getVisible: () => state.visible.get(name) ?? true,
+    setVisible: (isVisible) => state.visible.set(name, isVisible),
+    getParent: () => ({ setFocus: () => (state.tabFocused += 1) }),
+    controls: {
+      get: () => [
+        {
+          getName: () => 'contoso_street',
+          getControlType: () => 'standard',
+          getVisible: () => state.field,
+          setVisible: (isVisible) => {
+            state.field = isVisible;
+          },
+          getParent: () => null,
+          setFocus: () => (state.focused += 1),
+          getAttribute: () => column,
+        },
+      ],
+    },
+  });
+  const title = section('sec_title');
+  const second = { ...section('sec_b'), controls: { get: () => [] } };
+  const first = section('sec_a');
+  const sections = [title, first, second];
+  const form: HostForm = {
+    data: {
+      entity: {
+        getEntityName: () => 'contoso_order',
+        getId: () => '',
+        addOnSave: () => undefined,
+        removeOnSave: () => undefined,
+      },
+      addOnLoad: () => undefined,
+      removeOnLoad: () => undefined,
+    },
+    ui: { tabs: { get: () => [{ sections: { get: () => sections } }] } },
+    getAttribute: () => [] as never,
+    getControl: () => [],
+  };
+  const block: HostItem = {
+    getName: () => 'WebResource_title',
+    getControlType: () => 'webresource',
+    getVisible: () => true,
+    setVisible: () => assert.fail('the title stays'),
+    getParent: () => first,
+  };
+  const open = () => {
+    const section = { ...first, controls: { get: () => [block, ...first.controls.get()] } };
+    return new Accordion(form, block, section, false);
+  };
+  const openFields = () =>
+    new TabList(form, first, readTabList('Second: sec_b | First: contoso_street', '').tabs);
+  const openTabs = (data = 'Second: sec_b | First: sec_a') =>
+    new TabList(form, title, readTabList(data, '').tabs);
+  return { state, open, openTabs, openFields };
+}
+
+function withStorage(run: () => void) {
+  const items = new Map<string, string>();
+  const value = {
+    getItem: (key: string) => items.get(key) ?? null,
+    setItem: (key: string, item: string) => items.set(key, item),
+  };
+  Object.defineProperty(globalThis, 'sessionStorage', { value, configurable: true });
+  try {
+    run();
+  } finally {
+    Reflect.deleteProperty(globalThis, 'sessionStorage');
+  }
+}
+
+test('an accordion hides the rest of its section and remembers it', () => {
+  withStorage(() => {
+    const { state, open } = formWithSections();
+    const accordion = open();
+    assert.equal(state.field, false);
+    accordion.toggle();
+    assert.equal(accordion.opened, true);
+    assert.equal(state.field, true);
+    assert.equal(open().opened, true);
+  });
+});
+
+test('a section with an empty required column stays open', () => {
+  const { state, open } = formWithSections('required');
+  const accordion = open();
+  assert.equal(accordion.opened, true);
+  accordion.toggle();
+  assert.equal(accordion.opened, true);
+  assert.equal(state.focused, 1);
+  state.value = 'Main Street 12';
+  accordion.toggle();
+  assert.equal(state.field, false);
+  state.value = '';
+  accordion.update();
+  assert.equal(state.field, true);
+});
+
+test('an accordion leaves a field that a rule hides', () => {
+  const { state, open } = formWithSections('required');
+  state.field = false;
+  const accordion = open();
+  assert.equal(accordion.opened, false);
+  accordion.toggle();
+  assert.equal(state.field, false);
+  accordion.toggle();
+  // The rule shows the field again while the section is closed.
+  state.level = 'none';
+  state.field = true;
+  accordion.update();
+  assert.equal(state.field, false);
+  accordion.toggle();
+  assert.equal(state.field, true);
+});
+
+test('an accordion that stops leaves the fields as the rules want them', () => {
+  const { state, open } = formWithSections();
+  const accordion = open();
+  assert.equal(state.field, false);
+  accordion.release();
+  assert.equal(state.field, true);
+  assert.equal(accordion.opened, false);
+});
+
+test('a tab list has two or more tabs, each with its own sections', () => {
+  const data = 'Address: sec_a | Invoice: sec_b, sec_c [1043] Adres | Factuur';
+  assert.deepEqual(readTabList(data, '1033').tabs, [
+    { title: 'Address', names: ['sec_a'] },
+    { title: 'Invoice', names: ['sec_b', 'sec_c'] },
+  ]);
+  assert.deepEqual(
+    readTabList(data, '1043').tabs.map((tab) => tab.title),
+    ['Adres', 'Factuur'],
+  );
+  assert.throws(() => readTabList('', ''), /a title, a colon and the names/);
+  assert.throws(() => readTabList('Address: sec_a', ''), /at least two tabs/);
+  assert.throws(() => readTabList('Address | sec_a', ''), /"Address" must be a title/);
+  assert.throws(() => readTabList('A: sec_a | B: sec_a', ''), /"sec_a" is there twice/);
+});
+
+test('a tab list shows the sections of one tab and remembers it', () => {
+  withStorage(() => {
+    const { state, openTabs } = formWithSections();
+    const tabs = openTabs();
+    assert.deepEqual([state.visible.get('sec_a'), state.visible.get('sec_b')], [false, true]);
+    tabs.select(1);
+    assert.deepEqual([state.visible.get('sec_a'), state.visible.get('sec_b')], [true, false]);
+    assert.equal(openTabs().selected, 1);
+  });
+});
+
+test('saving goes to the tab with an empty required column', () => {
+  const { state, openTabs } = formWithSections('required');
+  const tabs = openTabs();
+  const save = (mode: number) => {
+    let isStopped = false;
+    const preventDefault = () => {
+      isStopped = true;
+    };
+    tabs.checkSave({ getEventArgs: () => ({ getSaveMode: () => mode, preventDefault }) });
+    return isStopped;
+  };
+  assert.equal(tabs.isIncomplete(1), true);
+  assert.equal(save(70), true);
+  assert.equal(tabs.selected, 0);
+  assert.equal(save(1), true);
+  assert.equal(tabs.selected, 1);
+  assert.deepEqual([state.tabFocused, state.focused], [1, 1]);
+  state.value = 'Main Street 12';
+  tabs.select(0);
+  assert.equal(save(1), false);
+});
+
+test('a mistake in the sections of a tab list says how to fix it', () => {
+  const { openTabs } = formWithSections();
+  assert.throws(() => openTabs('A: sec_a | B: sec_c'), /sections on this form are .*"sec_a"/);
+  assert.throws(() => openTabs('A: sec_a | B: sec_title'), /cannot hide it/);
+});
+
+test('a tab list can have pills or be vertical', () => {
+  const look = (words: string) => {
+    const { tabs, isPills, isVertical } = readTabList(`A: sec_a | B: sec_b${words}`, '');
+    return [tabs.length, isPills, isVertical];
+  };
+  assert.deepEqual(look(''), [2, false, false]);
+  assert.deepEqual(look(' | pills'), [2, true, false]);
+  assert.deepEqual(look(' | pills | vertical'), [2, true, true]);
+  assert.throws(() => look(' | round'), /"round" must be .* pills or vertical/);
+});
+
+test('tabs that do not fit go in the menu, except the selected one', () => {
+  const places = (selected: number, available: number) => [
+    ...fittingTabs([100, 100, 100], selected, available, 40),
+  ];
+  assert.deepEqual(places(0, 300), [0, 1, 2]);
+  assert.deepEqual(places(0, 299), [0, 1]);
+  assert.deepEqual(places(2, 299), [2, 0]);
+  assert.deepEqual(places(2, 100), [2]);
+});
+
+test('a tab list can show columns of its own section', () => {
+  const { state, openFields } = formWithSections();
+  const tabs = openFields();
+  assert.deepEqual([state.field, state.visible.get('sec_b')], [false, true]);
+  tabs.select(1);
+  assert.deepEqual([state.field, state.visible.get('sec_b')], [true, false]);
+  tabs.select(0);
+  tabs.release();
+  assert.equal(state.field, true);
+  // A rule hides the field, so the tab does not show it.
+  state.field = false;
+  tabs.select(1);
+  assert.equal(state.field, false);
 });

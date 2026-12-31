@@ -241,6 +241,8 @@ test('the Form Blocks solution contains every block of the catalog', () => {
     readFileSync('form-blocks/solution/src/WebResources/mdt_/messagebar.html.data.xml', 'utf8'),
     readFileSync('form-blocks/solution/src/WebResources/mdt_/emptystate.html.data.xml', 'utf8'),
     readFileSync('form-blocks/solution/src/WebResources/mdt_/stepper.html.data.xml', 'utf8'),
+    readFileSync('form-blocks/solution/src/WebResources/mdt_/accordion.html.data.xml', 'utf8'),
+    readFileSync('form-blocks/solution/src/WebResources/mdt_/tablist.html.data.xml', 'utf8'),
   ].join('');
   for (const { webResource, webResourceId } of readBlockCatalog().blocks) {
     const identity = `<WebResourceId>${webResourceId}</WebResourceId> <Name>${webResource}</Name>`;

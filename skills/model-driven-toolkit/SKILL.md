@@ -24,6 +24,8 @@ The toolkit replaces custom code with settings. Your job is to fill in those set
 | Fill in or empty a column when something happens on a form | Form Action `setValue`, `setValueWhen`, `clearValue` or `clearValueWhen` |
 | Show a message, an explanation or an empty state on a form | Form Block Message Bar or Empty State |
 | Show where a record is in a process, on a form             | Form Block Stepper |
+| Open and close a section of a form                         | Form Block Accordion |
+| Show one part of a form at a time, below the header        | Form Block Tab List |
 | Show the options of a choice column as buttons | Form Control Choice Buttons |
 | Open a page as a dialog from a button on the command bar | Command Action `openSideDialog` or `openCenterDialog` |
 | A custom page to approve or reject a record              | Page Template Approval |
@@ -146,11 +148,16 @@ Read [references/form-blocks.md](references/form-blocks.md) for the blocks and t
 - A block is an HTML web resource on the form. Everything is in **Custom parameter data**. Do not add a script or an event handler.
 - Put a block that belongs to the whole form in its own section without a label, at the top of the first tab. A block is only visible on its own tab. Put a message about a subgrid in the section of that subgrid.
 - A block works on a main form. Power Apps does not allow it on a quick create form. Use a business rule or a Form Action there.
-- Hide the label. Use a height of 1 row for one line of text or a Stepper, 2 or more for a longer text, and 2 or 3 for an Empty State.
+- Hide the label. Use a height of 1 row for one line of text, a Stepper, an Accordion or a Tab List, 2 or more for a longer text, and 2 or 3 for an Empty State.
 - Add `| until saved` to a text that only matters on a new record, such as a message above a subgrid.
 - Do not use a Stepper on a form that opens in a side pane. It stays empty there.
 - A Stepper needs its column on the form. Look up its logical name and the numbers of the options. Do not guess them.
 - Add a note with the labels of the options: `contoso_phase | 100000000, 100000001 // Draft, In review`.
+- An Accordion is the title of its own section. Put it in the first row, over the full width, with `open` or `closed`. Give the section a clear label and set `showlabel="false"` on the section.
+- For a few columns, put a Tab List in the first row of their section and fill in the logical names of the columns. For more columns, give every tab its own section with a clear `name`, and put the block in its own section above them.
+- Use the normal tabs of the form for large parts. Use a Tab List for small parts.
+- Does a rule such as `showSectionWhen` hide a section that a Tab List shows? Add the same rule for the section with the block.
+- Tell the maker to turn on **Show hidden** in the form designer to see all columns.
 - Ask in which languages the app is used, and add them to the message.
 
 In the form XML, a block is one cell. Every ID is a new GUID, and the name after `WebResource_` is unique on the form. A block of 2 rows is followed by one empty `<row />`. Always fill in `WebResourceId`. The ID of each block is in the reference and is the same in every environment. Without it the block works, but the form designer shows "Name not found" and an empty parameter, so the maker cannot change it.
@@ -175,7 +182,7 @@ In the form XML, a block is one cell. Every ID is a new GUID, and the name after
 </row>
 ```
 
-Check it in the published app: a new record, the first save, and a change of the column. A text that starts with "Message Bar:" or "Stepper:", or an Empty State with the title "Empty State", tells what to fix.
+Check it in the published app: a new record, the first save, and a change of the column. A text that starts with "Message Bar:", "Stepper:", "Accordion:" or "Tab List:", or an Empty State with the title "Empty State", tells what to fix.
 
 ## Form Controls
 

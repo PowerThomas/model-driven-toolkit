@@ -1,23 +1,25 @@
 # Form Blocks
 
-Form Blocks are ready-made blocks for a model-driven form, such as a message bar or a stepper. You choose a block and fill in one parameter. You do not make or maintain a web resource, and a block does not need a column.
+Form Blocks are ready-made blocks for a model-driven form, such as a message bar, a stepper or tabs. You choose a block and fill in one parameter. You do not make or maintain a web resource, and a block does not need a column.
 
 ![A message bar, a stepper and an empty state on a form](images/form-blocks.png)
 
 An update never changes how your existing blocks work. Do you miss something? Tell us in an [issue](https://github.com/PowerThomas/model-driven-toolkit/issues).
 
-| Block           | What it does                                                                       |
-| --------------- | ---------------------------------------------------------------------------------- |
-| **Message Bar** | Shows a message or an explanation                                                  |
-| **Empty State** | Shows an icon with a text, in the place of something that is not there yet         |
-| **Stepper**     | Shows the options of a choice column as steps, and marks the current one           |
+| Block           | What it does                                                               |
+| --------------- | -------------------------------------------------------------------------- |
+| **Message Bar** | Shows a message or an explanation                                          |
+| **Empty State** | Shows an icon with a text, in the place of something that is not there yet |
+| **Stepper**     | Shows the options of a choice column as steps, and marks the current one   |
+| **Accordion**   | The title of a section, which opens and closes it                         |
+| **Tab List**    | Tabs that show one part of the form at a time                              |
 
 The design, the icons and the names come from [Fluent 2](https://fluent2.microsoft.design/), the design of model-driven apps. Fluent has no stepper, so that one is made with its icons and colors.
 
 ## Install
 
 1. Download `ModelDrivenToolkitFormBlocks_managed.zip` from the newest **Form Blocks** release on the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases).
-2. Import it in Power Apps under **Solutions**. It adds three web resources and nothing else.
+2. Import it in Power Apps under **Solutions**. It adds five web resources and nothing else.
 
 You can use the blocks on a main form. Power Apps does not allow HTML web resources on a **quick create form**, so a block cannot be there.
 
@@ -28,7 +30,7 @@ You can use the blocks on a main form. Power Apps does not allow HTML web resour
 3. Choose a block, such as **Form Block: Message Bar**.
 4. On the right, select **Hide label**.
 5. Select the name of the web resource. A panel opens. Fill in **Custom parameter data** and choose **Done**.
-6. Set **Component height** to 1 row for a Message Bar with one line or a Stepper, and to 2 or 3 rows for an Empty State.
+6. Set **Component height** to 1 row for a Message Bar with one line a Stepper, an Accordion or a Tab List, and to 2 or 3 rows for an Empty State.
    A line on a computer can be two lines on a phone. In 1 row, two lines still fit. Give a longer message 2 rows.
 7. Save and publish.
 
@@ -109,14 +111,85 @@ When the value is not one of the steps, such as Rejected, it is shown at the end
 
 The names and the order come from the column. The block follows every change by a user, also before saving. Does a script change the column? Then it must also call [`fireOnChange`](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/attributes/fireonchange). It only shows the process and does not stop a user from choosing a later step. Do you need rules per step? Use a [business process flow](https://learn.microsoft.com/en-us/power-automate/business-process-flows-overview).
 
+## Accordion
+
+A long form is easier to read when details are closed until somebody needs them. The Accordion is the title of a section. It opens and closes everything else in that section.
+
+1. Select the section. Check its **Label**, because that is the title. Then select **Hide label**, so the title is not there twice.
+2. Add the block **Form Block: Accordion** to the first row of the section, and hide the label of the block. Does the section have more columns? Make the block as wide as the section.
+3. Fill in **Custom parameter data**: how the section starts.
+
+```text
+closed
+```
+
+Fill in `open`, or nothing, for a section that starts open. A translation of the title comes from the label of the section.
+
+**Required columns.** Power Apps does not check a required column when its field is hidden. So a section with an empty required column opens by itself, and cannot close until the column has a value.
+
+## Tab List
+
+The tabs of a form change the whole page. A Tab List only changes one part of it.
+
+```text
+title: columns or sections | title: columns or sections
+```
+
+**For a few columns**, keep everything in one section. Put the block in the first row, hide its label, and fill in the logical names of the columns:
+
+```text
+Address: contoso_street, contoso_city | Invoice: contoso_amount
+```
+
+A column that is not in a tab stays visible. A subgrid works too: fill in the name from its properties.
+
+**For more columns**, give every tab its own section. Put the block in its own section above them, and fill in the **Name** of the sections, not the label:
+
+```text
+Address: section_address | Invoice: section_invoice, section_payment
+```
+
+### Choose how it looks
+
+| At the end      | Result                                                                    |
+| --------------- | ------------------------------------------------------------------------- |
+| Nothing         | A line under the selected tab, like the tabs of a form                    |
+| `\| pills`      | Round buttons                                                             |
+| `\| vertical`   | The tabs below each other. Give the block one row for every tab           |
+
+```text
+Address: contoso_street, contoso_city | Invoice: contoso_amount | pills
+```
+
+For `vertical`, put the block on the left and the rest on the right: in a section with two columns, or in a form tab with two columns.
+
+When not all tabs fit, the rest is in a menu behind three dots.
+
+**Required columns.** A tab with an empty required column has a red `*`. When the user saves, the form goes to that tab and does not save yet.
+
+### Use more than one language
+
+Add only the titles at the end:
+
+```text
+Address: contoso_street | Invoice: contoso_amount [1043] Adres | Factuur
+```
+
+## Good to know about Accordion and Tab List
+
+- **The form designer.** The blocks also work there, so some columns are not visible. Turn on **Show hidden** at the bottom to see and change all columns.
+- **The choice of the user** is remembered for all records of the table, until the browser tab is closed.
+- **Together with a rule.** A field that a rule hides stays hidden. One exception: when a rule hides a field that is already closed, the field shows when the user opens that part. Does a rule hide a whole section that a Tab List shows? Let it hide the section with the block too.
+- **The empty space.** Power Apps gives every web resource a height of at least 49 pixels. A title can therefore take a little more space than the normal title of a section.
+
 ## Good to know
 
 - **Notes.** Everything after a space and `//` is a note, on every line. It is not shown.
-- **The theme of the app.** The Stepper and links use the color and font of your [custom theme](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/modern-theme-overrides). The app calculates its own shades, so the color can be a little different.
+- **The theme of the app.** The Stepper, the Tab List and links use the color and font of your [custom theme](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/modern-theme-overrides). The app calculates its own shades, so the color can be a little different.
 - **The height is fixed.** A web resource cannot grow with its text. Give a longer text more rows, or link to a page. When it does not fit, there is a scroll bar.
 - **Reading the form is supported.** A block uses `parent.Xrm.Page`. Microsoft [keeps this](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/powerapps-checker/rules/web/use-client-context) for HTML web resources on a form.
-- **A side pane.** The app does not give a block access to a form in a side pane. There the Stepper stays empty, and a message with `until saved` stays after the first save. A form in a dialog works as usual.
-- **It is not security.** A message or a step does not protect data.
+- **A side pane.** The app does not give a block access to a form in a side pane. There the Stepper and the Accordion stay empty, everything under a Tab List is visible, and a message with `until saved` stays after the first save. A form in a dialog works as usual.
+- **It is not security.** A message, a step or a hidden field does not protect data.
 
 ## Something does not work
 
@@ -124,6 +197,9 @@ The names and the order come from the column. The block follows every change by 
 | ----------------------------------------------- | --------------------------------------------------------------------------------------- |
 | A red message that starts with **Message Bar:**, or the title **Empty State** with a text you did not write | The text tells you what to change in the parameter.                                      |
 | **Stepper:** with a text                        | The column is not on the form, or a number is not an option. The text tells you which.  |
+| **Accordion:** or **Tab List:** with a text     | The parameter has a mistake. The text tells you what to change.                          |
+| A column is not visible in the form designer    | It is under an Accordion or a Tab List. Turn on **Show hidden** at the bottom.           |
+| An Accordion does not close                     | A required column in the section is empty.                                               |
 | The old text is still there after publishing    | Refresh the app with Ctrl+F5. You may have to do it twice.                              |
 | **Name not found** in the form designer         | Choose **Select another web resource** and select the block again. The text stays. This happens when the block was added without the form designer. |
 | The Stepper is empty                            | The form is open in a side pane, see [Good to know](#good-to-know).                     |
@@ -151,3 +227,17 @@ Tested on 2026-12-30 for version 0.1.3, with Dutch as second language: all block
 Tested on 2026-12-30 in the mobile app on an iPhone: the Message Bar shows on a new record and is gone after saving, and the Empty State shows as on a computer. The Message Bar lost its bottom border when the text took two lines. That is fixed in 1.0.0. With VoiceOver, the Stepper reads its steps.
 
 Tested on 2026-12-30 for version 1.0.0, with a test package of the same code imported over the version before: the blocks on two existing forms work as before, and a message with `until saved` disappears after the first save.
+
+Tested on 2026-12-31 for version 1.1.0, with a test package of the same code, in a published app and in the form designer:
+
+| Test                                                                       | Result                                                          |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Accordion: open, close, and an empty required column                       | Works, and stays open until the column has a value              |
+| Accordion in a section that `showSectionWhen` hides and shows              | Follows the rule, and keeps its choice                          |
+| Tab List with columns, with sections, with `pills` and with `vertical`     | Shows the right part                                            |
+| Tab List in a narrow window                                                | The other tabs are in the menu                                  |
+| Save with an empty required column under another tab, from another form tab | Does not save, and goes to the column                           |
+| Tab List with the keyboard                                                 | Arrow keys and Enter work                                       |
+| Save in the form designer                                                  | No column is saved as hidden                                    |
+
+Not tested yet for 1.1.0: the mobile app and a second language.
