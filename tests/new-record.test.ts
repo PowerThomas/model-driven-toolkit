@@ -40,8 +40,16 @@ const COLUMNS = new Map<string, object>([
   ['contoso_urgent', { AttributeTypeName: 'boolean' }],
   ['contoso_start', { AttributeTypeName: 'datetime' }],
   ['contoso_account', { AttributeTypeName: 'lookup', Targets: ['account'] }],
-  ['contoso_customer', { AttributeTypeName: 'customer', Targets: ['account', 'contact'] }],
-  ['ownerid', { AttributeTypeName: 'owner', Targets: null }],
+  // The app gives the tables of these columns in another place, or not at all.
+  [
+    'contoso_customer',
+    {
+      AttributeTypeName: 'customer',
+      attributeDescriptor: { Targets: ['account', 'contact'] },
+    },
+  ],
+  ['ownerid', { AttributeTypeName: 'owner' }],
+  ['contoso_secret', { AttributeTypeName: 'lookup' }],
   ['contoso_photo', { AttributeTypeName: 'image' }],
 ]);
 
@@ -137,6 +145,16 @@ test('a line without a value fills in nothing, also with a note', async () => {
   assert.deepEqual(opened[0].page, { pageType: 'entityrecord', entityName: TABLE });
 });
 
+test('a lookup works when the app does not tell its tables', async () => {
+  const opened = app();
+  await open(QUICK, { DefaultValues: `contoso_secret = account: ${ACCOUNT}` });
+  assert.deepEqual(opened[0].values, {
+    contoso_secret: ACCOUNT,
+    contoso_secretname: 'Contoso',
+    contoso_secrettype: 'account',
+  });
+});
+
 test('a date can have a time', async () => {
   const opened = app();
   await open(QUICK, { DefaultValues: 'contoso_start = 2027-01-31 14:30' });
@@ -202,6 +220,11 @@ const MISTAKES: [string, Raw, RegExp][] = [
   ['a type without defaults', { DefaultValues: 'contoso_photo = x' }, /type that does not work/],
   ['a name for a lookup', { DefaultValues: 'contoso_account = Contoso' }, /ID of a record/],
   ['no table', { DefaultValues: `contoso_customer = ${ACCOUNT}` }, /"account: <ID>"/],
+  [
+    'a lookup without known tables',
+    { DefaultValues: `contoso_secret = ${ACCOUNT}` },
+    /"account: <ID>"/,
+  ],
   ['a wrong table', { DefaultValues: `contoso_customer = lead: ${ACCOUNT}` }, /account, contact/],
   [
     'an unknown record',

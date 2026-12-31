@@ -50,15 +50,29 @@ export async function reference(table: string, id: string): Promise<RecordRefere
   return { entityType: table, id: plainId(id), name };
 }
 
+/** For when the platform does not tell the tables. */
+const USUAL_TABLES = new Map([
+  ['customer', ['account', 'contact']],
+  ['owner', ['systemuser', 'team']],
+]);
+
+const tablesOf = (column: TableColumn): readonly string[] =>
+  column.Targets ??
+  column.attributeDescriptor?.Targets ??
+  USUAL_TABLES.get(column.AttributeTypeName) ??
+  [];
+
 /** "<ID>", "account: <ID>" for a lookup to more than one table, or "me". */
 function readLookup(name: string, value: string, targets: readonly string[]) {
   const [id = '', table = targets.length === 1 ? targets[0] : ''] = value
     .split(':')
     .map((part) => part.trim())
     .reverse();
-  if (!targets.includes(table)) {
+  const isKnown = targets.length === 0 ? table !== '' : targets.includes(table);
+  if (!isKnown) {
+    const [example = 'account'] = targets;
     throw new SettingError(
-      `the column "${name}" can hold a record of ${targets.join(', ')}. Write the table in front of the ID, for example "${targets[0]}: <ID>".`,
+      `write the table in front of the ID for the column "${name}", for example "${example}: <ID>".${targets.length > 0 ? ` It can hold a record of ${targets.join(', ')}.` : ''}`,
     );
   }
   if (!isGuid(plainId(id))) {
@@ -77,7 +91,7 @@ async function lookupValues(line: DefaultLine, targets: readonly string[]): Prom
   return {
     [column]: record.id,
     [`${column}name`]: record.name ?? '',
-    ...(targets.length > 1 && { [`${column}type`]: table }),
+    ...(targets.length !== 1 && { [`${column}type`]: table }),
   };
 }
 
@@ -146,7 +160,7 @@ async function formValues(
     case 'lookup':
     case 'customer':
     case 'owner':
-      return lookupValues(line, column.Targets ?? ['systemuser', 'team']);
+      return lookupValues(line, tablesOf(column));
     default:
       return plainValue(line, column);
   }

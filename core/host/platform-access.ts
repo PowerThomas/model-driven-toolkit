@@ -30,10 +30,14 @@ export interface TableColumn {
   AttributeTypeName: string;
   /** Only a choice has options, by number. */
   OptionSet?: Record<string, { text: string; value: number }> | null;
-  /** Only a lookup has tables. The owner column gives none. */
+  /** The tables of a lookup. Not documented, and a customer or owner column does not have it. */
   Targets?: string[] | null;
-  /** Not documented, so it can be missing. It is the only place that tells which options are hidden. */
-  attributeDescriptor?: { OptionSet?: { Value: number; IsHidden?: boolean }[] | null };
+  /** Not documented, so it can be missing. It is the only place that tells which options are hidden, and which
+   * tables a customer column has. */
+  attributeDescriptor?: {
+    OptionSet?: { Value: number; IsHidden?: boolean }[] | null;
+    Targets?: string[] | null;
+  };
 }
 
 interface TableMetadata {
