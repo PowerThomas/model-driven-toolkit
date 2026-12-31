@@ -307,7 +307,7 @@ Other properties:
 
 - Side panes only work in a web browser. Microsoft [does not support them](https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/create-app-side-panes) in the mobile app.
 - Always give `PaneId` a fixed value. With a blank `PaneId`, every request opens another pane.
-- `Title` and `PaneWidth` do not change when a pane is reused. Set `Operation` to Update to change them.
+- A pane that is reused gets the new `Title` and `PaneWidth`. Blank and 0 leave them as they are.
 - `OnCompleted` means that the operation is done, not that the user closed the pane. The platform has no event for that. The next operation refreshes `OpenPaneIds`.
 - A close button **on the page inside the pane** needs its own Side Pane Manager on that page, with `Operation` = Close and the same `PaneId`.
 
@@ -321,7 +321,8 @@ Opens a page over your custom page, in the center or at the side.
 | ---------------------------------- | --------------------- | ------------------------------------------- |
 | Open a custom page                 | Custom page (default) | `PageName`. Also `TableName` when that page closes with `Back()`, see below |
 | Open a custom page for a record    | Custom page           | `PageName`, `TableName` and `RecordId`      |
-| Create a record                    | Table form            | `TableName`; leave `RecordId` blank         |
+| Create a record                    | Table form            | `TableName`; leave `RecordId` blank. Optional: [default values](#fill-in-a-new-record) |
+| Create a record in a short form    | Quick create form     | `TableName`. Optional: [default values](#fill-in-a-new-record) |
 | Edit a record                      | Table form            | `TableName`, `RecordId`, optionally `FormId` |
 | Open a web resource                | Web resource          | `PageName`, optionally `WebResourceData`    |
 | Open a custom page and use its answer | Custom page       | `PageName`; put [Dialog Result](#dialog-result) on that page |
@@ -334,6 +335,9 @@ Opens a page over your custom page, in the center or at the side.
 | `Title`                              | Optional title                                              |
 | `DialogWidth`, `DialogHeight`        | Blank or 0 uses the default size                            |
 | `DialogWidthUnit`, `DialogHeightUnit` | Pixels (default) or Percent                                |
+| `DefaultValues`                      | Optional. Columns that are already filled in, see [below](#fill-in-a-new-record) |
+| `ParentTableName`, `ParentRecordId`  | Optional. The record that the new one belongs to            |
+| `TabName`                            | Optional, for a table form. The logical name of the tab it opens on |
 
 **Example: create a work order.** Set `PageType` to `'ModelDrivenToolkit.PageDialog.PageType'.Tableform`, `TableName` to `"contoso_workorder"` and `RequestId` to `ctxDialog`. `OnSelect` of the button:
 
@@ -350,6 +354,48 @@ If(
 );
 Refresh('Work Orders')
 ```
+
+### Fill in a new record
+
+With a table form or a quick create form, you can fill in columns before the user starts. The user can still change them.
+
+**From a parent record.** Set `ParentTableName` to `"account"` and `ParentRecordId` to the ID of the account. The form fills in the lookup to that account, and the columns that are [mapped](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/map-entity-fields) in the relationship. Try this first, because you don't have to name any column.
+
+**With your own values.** Write one column on every line of `DefaultValues`:
+
+```powerfx
+$"contoso_name = {txtName.Value}
+contoso_type = 100000001 // Corporate
+contoso_account = {pcfCustomerPicker.SelectedId}"
+```
+
+| Type of column | Write | From Power Fx |
+| --- | --- | --- |
+| Text | `contoso_name = New request` | The text itself |
+| Choice | The number: `contoso_type = 100000001 // Corporate` | |
+| Choices | `contoso_skills = 100000001; 100000002` | |
+| Yes/no | `1` or `0` | The value itself, `true` and `false` also work |
+| Number | With a point: `1250.50` | `Text(ctxAmount, "0.00", "en-US")` |
+| Date | `2027-01-31` | `Text(ctxDate, "yyyy-mm-dd")` |
+| Date and time | `2027-01-31 14:30` | `Text(ctxDate, "yyyy-mm-dd hh:mm")` |
+| Lookup | The ID of the record. The control finds the name | `Text(ThisItem.Account)` |
+| Lookup to more tables | `contoso_customer = account: <ID>` | |
+| Lookup to a user | `me` for the current user, for example `ownerid = me` | |
+
+- A line without a value fills in nothing. So you don't need `If` for a value that can be blank.
+- A mistake never opens the form. `Status` becomes `Failed`, and `ErrorMessage` names the line and tells you how to fix it.
+- The column must be on the form. The form skips a value for any other column, without a message.
+- The user must be able to read the record of a lookup.
+
+### Quick create
+
+The short form opens at the side of the app. `OpenAs`, `Title` and the size have no effect on it.
+
+It only works for a table that allows it. Open the table, select **Properties** > **Advanced options** and turn on **Leverage quick-create form if available**. Also add the table and its quick create form to the app.
+
+The user can choose **Save & Create New** and make several records. `SavedRecordId` is the first one. `SavedRecordIds` has them all, with semicolons.
+
+### Use the answer of a page
 
 **Example: use the answer of a page.** The page in the dialog can return an answer. The control gives it to you as `ResultText`. This works the same for a custom page and a generative page. `OnCompleted` of the dialog:
 
@@ -377,10 +423,11 @@ await (window as any).Xrm.Navigation.navigateBack();
 
 **Watch out:**
 
-- **Closing does not mean saving.** `OnCompleted` runs whenever the dialog closes. Only a **new** record in a table form fills `SavedRecordId`, `SavedRecordName` and `SavedRecordTable`.
+- **Closing does not mean saving.** `OnCompleted` runs whenever the dialog closes. Only a **new** record fills `SavedRecordId`, `SavedRecordName`, `SavedRecordTable` and `SavedRecordIds`. After **Cancel** they are blank.
 - **Check for an answer.** `ResultText` is blank when the page returned nothing. Never treat a closed dialog as a yes.
 - **An answer counts once the page has sent it.** A generative page that stores an answer but stays open still returns it when the user closes it with X. So store it at the moment the user decides, and close the dialog right after it.
 - **A Cancel button on the custom page:** `Back()` closes the dialog only when it was opened with a `TableName` or a `RecordId`. Without both nothing happens. A page that needs no record can use the name of any table.
+- A wrong `TabName` gives no error. The form then opens on its first tab.
 - A wrong `PageName` gives no error. Nothing opens and the control reports `Completed`. If "nothing happens", check the name first, and whether the page is [part of the app](#open-a-custom-page).
 
 ## Dialog Result

@@ -60,7 +60,8 @@ export async function openPane(
     }
     throw error;
   }
-  updatePane(pane, { badge });
+  // A new pane already has its title and width.
+  updatePane(pane, { ...(existing && { title: options.title, width: options.width }), badge });
   if (existing && options.isSelected !== false) {
     pane.select();
   }

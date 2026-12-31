@@ -192,4 +192,37 @@
   <data name="OnFailed_Desc" xml:space="preserve">
     <value>Runs when the dialog could not open.</value>
   </data>
+  <data name="PageType_Quickcreateform" xml:space="preserve">
+    <value>Quick create form</value>
+  </data>
+  <data name="DefaultValues" xml:space="preserve">
+    <value>Default values</value>
+  </data>
+  <data name="DefaultValues_Desc" xml:space="preserve">
+    <value>Optional. Fills in columns of a new record. One column on every line, for example: contoso_type = 100000001 // Corporate</value>
+  </data>
+  <data name="ParentTableName" xml:space="preserve">
+    <value>Parent table name</value>
+  </data>
+  <data name="ParentTableName_Desc" xml:space="preserve">
+    <value>Optional. Logical name of the table of the parent record, for example account.</value>
+  </data>
+  <data name="ParentRecordId" xml:space="preserve">
+    <value>Parent record ID</value>
+  </data>
+  <data name="ParentRecordId_Desc" xml:space="preserve">
+    <value>Optional. GUID of the parent record. The new record gets the lookup to it and the mapped columns.</value>
+  </data>
+  <data name="TabName" xml:space="preserve">
+    <value>Tab name</value>
+  </data>
+  <data name="TabName_Desc" xml:space="preserve">
+    <value>Optional. Logical name of the tab that a table form opens on.</value>
+  </data>
+  <data name="SavedRecordIds" xml:space="preserve">
+    <value>Saved record IDs</value>
+  </data>
+  <data name="SavedRecordIds_Desc" xml:space="preserve">
+    <value>All new records with semicolons. A quick create form can save more than one.</value>
+  </data>
 </root>

@@ -3,7 +3,15 @@ import { guid, logicalName, required, text, TextInput } from './inputs';
 
 export type PageInput =
   | { pageType: 'custom'; name: string; entityName?: string; recordId?: string }
-  | { pageType: 'entityrecord'; entityName: string; entityId?: string; formId?: string }
+  | {
+      pageType: 'entityrecord';
+      entityName: string;
+      entityId?: string;
+      formId?: string;
+      tabName?: string;
+      data?: object;
+      createFromEntity?: { entityType: string; id: string; name?: string };
+    }
   | { pageType: 'entitylist'; entityName: string; viewId?: string }
   | { pageType: 'dashboard'; dashboardId?: string }
   | { pageType: 'webresource'; webresourceName: string; data?: string }
@@ -23,14 +31,15 @@ export interface PageFields {
   tableName?: TextInput;
   recordId?: TextInput;
   formId?: TextInput;
+  tabName?: TextInput;
   viewId?: TextInput;
   dashboardId?: TextInput;
   data?: TextInput;
 }
 
-function requiredTable(fields: PageFields): string {
-  required(fields.tableName, 'TableName');
-  return logicalName(fields.tableName, 'TableName') ?? '';
+export function requiredTable(tableName: TextInput): string {
+  required(tableName, 'TableName');
+  return logicalName(tableName, 'TableName') ?? '';
 }
 
 function recordReference(fields: PageFields): { entityName?: string; recordId?: string } {
@@ -50,11 +59,13 @@ export function buildPageInput(fields: PageFields): PageInput {
     case 'entityrecord': {
       const entityId = guid(fields.recordId, 'RecordId');
       const formId = guid(fields.formId, 'FormId');
+      const tabName = text(fields.tabName);
       return {
         pageType: 'entityrecord',
-        entityName: requiredTable(fields),
+        entityName: requiredTable(fields.tableName),
         ...(entityId && { entityId }),
         ...(formId && { formId }),
+        ...(tabName && { tabName }),
       };
     }
     case 'webresource': {
@@ -82,7 +93,7 @@ function buildCollectionPage(fields: PageFields): PageInput {
       const viewId = guid(fields.viewId, 'ViewId');
       return {
         pageType: 'entitylist',
-        entityName: requiredTable(fields),
+        entityName: requiredTable(fields.tableName),
         ...(viewId && { viewId }),
       };
     }

@@ -160,6 +160,19 @@ Results for 2.0.0, published app, desktop browser, 2026-12-29. A local build of 
 
 Not tested for 2.0.0: downloading with File Saver, and deleting the old solution. The code of the controls did not change.
 
+Results for 2.2.0, published app, desktop browser, 2026-12-31. A local build of the same code with version 2.1.902:
+
+- [x] Page Dialog, quick create form: `DefaultValues` with text, a number, a choice, yes/no, a date, a date with a time, a lookup, a customer column with a contact, `me` and an empty line. The form shows every value.
+- [x] Page Dialog, quick create form: a parent record fills in the lookup and the customer column. Cancel completes without a record. **Save & Create New** and then **Save and Close** gives two IDs in `SavedRecordIds`.
+- [x] Page Dialog, table form: opens on `TabName` with default values and a parent, and returns the saved record.
+- [x] Page Dialog: a wrong column, a wrong date and a table without quick create give a message, and nothing opens.
+- [x] Page Dialog on a page that was made with an older version: the dialog opens after **Update** and returns its answer.
+- [x] Side Pane Manager: a pane that is reused gets the new title and width. With unsaved changes in the pane, that happens after the user discards them.
+- [x] Record Picker: filter with search text, and the message for a wrong choice.
+- [x] The code that changed for the stricter rules, in Choice Buttons and Form Actions: select a button, show a tab, filter a choice and filter a lookup.
+
+Not tested for 2.2.0: the mobile app, and a time zone west of Greenwich.
+
 Results for 2.1.0, published app, desktop browser, 2026-12-30. A local build of the same code with versions 2.0.901 and 2.0.902:
 
 - [x] Studio updates the existing controls and shows the new properties of Record Picker.
@@ -193,7 +206,10 @@ Not confirmed for 2.1.0: `HideRecentRecords`. The lookup window showed no recent
 - **First outputs.** Outputs stay blank until a control notifies the host. Since 0.2.0 every control reports once at the start.
 - **Wrong page name.** `navigateTo` and `navigate` succeed for a custom page that does not exist, so the controls report `Completed`. A pane shows "Page not found"; a dialog shows nothing. The controls cannot detect this from the result.
 - **Event timing.** In 0.2.0 `OnTimeout` ran before `HasTimedOut` was updated. Fixed in 0.2.1 in the same way as the other controls.
-- **Reusing a pane.** Found on 2026-12-30 in the code of 2.1.0: Open or reuse does not change the title and width of a pane that is already open, although the description of `Title` in Studio suggests it. The operation Update does. The maker guide says so.
+- **Reusing a pane.** Until 2.1.0, Open or reuse did not change the title and width of a pane that was already open. Since 2.2.0 it does.
+- **Quick create.** Found on 2026-12-31 in a published app: `openForm` with `useQuickCreateForm` resolves after Cancel with `savedEntityReference` = null, and after **Save & Create New** with every saved record. For a table without quick create, it opens the full form in place of the page and resolves at once with a record without an ID. Page Dialog checks `IsQuickCreateEnabled` first.
+- **Default values.** Found on the same day: a form ignores a column that does not exist, although Microsoft writes that it gives an error. It also does not save a value for a column that is not on the form. A lookup without a name shows "(No Name)". A `tabName` that does not exist opens the first tab. `getEntityMetadata` gives the tables of a lookup in `Targets`, and those of a customer or owner column only in `attributeDescriptor.Targets`. Neither is documented.
+- **App notification.** Found on the same day, for #8: the message bar of the app moves the page down by 35 pixels. It stays when the user opens another page or closes a dialog, its button keeps working, and a timer can remove it. With more than one message, the bar only shows "You have 2 notifications".
 - **Closing a pane.** The app removes a pane shortly after `close()`. Since 0.2.1 the control waits up to one second, so `OpenPaneIds` is correct.
 - **Record ids.** A saved record came back as `{5E5B...}`, while Record Picker returned plain lower case. Since 0.2.2 both controls return the plain form.
 - **Opening a file.** Without `MimeType` the browser downloads the file, even with `Mode` = Open. Set `MimeType` to open it.

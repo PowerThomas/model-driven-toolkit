@@ -88,7 +88,7 @@ Control name: `ModelDrivenToolkit.PageDialog`
 | Input | Required | Description | Options |
 | --- | --- | --- | --- |
 | `RequestId` | yes | Set a new value, for example Text(GUID()), to run the operation once. |  |
-| `PageType` | no | The kind of page to open. | Custom page, Table form, Web resource, Generative page |
+| `PageType` | no | The kind of page to open. | Custom page, Table form, Web resource, Generative page, Quick create form |
 | `PageName` | no | Logical name of the custom page or web resource, or the ID of the generative page. |  |
 | `TableName` | no | Logical name of the table, for example account. |  |
 | `RecordId` | no | GUID of the record. Blank opens a table form in create mode. |  |
@@ -100,6 +100,10 @@ Control name: `ModelDrivenToolkit.PageDialog`
 | `DialogHeight` | no | 0 or blank uses the default. |  |
 | `DialogHeightUnit` | no | Unit of the height. | Pixels, Percent |
 | `WebResourceData` | no | Optional text passed to the web resource. |  |
+| `DefaultValues` | no | Optional. Fills in columns of a new record. One column on every line, for example: contoso_type = 100000001 // Corporate |  |
+| `ParentTableName` | no | Optional. Logical name of the table of the parent record, for example account. |  |
+| `ParentRecordId` | no | Optional. GUID of the parent record. The new record gets the lookup to it and the mapped columns. |  |
+| `TabName` | no | Optional. Logical name of the tab that a table form opens on. |  |
 
 | Output | Description |
 | --- | --- |
@@ -112,6 +116,7 @@ Control name: `ModelDrivenToolkit.PageDialog`
 | `SavedRecordId` | Set when a new record was saved in a table form dialog. |
 | `SavedRecordName` | Name of the saved record. |
 | `SavedRecordTable` | Logical name of the saved record table. |
+| `SavedRecordIds` | All new records with semicolons. A quick create form can save more than one. |
 
 Events: `OnCompleted`, `OnFailed`
 

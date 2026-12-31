@@ -16,6 +16,9 @@ import { PaneCollection, Platform } from './platform';
  *   mistake: with an unknown view it keeps loading.
  * - Dialogs: Client API first. The PCF method is undocumented and used only if it is absent.
  * - Command Actions run as a normal script in the app, where the Client API is supported.
+ * - Quick create: Client API only. PCF documents openForm for model-driven apps, not for custom
+ *   pages. A table without quick create would open a full form and leave the page, so Page Dialog
+ *   checks the table first.
  * - Closing a dialog, side panes and progress: Client API, because no PCF equivalent exists.
  * - Form Actions get the form from their event. Only the check of a column in another table is
  *   here. Record Picker uses it too.
@@ -27,25 +30,36 @@ export interface TableColumn {
   AttributeTypeName: string;
   /** Only a choice has options, by number. */
   OptionSet?: Record<string, { text: string; value: number }> | null;
-  /** Not documented, so it can be missing. It is the only place that tells which options are hidden. */
-  attributeDescriptor?: { OptionSet?: { Value: number; IsHidden?: boolean }[] | null };
+  /** The tables of a lookup. Not documented, and a customer or owner column does not have it. */
+  Targets?: string[] | null;
+  /** Not documented, so it can be missing. It is the only place that tells which options are hidden, and which
+   * tables a customer column has. */
+  attributeDescriptor?: {
+    OptionSet?: { Value: number; IsHidden?: boolean }[] | null;
+    Targets?: string[] | null;
+  };
+}
+
+interface TableMetadata {
+  Attributes: { get(name: string): TableColumn | null };
+  IsQuickCreateEnabled?: boolean;
+  PrimaryNameAttribute?: string;
 }
 
 interface ClientApi {
   Navigation?: Pick<
     Platform,
-    'navigateTo' | 'navigateBack' | 'openAlertDialog' | 'openErrorDialog' | 'openFile'
+    'navigateTo' | 'navigateBack' | 'openForm' | 'openAlertDialog' | 'openErrorDialog' | 'openFile'
   >;
   Utility?: Pick<Platform, 'lookupObjects'> & {
     showProgressIndicator?: (message: string) => void;
     closeProgressIndicator?: () => void;
-    getEntityMetadata?(
-      table: string,
-      columns: string[],
-    ): PromiseLike<{ Attributes: { get(name: string): TableColumn | null } }>;
+    getEntityMetadata?(table: string, columns: string[]): PromiseLike<TableMetadata>;
+    getGlobalContext?(): { userSettings: { userId: string } };
   };
   App?: { sidePanes?: PaneCollection };
   WebApi?: {
+    retrieveRecord(table: string, id: string, query: string): PromiseLike<Record<string, unknown>>;
     retrieveMultipleRecords(
       table: string,
       query: string,
@@ -104,6 +118,7 @@ export function resolvePlatform({ navigation, utils }: HostContext): Platform {
   return {
     navigateTo:
       bind(Navigation, (api) => api.navigateTo) ?? bind(navigation, (api) => api.navigateTo),
+    openForm: bind(Navigation, (api) => api.openForm),
     navigateBack: bind(Navigation, (api) => api.navigateBack),
     openAlertDialog: bind(Navigation, (api) => api.openAlertDialog),
     openErrorDialog: bind(Navigation, (api) => api.openErrorDialog),
@@ -134,6 +149,34 @@ export async function tableColumn(
     return undefined;
   }
 }
+
+/** Undefined means that the platform cannot tell. */
+export async function hasQuickCreate(table: string): Promise<boolean | undefined> {
+  try {
+    return (await clientApi().Utility?.getEntityMetadata?.(table, []))?.IsQuickCreateEnabled;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The name of a record, or undefined when the user cannot read it. */
+export async function recordName(table: string, id: string): Promise<string | undefined> {
+  const { Utility, WebApi } = clientApi();
+  try {
+    const column = (await Utility?.getEntityMetadata?.(table, []))?.PrimaryNameAttribute;
+    if (!column || !WebApi) {
+      return undefined;
+    }
+    const record = await WebApi.retrieveRecord(table, id, `?$select=${column}`);
+    const name = new Map(Object.entries(record)).get(column);
+    return typeof name === 'string' ? name : '';
+  } catch {
+    return undefined;
+  }
+}
+
+export const currentUser = (): string | undefined =>
+  clientApi().Utility?.getGlobalContext?.().userSettings.userId;
 
 /** The table of every view that exists, by its id. Undefined means that the app cannot tell. */
 export async function viewTables(ids: string[]): Promise<Map<string, string> | undefined> {
