@@ -15,7 +15,7 @@
 
 Ready-made building blocks for model-driven apps in Power Apps. They add what the platform misses: messages, steps and choice buttons on a form, buttons that open a page as a dialog, and pages, dialogs and side panes for custom pages. You only fill in settings, so you and your AI assistant can both read and change them later.
 
-**[Download](https://github.com/PowerThomas/model-driven-toolkit/releases)** · **[Blog post](https://powerthomas.com/blog/custom-pages-in-the-age-of-ai/)** · **[Report an issue](https://github.com/PowerThomas/model-driven-toolkit/issues)**
+**[Website and guides: mdakit.dev](https://mdakit.dev)** · **[Download](https://github.com/PowerThomas/model-driven-toolkit/releases)** · **[Blog post](https://powerthomas.com/blog/custom-pages-in-the-age-of-ai/)** · **[Report an issue](https://github.com/PowerThomas/model-driven-toolkit/issues)**
 
 ![A custom page that uses the controls, with a customer form open in a side pane](docs/images/demo-page.webp)
 
