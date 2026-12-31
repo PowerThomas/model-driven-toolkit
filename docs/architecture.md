@@ -160,6 +160,19 @@ Results for 2.0.0, published app, desktop browser, 2026-12-29. A local build of 
 
 Not tested for 2.0.0: downloading with File Saver, and deleting the old solution. The code of the controls did not change.
 
+Results for 2.2.0, published app, desktop browser, 2026-12-31. A local build of the same code with version 2.1.902:
+
+- [x] Page Dialog, quick create form: `DefaultValues` with text, a number, a choice, yes/no, a date, a date with a time, a lookup, a customer column with a contact, `me` and an empty line. The form shows every value.
+- [x] Page Dialog, quick create form: a parent record fills in the lookup and the customer column. Cancel completes without a record. **Save & Create New** and then **Save and Close** gives two IDs in `SavedRecordIds`.
+- [x] Page Dialog, table form: opens on `TabName` with default values and a parent, and returns the saved record.
+- [x] Page Dialog: a wrong column, a wrong date and a table without quick create give a message, and nothing opens.
+- [x] Page Dialog on a page that was made with an older version: the dialog opens after **Update** and returns its answer.
+- [x] Side Pane Manager: a pane that is reused gets the new title and width. With unsaved changes in the pane, that happens after the user discards them.
+- [x] Record Picker: filter with search text, and the message for a wrong choice.
+- [x] The code that changed for the stricter rules, in Choice Buttons and Form Actions: select a button, show a tab, filter a choice and filter a lookup.
+
+Not tested for 2.2.0: the mobile app, and a time zone west of Greenwich.
+
 Results for 2.1.0, published app, desktop browser, 2026-12-30. A local build of the same code with versions 2.0.901 and 2.0.902:
 
 - [x] Studio updates the existing controls and shows the new properties of Record Picker.
