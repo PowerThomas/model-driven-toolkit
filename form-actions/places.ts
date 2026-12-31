@@ -1,9 +1,7 @@
 import { SettingError } from '../core/parameters';
 import { FormContext, FormField, FormSection, FormTab } from '../core/form/form';
+import { findSection, listOf } from '../core/form/sections';
 import { columnOf } from './column';
-
-const listOf = (items: { getName(): string }[]) =>
-  items.map((item) => `"${item.getName()}"`).join(', ');
 
 export function findTab(form: FormContext, name: string | undefined): FormTab {
   const tabs = form.ui.tabs.get();
@@ -14,25 +12,6 @@ export function findTab(form: FormContext, name: string | undefined): FormTab {
     );
   }
   return tab;
-}
-
-export function findSection(form: FormContext, name: string | undefined): FormSection {
-  const sections = form.ui.tabs.get().flatMap((tab) => tab.sections.get());
-  const found: readonly (FormSection | undefined)[] = sections.filter(
-    (candidate) => candidate.getName() === name,
-  );
-  const [section, second] = found;
-  if (!section) {
-    throw new SettingError(
-      `there is no section with the name "${name ?? ''}". The sections on this form are ${listOf(sections)}.`,
-    );
-  }
-  if (second) {
-    throw new SettingError(
-      `there is more than one section with the name "${name ?? ''}". Give every section its own name.`,
-    );
-  }
-  return section;
 }
 
 const HEADER = 'header';

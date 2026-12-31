@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{a66027ec-79db-4b2d-8572-81bc5c027894}</WebResourceId>
+  <Name>mdt_/tablist.html</Name>
+  <DisplayName>Form Block: Tab List</DisplayName>
+  <Description>Model-Driven Toolkit. Tabs that show one part of a form at a time. Fill in Custom parameter data: title: columns or sections | title: columns or sections</Description>
+  <LanguageCode>1033</LanguageCode>
+  <WebResourceType>1</WebResourceType>
+  <IntroducedVersion>1.1.0</IntroducedVersion>
+  <IsEnabledForMobileClient>1</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>0</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/mdt_tablisthtmlA66027EC-79DB-4B2D-8572-81BC5C027894</FileName>
+</WebResource>

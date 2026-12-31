@@ -60,3 +60,5 @@ mkdirSync('out/form-blocks', { recursive: true });
 writeFileSync('out/form-blocks/messagebar.html', await blockPage('message-bar', 'Message Bar'));
 writeFileSync('out/form-blocks/emptystate.html', await blockPage('empty-state', 'Empty State'));
 writeFileSync('out/form-blocks/stepper.html', await blockPage('stepper', 'Stepper'));
+writeFileSync('out/form-blocks/accordion.html', await blockPage('accordion', 'Accordion'));
+writeFileSync('out/form-blocks/tablist.html', await blockPage('tab-list', 'Tab List'));

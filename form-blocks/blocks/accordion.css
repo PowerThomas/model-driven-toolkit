@@ -1,0 +1,37 @@
+h2 {
+  margin: 0;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+button {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  min-height: min(100vh, 48px);
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 2px solid;
+  outline-offset: -2px;
+}
+
+svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: currentcolor;
+}
+
+[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}

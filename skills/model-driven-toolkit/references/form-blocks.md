@@ -80,3 +80,76 @@ contoso_phase | 100000000, 100000001, 100000002 // Draft, In review, Approved
 - The names and the order come from the column, so the names are in the language of the user.
 - A value that is not one of the steps is shown at the end in another color.
 - It only shows the process. It does not stop a user from choosing a later step.
+
+## Accordion
+
+Makes the title of a section open and close the rest of that section. This is the accordion of Fluent.
+
+- **HTML web resource:** `mdt_/accordion.html`, ID `{94e3c764-c321-4ed3-a189-39242d6bcde5}`
+- **Custom parameter data:** `open or closed`
+
+The section starts closed.
+
+```text
+closed
+```
+
+The section starts open, with a note for other makers.
+
+```text
+open // the user can close it
+```
+
+- Put the block in the first row of the section that it closes, over the full width. Hide the label of the block and of the section.
+- The title is the label of the section, so translations also come from the section.
+- The section stays open as long as a required column in it is empty, because Power Apps does not check a required column when its field is hidden.
+- The choice of the user is remembered for all records of the table, until the browser tab is closed.
+- A field that a rule hides stays hidden when the section opens. One exception: when a rule hides a field while the section is closed, the field shows when the section opens.
+
+## Tab List
+
+Tabs that show one part of the form at a time. This is the tablist of Fluent.
+
+- **HTML web resource:** `mdt_/tablist.html`, ID `{a66027ec-79db-4b2d-8572-81bc5c027894}`
+- **Custom parameter data:** `title: columns or sections | title: columns or sections | pills or vertical`
+
+Two tabs with columns of the same section.
+
+```text
+Address: contoso_street, contoso_city | Invoice: contoso_amount
+```
+
+Every tab shows a section below the block.
+
+```text
+Address: section_address | Invoice: section_invoice, section_payment
+```
+
+Round buttons in place of a line under the tab.
+
+```text
+Address: contoso_street, contoso_city | Invoice: contoso_amount | pills
+```
+
+The tabs below each other.
+
+```text
+Address: section_address | Invoice: section_invoice | vertical
+```
+
+Dutch for Dutch users, English for everybody else.
+
+```text
+Address: contoso_street | Invoice: contoso_amount [1043] Adres | Factuur
+```
+
+- For a few columns, put the block in the first row of the section with these columns, over the full width, and fill in the logical names of the columns. Everything stays in one card. A subgrid or another block has a name too, in its properties.
+- For more columns, give every tab its own section. Put the block in its own section right above them and fill in the names of the sections. The name is in the properties of the section, it is not the label.
+- A column or section belongs to one tab. What is not in a tab stays visible.
+- Without a word at the end, the tabs have a line under them, like the tabs of a form. Add pills for round buttons, vertical for tabs below each other, or both.
+- For vertical, put the block on the left and the rest on the right: in a section with two columns, or in a form tab with two columns. Give the block one row for every tab.
+- When not all tabs fit, the rest is in a menu behind three dots. The selected tab always stays visible.
+- A tab gets a red * when a required column under it is empty. Saving then stops and goes to that tab, because Power Apps does not check a required column when its field is hidden.
+- The choice of the user is remembered for all records of the table, until the browser tab is closed. The first time, the first tab is selected.
+- A field that a rule hides stays hidden. One exception: when a rule hides a field under another tab than the selected one, the field shows when the user selects that tab. Does a rule hide a whole section of a tab? Let it hide the section with the block too.
+- Other languages follow at the end, each with its language number in square brackets. Only the titles are translated, in the same order.

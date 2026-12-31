@@ -1,5 +1,5 @@
 // What every block needs from the page and the form around it.
-import { HostForm } from '../../core/host/host-form';
+import { HostForm, HostItem } from '../../core/host/host-form';
 import { isOwnForm } from '../own-form';
 import { surroundingForm, surroundingSettings } from '../../core/host/platform-access';
 import { readTheme } from '../theme';
@@ -61,18 +61,52 @@ const CHECKS = [1000, 3000, 8000];
 export function followForm(form: HostForm, update: () => void): void {
   update();
   form.data.addOnLoad(update);
+  window.addEventListener('pagehide', () => {
+    form.data.removeOnLoad(update);
+  });
   for (const moment of CHECKS) {
     setTimeout(update, moment);
   }
 }
 
+/** Also updates the block after every change of a column, when the rules on the form have run. */
+export function followColumns(form: HostForm, update: () => void): void {
+  const updateLater = () => {
+    setTimeout(update);
+  };
+  const columns = form.getAttribute();
+  for (const column of columns) {
+    column.addOnChange(updateLater);
+  }
+  window.addEventListener('pagehide', () => {
+    for (const column of columns) {
+      column.removeOnChange(updateLater);
+    }
+  });
+  followForm(form, update);
+}
+
+/**
+ * The block itself, as an item on the form. A block that is not visible yet does not give its
+ * window until later, so this never waits for the other blocks.
+ */
+export function ownItem(form: HostForm): Promise<HostItem | undefined> {
+  const blocks = form.getControl().filter((item) => item.getControlType() === 'webresource');
+  return new Promise((resolve) => {
+    const checks = blocks.map(async (item) => {
+      if ((await item.getContentWindow?.()) === window) {
+        resolve(item);
+      }
+    });
+    void Promise.allSettled(checks).then(() => {
+      resolve(undefined);
+    });
+  });
+}
+
 /** The form hides the block, so the empty space disappears too. */
 export async function hideBlock(form: HostForm): Promise<void> {
-  for (const item of form.getControl()) {
-    if (item.getControlType() === 'webresource' && (await item.getContentWindow?.()) === window) {
-      item.setVisible(false);
-    }
-  }
+  (await ownItem(form))?.setVisible(false);
 }
 
 /** Uses the color and font of the custom theme of the app, when there is one. */

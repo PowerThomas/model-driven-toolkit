@@ -24,7 +24,7 @@ const EXAMPLE = 'Save the order first. | Then you can add order lines.';
 
 const isIntent = (value: string): value is Intent => (INTENTS as readonly string[]).includes(value);
 
-const split = (value: string) => value.split('|').map((part) => part.trim());
+export const split = (value: string) => value.split('|').map((part) => part.trim());
 
 /** Turns [Read more](https://contoso.com) into a link. Everything else stays plain text. */
 function textParts(text: string): TextPart[] {
@@ -38,12 +38,24 @@ function textParts(text: string): TextPart[] {
   return parts.filter((part) => part !== '');
 }
 
+export const namesIn = (value: string): string[] =>
+  value
+    .split(',')
+    .map((name) => name.trim())
+    .filter((name) => name !== '');
+
+/** The text in the language of the user, when there is one. */
+export function ownLanguage(others: string[], language: string): string | undefined {
+  const own = others.findIndex((part, index) => index % 2 === 0 && part === language);
+  return own < 0 ? undefined : others[own + 1];
+}
+
 /** Uses the text in the language of the user, or else the first text. */
 function blockText(parts: string[], others: string[], language: string): BlockText {
   const untilSaved = parts[parts.length - 1] === UNTIL_SAVED;
   const main = untilSaved ? parts.slice(0, -1) : parts;
-  const own = others.findIndex((part, index) => index % 2 === 0 && part === language);
-  const [title = '', ...body] = own < 0 ? main : split(others[own + 1]);
+  const own = ownLanguage(others, language);
+  const [title = '', ...body] = own === undefined ? main : split(own);
   if (!title && body.join('') === '') {
     throw new SettingError(`add a title or a body. For example: ${EXAMPLE}`);
   }
@@ -51,7 +63,7 @@ function blockText(parts: string[], others: string[], language: string): BlockTe
 }
 
 /** Other languages follow the first text: "Save first [1043] Sla eerst op". */
-const languages = (data: string) => cleanLines(data).split(/\[(\d{4,5})\](?!\()/);
+export const languages = (data: string) => cleanLines(data).split(/\[(\d{4,5})\](?!\()/);
 
 /** Reads "info | Title | Body | until saved". */
 export function readMessageBar(data: string, language: string): MessageBarText {

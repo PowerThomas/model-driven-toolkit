@@ -1,7 +1,8 @@
 import { withoutNote } from '../core/parameters';
 import { FormContext, FormEvent, FormField } from '../core/form/form';
 import { condition } from './condition';
-import { fieldsIn, findFields, findSection } from './places';
+import { findSection } from '../core/form/sections';
+import { fieldsIn, findFields } from './places';
 import { requireOnLoad, startRule } from './rule';
 
 /** The rules that lock a field now. A field opens again when no rule locks it anymore. */

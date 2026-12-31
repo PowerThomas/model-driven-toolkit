@@ -1,7 +1,8 @@
 import { withoutNote } from '../core/parameters';
 import { FormContext, FormEvent } from '../core/form/form';
 import { condition } from './condition';
-import { findSection, findTab } from './places';
+import { findSection } from '../core/form/sections';
+import { findTab } from './places';
 import { requireOnLoad, startRule } from './rule';
 
 type Place = { setVisible(isVisible: boolean): void };
