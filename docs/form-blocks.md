@@ -281,7 +281,7 @@ Tested on 2026-12-30 in the mobile app on an iPhone: the Message Bar shows on a 
 
 Tested on 2026-12-30 for version 1.0.0, with a test package of the same code imported over the version before: the blocks on two existing forms work as before, and a message with `until saved` disappears after the first save.
 
-Tested on 2026-12-31 for version 1.1.0, with a test package of the same code, in a published app and in the form designer:
+Tested on 2026-12-31 for version 1.2.0, with a test package of the same code, in a published app and in the form designer:
 
 | Test                                                                       | Result                                                          |
 | -------------------------------------------------------------------------- | --------------------------------------------------------------- |
@@ -293,7 +293,7 @@ Tested on 2026-12-31 for version 1.1.0, with a test package of the same code, in
 | Tab List with the keyboard                                                 | Arrow keys and Enter work                                       |
 | Save in the form designer                                                  | No column is saved as hidden                                    |
 
-Not tested yet for 1.1.0: the mobile app and a second language.
+Not tested yet for these two blocks: the mobile app and a second language.
 
 Tested on 2027-01-01 for version 1.2.0, with a test package of the same code, in a published app on a computer:
 
