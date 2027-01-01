@@ -13,13 +13,16 @@ An update never changes how your existing blocks work. Do you miss something? Te
 | **Stepper**     | Shows the options of a choice column as steps, and marks the current one   |
 | **Accordion**   | The title of a section, which opens and closes it                         |
 | **Tab List**    | Tabs that show one part of the form at a time                              |
+| **Progress Bar** | A bar for one or more number columns |
+| **Key Figures** | The values of columns in large text |
+| **Divider** | A line between parts of a section, with or without a text |
 
 The design, the icons and the names come from [Fluent 2](https://fluent2.microsoft.design/), the design of model-driven apps. Fluent has no stepper, so that one is made with its icons and colors.
 
 ## Install
 
 1. Download `ModelDrivenToolkitFormBlocks_managed.zip` from the newest **Form Blocks** release on the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases).
-2. Import it in Power Apps under **Solutions**. It adds five web resources and nothing else.
+2. Import it in Power Apps under **Solutions**. It adds eight web resources and nothing else.
 
 You can use the blocks on a main form. Power Apps does not allow HTML web resources on a **quick create form**, so a block cannot be there.
 
@@ -175,6 +178,56 @@ Add only the titles at the end:
 Address: contoso_street | Invoice: contoso_amount [1043] Adres | Factuur
 ```
 
+## Progress Bar
+
+![Key figures, two progress bars and a divider on a form](images/form-blocks-figures.png)
+
+Fill in a number column and the maximum. The maximum is a number or another column:
+
+```text
+contoso_progress | 100
+```
+
+More columns become parts of one bar. Give each part a color if you want: `brand`, `success`, `warning`, `error` or `neutral`. Without a color, a part has a shade of the color of your app.
+
+```text
+contoso_paid: success, contoso_open: neutral, contoso_late: error | contoso_total
+```
+
+Leave out the maximum, and the parts together are the whole bar:
+
+```text
+contoso_paid, contoso_open
+```
+
+Below the bar are the labels and values of the columns. The block needs 1 row. On a phone, or with more than three columns, give it 2 rows.
+
+## Key Figures
+
+Shows the most important values at the top of a form in large text. Write a `|` between the columns, and an explanation after a colon if you want:
+
+```text
+contoso_revenue: This year | contoso_orders | contoso_owner
+```
+
+It works with number, currency, date, choice, yes/no, lookup and text columns. The block needs 1 row, or 2 rows with an explanation. A currency column has no currency sign, so put it in the explanation.
+
+**Every figure in its own card.** A section is already a card. Give the form tab two or three columns, and put a section with one figure in each column. The columns count for the whole form tab, so there is no section over the full width below them. Do you want that too? Then use one section with one block for all figures.
+
+Other languages work the same as in a Tab List: add only the explanations.
+
+## Divider
+
+A line between parts of the same section. Leave **Custom parameter data** empty for only a line, or fill in a text:
+
+```text
+Contact details [1043] Contactgegevens
+```
+
+## Columns of Progress Bar and Key Figures
+
+The columns must be on the form. They may be hidden. The names are the labels of the fields, so they are in the language of the user. The blocks follow every change by a user, also before saving. They only show values.
+
 ## Good to know about Accordion and Tab List
 
 - **The form designer.** The blocks also work there, so some columns are not visible. Turn on **Show hidden** at the bottom to see and change all columns.
@@ -185,10 +238,10 @@ Address: contoso_street | Invoice: contoso_amount [1043] Adres | Factuur
 ## Good to know
 
 - **Notes.** Everything after a space and `//` is a note, on every line. It is not shown.
-- **The theme of the app.** The Stepper, the Tab List and links use the color and font of your [custom theme](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/modern-theme-overrides). The app calculates its own shades, so the color can be a little different.
+- **The theme of the app.** The Stepper, the Tab List, the Progress Bar and links use the color and font of your [custom theme](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/modern-theme-overrides). The app calculates its own shades, so the color can be a little different.
 - **The height is fixed.** A web resource cannot grow with its text. Give a longer text more rows, or link to a page. When it does not fit, there is a scroll bar.
 - **Reading the form is supported.** A block uses `parent.Xrm.Page`. Microsoft [keeps this](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/powerapps-checker/rules/web/use-client-context) for HTML web resources on a form.
-- **A side pane.** The app does not give a block access to a form in a side pane. There the Stepper and the Accordion stay empty, everything under a Tab List is visible, and a message with `until saved` stays after the first save. A form in a dialog works as usual.
+- **A side pane.** The app does not give a block access to a form in a side pane. There the Stepper, the Accordion, the Progress Bar and the Key Figures stay empty, everything under a Tab List is visible, and a message with `until saved` stays after the first save. A form in a dialog works as usual.
 - **It is not security.** A message, a step or a hidden field does not protect data.
 
 ## Something does not work
@@ -197,7 +250,7 @@ Address: contoso_street | Invoice: contoso_amount [1043] Adres | Factuur
 | ----------------------------------------------- | --------------------------------------------------------------------------------------- |
 | A red message that starts with **Message Bar:**, or the title **Empty State** with a text you did not write | The text tells you what to change in the parameter.                                      |
 | **Stepper:** with a text                        | The column is not on the form, or a number is not an option. The text tells you which.  |
-| **Accordion:** or **Tab List:** with a text     | The parameter has a mistake. The text tells you what to change.                          |
+| **Accordion:**, **Tab List:**, **Progress Bar:** or **Key Figures:** with a text     | The parameter has a mistake. The text tells you what to change.                          |
 | A column is not visible in the form designer    | It is under an Accordion or a Tab List. Turn on **Show hidden** at the bottom.           |
 | An Accordion does not close                     | A required column in the section is empty.                                               |
 | The old text is still there after publishing    | Refresh the app with Ctrl+F5. You may have to do it twice.                              |
@@ -228,7 +281,7 @@ Tested on 2026-12-30 in the mobile app on an iPhone: the Message Bar shows on a 
 
 Tested on 2026-12-30 for version 1.0.0, with a test package of the same code imported over the version before: the blocks on two existing forms work as before, and a message with `until saved` disappears after the first save.
 
-Tested on 2026-12-31 for version 1.1.0, with a test package of the same code, in a published app and in the form designer:
+Tested on 2026-12-31 for version 1.2.0, with a test package of the same code, in a published app and in the form designer:
 
 | Test                                                                       | Result                                                          |
 | -------------------------------------------------------------------------- | --------------------------------------------------------------- |
@@ -240,4 +293,17 @@ Tested on 2026-12-31 for version 1.1.0, with a test package of the same code, in
 | Tab List with the keyboard                                                 | Arrow keys and Enter work                                       |
 | Save in the form designer                                                  | No column is saved as hidden                                    |
 
-Not tested yet for 1.1.0: the mobile app and a second language.
+Not tested yet for these two blocks: the mobile app and a second language.
+
+Tested on 2027-01-01 for version 1.2.0, with a test package of the same code, in a published app on a computer:
+
+| Test                                                                 | Result                                                |
+| -------------------------------------------------------------------- | ----------------------------------------------------- |
+| Progress Bar with one column, with three colors and without maximum  | Shown as described, and follows a change of a value   |
+| An empty value, a wrong column and a wrong color                     | 0, and a message that tells what to change            |
+| Key Figures with whole and decimal numbers, a choice and a lookup    | Shown as described                                    |
+| Key Figures in three cards, and in one section                       | Next to each other                                    |
+| Divider with and without a text                                      | Shown as described                                    |
+| A narrow window                                                      | The figures continue on the next line                 |
+
+Not tested yet for 1.2.0: the mobile app, a second language, and currency, date and yes/no columns in Key Figures.

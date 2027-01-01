@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WebResource xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <WebResourceId>{3ba092de-21ff-481a-b1f3-49aa9f283484}</WebResourceId>
+  <Name>mdt_/progressbar.html</Name>
+  <DisplayName>Form Block: Progress Bar</DisplayName>
+  <Description>Model-Driven Toolkit. A bar for one or more number columns. Fill in Custom parameter data: columns | maximum</Description>
+  <LanguageCode>1033</LanguageCode>
+  <WebResourceType>1</WebResourceType>
+  <IntroducedVersion>1.2.0</IntroducedVersion>
+  <IsEnabledForMobileClient>1</IsEnabledForMobileClient>
+  <IsAvailableForMobileOffline>0</IsAvailableForMobileOffline>
+  <IsCustomizable>0</IsCustomizable>
+  <CanBeDeleted>1</CanBeDeleted>
+  <IsHidden>0</IsHidden>
+  <FileName>/WebResources/mdt_progressbarhtml3BA092DE-21FF-481A-B1F3-49AA9F283484</FileName>
+</WebResource>

@@ -153,3 +153,82 @@ Address: contoso_street | Invoice: contoso_amount [1043] Adres | Factuur
 - The choice of the user is remembered for all records of the table, until the browser tab is closed. The first time, the first tab is selected.
 - A field that a rule hides stays hidden. One exception: when a rule hides a field under another tab than the selected one, the field shows when the user selects that tab. Does a rule hide a whole section of a tab? Let it hide the section with the block too.
 - Other languages follow at the end, each with its language number in square brackets. Only the titles are translated, in the same order.
+
+## Progress Bar
+
+A bar for one or more number columns, with the names and values below it. This is the progress bar of Fluent, with more than one part.
+
+- **HTML web resource:** `mdt_/progressbar.html`, ID `{3ba092de-21ff-481a-b1f3-49aa9f283484}`
+- **Custom parameter data:** `columns | maximum`
+
+One column, with 100 as the maximum.
+
+```text
+contoso_progress | 100
+```
+
+Three parts of a total, each with a color.
+
+```text
+contoso_paid: success, contoso_open: neutral, contoso_late: error | contoso_total
+```
+
+The parts together are the whole bar.
+
+```text
+contoso_paid, contoso_open
+```
+
+- The columns must be on the form. They may be hidden. The names are the labels of the fields, so they are in the language of the user.
+- The colors are brand, success, warning, error and neutral. Without a color, the parts have shades of the color of the app.
+- The maximum is a number or a column. With more columns you can leave it out.
+- When the parts are more than the maximum, they fill the whole bar. An empty value is 0.
+- It only shows values. The user changes them in the fields.
+
+## Key Figures
+
+The values of columns in large text, next to each other.
+
+- **HTML web resource:** `mdt_/keyfigures.html`, ID `{1b1df12e-60d8-43ca-8e34-c37f6be411cf}`
+- **Custom parameter data:** `column: explanation | column: explanation`
+
+Three figures. The first one has an explanation.
+
+```text
+contoso_revenue: This year | contoso_orders | contoso_owner
+```
+
+Dutch for Dutch users, English for everybody else.
+
+```text
+contoso_revenue: This year | contoso_orders: Not sent yet [1043] Dit jaar | Nog niet verzonden
+```
+
+- The columns must be on the form. They may be hidden. The names are the labels of the fields, so they are in the language of the user.
+- It works with number, currency, date, choice, yes/no, lookup and text columns. A currency column has no currency sign, so put it in the explanation.
+- Without an explanation the block needs 1 row, with an explanation 2 rows.
+- On a narrow screen the figures are below each other. Give the block more rows, or use fewer figures.
+- Other languages follow at the end, each with its language number in square brackets. Only the explanations are translated, in the same order.
+
+## Divider
+
+A line between parts of the same section, with or without a text. This is the divider of Fluent.
+
+- **HTML web resource:** `mdt_/divider.html`, ID `{c3e62ef6-08df-4fd8-b15f-4a8896887118}`
+- **Custom parameter data:** `text`
+
+A line with a text.
+
+```text
+Contact details
+```
+
+Dutch for Dutch users, English for everybody else.
+
+```text
+Contact details [1043] Contactgegevens
+```
+
+- Leave Custom parameter data empty for a line without a text.
+- For parts in their own card, use sections with a label instead.
+- Other languages follow at the end, each with its language number in square brackets.

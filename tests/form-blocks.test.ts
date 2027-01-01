@@ -2,10 +2,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import type { FormColumn } from '../core/form/form';
-import type { HostForm, HostItem, HostSection } from '../core/host/host-form';
+import type { HostColumn, HostForm, HostItem, HostSection } from '../core/host/host-form';
 import { Accordion, startsOpen } from '../form-blocks/accordion';
 import { readEmptyState, readMessageBar } from '../form-blocks/block-text';
+import { readDivider } from '../form-blocks/divider';
+import { keyFigures, readKeyFigures } from '../form-blocks/key-figures';
 import { isOwnForm } from '../form-blocks/own-form';
+import { progressParts, readProgress } from '../form-blocks/progress';
 import { readStepSettings, stepList } from '../form-blocks/step-list';
 import { fittingTabs, readTabList, TabList } from '../form-blocks/tab-list';
 import { readTheme } from '../form-blocks/theme';
@@ -130,7 +133,7 @@ test('every example in the catalog is a valid parameter', () => {
   const { blocks } = JSON.parse(readFileSync('form-blocks/catalog.json', 'utf8')) as {
     blocks: { name: string; examples: { data: string }[] }[];
   };
-  const [messageBar, emptyState, stepper, accordion, tabList] = blocks;
+  const [messageBar, emptyState, stepper, accordion, tabList, progress, figures, divider] = blocks;
   messageBar.examples.forEach(({ data }) => {
     assert.ok(readMessageBar(data, '1033').title);
   });
@@ -146,6 +149,15 @@ test('every example in the catalog is a valid parameter', () => {
   });
   tabList.examples.forEach(({ data }) => {
     assert.equal(readTabList(data, '1033').tabs.length, 2);
+  });
+  progress.examples.forEach(({ data }) => {
+    assert.ok(readProgress(data).parts.length > 0);
+  });
+  figures.examples.forEach(({ data }) => {
+    assert.ok(readKeyFigures(data, '1033').length > 1);
+  });
+  divider.examples.forEach(({ data }) => {
+    assert.equal(readDivider(data, '1033'), 'Contact details');
   });
 });
 
@@ -193,6 +205,7 @@ function formWithSections(level = 'none') {
   };
   const column = {
     getName: () => 'contoso_street',
+    controls: { get: () => [] },
     getAttributeType: () => 'string',
     getValue: () => state.value,
     getRequiredLevel: () => state.level,
@@ -209,6 +222,7 @@ function formWithSections(level = 'none') {
       get: () => [
         {
           getName: () => 'contoso_street',
+          getLabel: () => 'Street',
           getControlType: () => 'standard',
           getVisible: () => state.field,
           setVisible: (isVisible) => {
@@ -242,6 +256,7 @@ function formWithSections(level = 'none') {
   };
   const block: HostItem = {
     getName: () => 'WebResource_title',
+    getLabel: () => '',
     getControlType: () => 'webresource',
     getVisible: () => true,
     setVisible: () => assert.fail('the title stays'),
@@ -255,7 +270,7 @@ function formWithSections(level = 'none') {
     new TabList(form, first, readTabList('Second: sec_b | First: contoso_street', '').tabs);
   const openTabs = (data = 'Second: sec_b | First: sec_a') =>
     new TabList(form, title, readTabList(data, '').tabs);
-  return { state, open, openTabs, openFields };
+  return { state, form, open, openTabs, openFields };
 }
 
 function withStorage(run: () => void) {
@@ -414,4 +429,77 @@ test('a tab list can show columns of its own section', () => {
   state.field = false;
   tabs.select(1);
   assert.equal(state.field, false);
+});
+
+/** A form with only values. */
+function formWithValues(values: Record<string, unknown>, options?: FormColumn['getOptions']) {
+  const { form } = formWithSections();
+  const columns = new Map(
+    Object.entries(values).map(([name, value]) => {
+      const field = { getLabel: () => `Label of ${name}` } as HostItem;
+      const column: HostColumn = {
+        getName: () => name,
+        getAttributeType: () => 'any',
+        getValue: () => value,
+        getRequiredLevel: () => 'none',
+        addOnChange: () => undefined,
+        removeOnChange: () => undefined,
+        controls: { get: () => [field] },
+        ...(options && { getOptions: options }),
+      };
+      return [name, column];
+    }),
+  );
+  return { ...form, getAttribute: (name: string) => columns.get(name) ?? null } as HostForm;
+}
+
+test('a progress bar divides the maximum over its columns', () => {
+  const form = formWithValues({ paid: 50, open: 25, late: null, total: 200, note: 'x' });
+  const percents = (data: string) =>
+    progressParts(form, readProgress(data)).map(({ percent }) => percent);
+  assert.deepEqual(percents('paid | 100'), [50]);
+  assert.deepEqual(percents('paid: success, open, late | total'), [25, 12.5, 0]);
+  assert.deepEqual(percents('paid, open'), [(50 / 75) * 100, (25 / 75) * 100]);
+  assert.deepEqual(percents('paid, open | 10'), [(50 / 75) * 100, (25 / 75) * 100]);
+  assert.deepEqual(progressParts(form, readProgress('paid: success | 100')), [
+    { name: 'Label of paid', text: '50', color: 'success', percent: 50 },
+  ]);
+  assert.throws(() => percents('missing | 100'), /"missing" is not on this form/);
+  assert.throws(() => percents('note | 100'), /"note" is not a number column/);
+});
+
+test('a mistake in a progress bar says how to write it', () => {
+  assert.throws(() => readProgress(''), /logical name of a number column/);
+  assert.throws(() => readProgress('paid'), /add the maximum .* paid \| 100/);
+  assert.throws(() => readProgress('paid: green | 100'), /"green" must be brand, success/);
+  assert.throws(() => readProgress('Paid amount | 100'), /"Paid amount" must be the logical name/);
+  assert.throws(() => readProgress('paid | 100 | 200'), /one number or one column/);
+});
+
+test('key figures show every kind of column as text', () => {
+  const owner = [{ id: '1', name: 'Alex', entityType: 'systemuser' }];
+  const form = formWithValues({ orders: 12, owner, title: 'Chairs', empty: null });
+  const settings = readKeyFigures('orders: Open: now | owner | title | empty', '');
+  assert.deepEqual(
+    keyFigures(form, settings).map(({ value, note }) => [value, note]),
+    [
+      ['12', 'Open: now'],
+      ['Alex', ''],
+      ['Chairs', ''],
+      ['---', ''],
+    ],
+  );
+  const phases = formWithValues({ phase: 100000001, phases: [100000000, 100000002] }, () => PHASES);
+  assert.deepEqual(
+    keyFigures(phases, readKeyFigures('phase | phases', '')).map(({ value }) => value),
+    ['In review', 'Draft, Approved'],
+  );
+  assert.equal(readKeyFigures('orders: Now [1043] Nu', '1043')[0].note, 'Nu');
+  assert.throws(() => readKeyFigures('Open orders', ''), /start with the logical name/);
+});
+
+test('a divider has a text or only a line', () => {
+  assert.equal(readDivider('', ''), '');
+  assert.equal(readDivider('Contact // people [1043] Contact', ''), 'Contact');
+  assert.equal(readDivider('Contact details [1043] Contactgegevens', '1043'), 'Contactgegevens');
 });

@@ -62,3 +62,6 @@ writeFileSync('out/form-blocks/emptystate.html', await blockPage('empty-state', 
 writeFileSync('out/form-blocks/stepper.html', await blockPage('stepper', 'Stepper'));
 writeFileSync('out/form-blocks/accordion.html', await blockPage('accordion', 'Accordion'));
 writeFileSync('out/form-blocks/tablist.html', await blockPage('tab-list', 'Tab List'));
+writeFileSync('out/form-blocks/progressbar.html', await blockPage('progress-bar', 'Progress Bar'));
+writeFileSync('out/form-blocks/keyfigures.html', await blockPage('key-figures', 'Key Figures'));
+writeFileSync('out/form-blocks/divider.html', await blockPage('divider', 'Divider'));

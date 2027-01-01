@@ -26,6 +26,9 @@ The toolkit replaces custom code with settings. Your job is to fill in those set
 | Show where a record is in a process, on a form             | Form Block Stepper |
 | Open and close a section of a form                         | Form Block Accordion |
 | Show one part of a form at a time, below the header        | Form Block Tab List |
+| Show progress or parts of a total on a form | Form Block Progress Bar |
+| Show important values large on a form | Form Block Key Figures |
+| Separate parts within one section of a form | Form Block Divider |
 | Show the options of a choice column as buttons | Form Control Choice Buttons |
 | Open a page as a dialog from a button on the command bar | Command Action `openSideDialog` or `openCenterDialog` |
 | A custom page to approve or reject a record              | Page Template Approval |
@@ -158,6 +161,8 @@ Read [references/form-blocks.md](references/form-blocks.md) for the blocks and t
 - Use the normal tabs of the form for large parts. Use a Tab List for small parts.
 - Does a rule such as `showSectionWhen` hide a section that a Tab List shows? Add the same rule for the section with the block.
 - Tell the maker to turn on **Show hidden** in the form designer to see all columns.
+- A Progress Bar and Key Figures need their columns on the form. They only show values, so do not remove the fields that users fill in.
+- For figures in separate cards, use a form tab with two or three columns and a section with one block in each. For figures in one card, use one block with all columns.
 - Ask in which languages the app is used, and add them to the message.
 
 In the form XML, a block is one cell. Every ID is a new GUID, and the name after `WebResource_` is unique on the form. A block of 2 rows is followed by one empty `<row />`. Always fill in `WebResourceId`. The ID of each block is in the reference and is the same in every environment. Without it the block works, but the form designer shows "Name not found" and an empty parameter, so the maker cannot change it.
@@ -182,7 +187,7 @@ In the form XML, a block is one cell. Every ID is a new GUID, and the name after
 </row>
 ```
 
-Check it in the published app: a new record, the first save, and a change of the column. A text that starts with "Message Bar:", "Stepper:", "Accordion:" or "Tab List:", or an Empty State with the title "Empty State", tells what to fix.
+Check it in the published app: a new record, the first save, and a change of the column. A text that starts with "Message Bar:", "Stepper:", "Accordion:", "Tab List:", "Progress Bar:" or "Key Figures:", or an Empty State with the title "Empty State", tells what to fix.
 
 ## Form Controls
 

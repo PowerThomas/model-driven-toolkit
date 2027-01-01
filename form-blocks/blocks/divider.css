@@ -1,0 +1,19 @@
+.divider {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  height: min(100vh, 48px);
+  color: #616161;
+}
+
+.divider::after,
+.divider:has(span)::before {
+  flex: 1;
+  border-top: 1px solid #d1d1d1;
+  content: '';
+}
+
+/* The text starts near the labels of the form. */
+.divider:has(span)::before {
+  flex: 0 0 8px;
+}
