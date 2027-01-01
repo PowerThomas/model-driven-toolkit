@@ -34,7 +34,7 @@ function actionSection(catalog, action) {
     ...table(
       ['Parameter', 'What to fill in', 'Example'],
       action.parameters.map((parameter) => [
-        `${code(parameter.name)}${parameter.repeat ? ' (one or more)' : ''}`,
+        `${code(parameter.name)}${parameter.repeat ? ' (one or more)' : ''}${parameter.optional ? ' (optional)' : ''}`,
         parameter.description,
         code(`"${parameter.example}"`),
       ]),

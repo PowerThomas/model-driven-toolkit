@@ -17,6 +17,7 @@ There are two kinds.
 | [`filterOptionsWhen`](../skills/model-driven-toolkit/references/form-actions.md#filteroptionswhen) | Offers only some options of a choice when another column has one of the values |
 | [`filterLookupBy`](../skills/model-driven-toolkit/references/form-actions.md#filterlookupby) | Offers only rows in a lookup with the same value as a column on the form |
 | [`filterLookupWhen`](../skills/model-driven-toolkit/references/form-actions.md#filterlookupwhen) | Offers only rows with some values in a lookup when a column has one of the values |
+| [`checkFormat`](../skills/model-driven-toolkit/references/form-actions.md#checkformat) | Shows an error and stops saving when a text does not have the right format, such as an IBAN |
 
 **Actions at one moment.** You choose the trigger: **On Change** of a column, **On Save**, or **On Load** for a new record.
 
@@ -46,7 +47,8 @@ For logic on the form:
 | --- | --- | --- |
 | Show, hide or lock a column, or make it required, based on its current values | **Yes** | Not needed, and there is no Form Action to make a column required |
 | Use several conditions together, or a formula | **Yes** | No, one condition per rule |
-| Show an error and stop saving | **Yes** | No |
+| Show an error and stop saving, based on a comparison | **Yes** | No |
+| Check the format of a text, such as an IBAN or a project code | No | **Yes** |
 | Show or hide a tab or a section | No | **Yes** |
 | Lock a whole section in one rule | No, one action per column | **Yes** |
 | Lock one field, when the same column is on the form more than once | No | **Yes** |
@@ -139,6 +141,48 @@ First look at what the form designer can do. In the [properties of a lookup](htt
 
 A filter never changes a value. A choice that does not fit anymore stays visible, so the user sees what is saved. Must the field become empty when the user chooses another category? Add `clearValue` to **On Change** of the category.
 
+## Check the format of a text
+
+The user types an IBAN with a mistake. With `checkFormat`, the field shows an error and the record does not save until it is right. Put it on **On Load** of the form. It follows changes by itself.
+
+**A ready-made format.** Fill in the column and the format:
+
+```text
+"contoso_iban", "iban"
+```
+
+| Format | Accepts |
+| --- | --- |
+| `iban` | An IBAN with the right check digits, with or without spaces |
+| `bic` | 8 or 11 letters and digits |
+| `vat` | The letters of a country and 2 to 12 letters or digits |
+| `email` | One email address |
+| `phone` | 7 to 15 digits, with `+`, spaces, brackets, points or dashes |
+| `url` | An address that starts with `http://` or `https://` |
+| `digits` | Only digits |
+| `nl-postcode`, `uk-postcode`, `us-zip` | A postal code of that country |
+| `nl-kvk` | 8 digits |
+| `nl-bsn` | A Dutch citizen service number with the right check digit |
+
+**Your own pattern.** `#` is a digit, `@` is a letter, `*` is a letter or digit. Every other sign is itself. Write ` or ` between two patterns:
+
+```text
+"contoso_projectcode", "P#### or Q######"
+```
+
+**Your own message.** Without a third value, the user gets a message in English. Fill in your own text, with other languages at the end:
+
+```text
+"contoso_projectcode", "P####", "Use a code such as P1234 [1043] Gebruik een code zoals P1234"
+```
+
+![An error below a field with a wrong IBAN](images/form-actions-check-format.png)
+
+- An empty field is fine. Make the column required when it must have a value.
+- A wrong value that was saved before does not stop the user. The check starts when somebody changes it.
+- Is it about an email address or a website? First look at the **Format** of the column in Dataverse. It also makes the value a link.
+- It checks how the value looks, not if the account or address exists. It also does not check an import, a flow or another app.
+
 ## Lock one of several fields
 
 A column can be on the form more than once, for example in two sections and in the header. The value is always the same everywhere, but you can lock one of the fields:
@@ -177,7 +221,6 @@ Everything after a space and `//` is a note. Notes are optional: `"100000001"` a
 - **Only on the form.** A grid or subgrid that users edit in the row does not use the rules of the form.
 - **It is not security.** A hidden tab or a locked field only works on this form. Use security roles or column security to protect data.
 - **Column security.** Does a rule fill in or empty a column that the user may not change? Then it skips that column and shows a yellow message, so the user can still save the record. Give the Update or Create permission in the column security profile, or fill in the column on the server. A rule that looks at a column the user may not read, works as if that column is empty.
-- **Only on the form.** A grid or subgrid that users edit in the row does not use the rules of the form.
 - **Required columns.** If a required column is only on a hidden tab or section, the user can save the record without it. The column stays empty.
 - **One rule per tab or section.** Two rules that show the same tab overrule each other. Two rules may lock the same field: it opens again when no rule locks it.
 - **Locked fields.** A rule can fill in a locked field, and the value is saved. A field that you made read-only in the form designer stays read-only. A deactivated record stays closed and is not changed.
@@ -251,3 +294,15 @@ Tested on 2026-12-29 for version 0.3.0:
 The other types of columns and the messages for mistakes are covered by automated tests.
 
 Tested on 2026-12-30 for version 1.0.0, with a test package of the same code imported over 0.3.1: two existing forms work as before, with rules for a tab, a section, locked fields and filters. The new message of `showTabWhen` on another event is covered by an automated test.
+
+Tested on 2027-01-01 for version 1.1.0, with a test package of the same code, in a published app on a computer:
+
+| Test | Result |
+| --- | --- |
+| A wrong IBAN and a code that does not fit the pattern | An error at the field, and the record does not save |
+| The right value, an empty value and the saved value again | The error goes away, and the record saves |
+| A wrong value that was saved before | No error until somebody changes it |
+| The field is in a closed Accordion | The record does not save, and the message at the top names the field |
+| Refresh without saving | The error goes away |
+
+Not tested yet for 1.1.0: the mobile app, and a message in a second language. Automated tests cover all formats and the choice of the language.

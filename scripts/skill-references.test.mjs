@@ -185,11 +185,12 @@ ${name}`),
 
 test('every example fits the parameters of its action', () => {
   for (const action of readCatalog().actions) {
-    const required = action.parameters.length;
+    const all = action.parameters.length;
+    const required = action.parameters.filter((parameter) => !parameter.optional).length;
     for (const example of action.examples) {
       assert.ok(example.parameters.length >= required, example.sentence);
       const last = action.parameters.at(-1);
-      assert.ok(last.repeat || example.parameters.length === required, example.sentence);
+      assert.ok(last.repeat || example.parameters.length <= all, example.sentence);
       if (last.kind === 'choice') {
         for (const value of example.parameters.slice(required - 1)) {
           assert.match(value, /^\d+ \/\/ \S/);

@@ -13,6 +13,8 @@ export interface FormColumn {
 /** A column that a rule can fill in. A column can be on the form more than once. */
 export interface EditableColumn extends FormColumn {
   getName(): string;
+  /** Whether the value differs from what is saved. */
+  getIsDirty(): boolean;
   setValue(value: unknown): void;
   /** What column security allows this user. */
   getUserPrivilege(): { canRead: boolean; canUpdate: boolean; canCreate: boolean };
@@ -33,6 +35,9 @@ export interface FormField {
   getDisabled(): boolean;
   setDisabled(isDisabled: boolean): void;
   getParent(): { getName(): string } | null;
+  /** An error at the field. The form does not save while there is one. */
+  setNotification?(message: string, id: string): boolean;
+  clearNotification?(id: string): boolean;
   /** Only the field of a lookup column has tables and filters. */
   getEntityTypes?(): string[];
   addPreSearch?(handler: () => void): void;
@@ -71,5 +76,5 @@ export interface FormEvent {
   getEventSource(): { getAttributeType?: unknown } | null;
   /** On Save: an object with the way of saving. */
   getEventArgs(): { getSaveMode?: unknown } | null;
-  getContext(): { userSettings: { userId: string; userName: string } };
+  getContext(): { userSettings: { userId: string; userName: string; languageId: number } };
 }

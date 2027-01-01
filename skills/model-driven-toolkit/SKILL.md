@@ -82,6 +82,8 @@ A business rule has no trigger: it runs when the form opens and after a change. 
 
 Read [references/form-actions.md](references/form-actions.md) for the functions and their parameters.
 
+For the format of a text, use `checkFormat` with a ready-made format first, and a pattern when there is none. Add a message with an example in the languages of the users. Do not write a script with a regex for this.
+
 Form Actions have their own solution, `ModelDrivenToolkitFormActions`. Check that the web resource `mdt_/formactions.js` is in the environment. If it is not, stop and say that the maker has to import `ModelDrivenToolkitFormActions_managed.zip` from the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases) first.
 
 ### Collect the facts

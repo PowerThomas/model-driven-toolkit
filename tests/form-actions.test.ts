@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import * as actions from '../form-actions';
 import type { EditableColumn, FormContext, FormEvent, FormField } from '../core/form/form';
+import { readFormat } from '../form-actions/formats';
 import { withoutNote } from '../core/parameters';
 
 const TYPE_OPTIONS = [
@@ -11,6 +12,9 @@ const TYPE_OPTIONS = [
   { text: 'Corporate', value: 100000001 },
   { text: 'Government', value: 100000002 },
 ];
+
+/** The errors at the fields of the last test. */
+const errors: string[] = [];
 
 type Handler = (event: FormEvent) => void;
 
@@ -23,6 +27,14 @@ function field(name: string, place: string, disabled = false, tables?: string[])
       isDisabled = value;
     },
     getParent: () => ({ getName: () => place }),
+    setNotification: (message) => {
+      errors.push(`${name}: ${message}`);
+      return true;
+    },
+    clearNotification: () => {
+      errors.length = 0;
+      return true;
+    },
     getAttribute: () => null,
     ...(tables && { getEntityTypes: () => tables }),
   };
@@ -37,11 +49,13 @@ function column(
   name = '',
 ) {
   const handlers: Handler[] = [];
+  const saved = value;
   const event = { getEventSource: () => fake } as unknown as FormEvent;
   const fake: EditableColumn = {
     getName: () => name,
     getAttributeType: () => type,
     getUserPrivilege: () => ({ canRead: true, canUpdate: true, canCreate: true }),
+    getIsDirty: () => value !== saved,
     getValue: () => value,
     setValue: (next) => {
       value = next;
@@ -124,7 +138,7 @@ function form(
       getFormContext: () => context,
       getEventSource: () => source,
       getEventArgs: () => args,
-      getContext: () => ({ userSettings: { userId: '{ABC}', userName: 'Kim' } }),
+      getContext: () => ({ userSettings: { userId: '{ABC}', userName: 'Kim', languageId: 1043 } }),
     }) as FormEvent;
   return {
     event: on({}, LOAD),
@@ -747,4 +761,87 @@ test('the catalog describes exactly the functions that exist', () => {
     catalog.actions.map((action) => action.name).sort(),
     Object.keys(actions).sort(),
   );
+});
+
+const formats: [string, string[], string[]][] = [
+  [
+    'iban',
+    ['NL91ABNA0417164300', 'nl91 abna 0417 1643 00', 'DE89370400440532013000'],
+    ['NL91ABNA0417164301', 'NL91ABNA041716430', 'ABNA0417164300', 'NL91-ABNA-0417-1643-00'],
+  ],
+  ['bic', ['ABNANL2A', 'DEUTDEFF500'], ['ABNANL2', 'ABNANL2A5']],
+  ['vat', ['NL123456789B01', 'BE 0123.456.789', 'DE123456789'], ['123456789', 'N1']],
+  [
+    'email',
+    ['kim@contoso.com', 'k.im+x@mail.contoso.co.uk'],
+    ['kim@contoso', 'kim', 'a@b.nl;c@d.nl'],
+  ],
+  ['phone', ['+31 20 123 4567', '(020) 123-4567', '0201234567'], ['12345', 'call Kim', '+']],
+  ['nl-postcode', ['1234 AB', '1234ab'], ['0234 AB', '1234 SS', '1234  AB', '1234']],
+  ['nl-kvk', ['12345678'], ['1234567', '1234567a']],
+  ['nl-bsn', ['111222333', '123456782'], ['123456789', '000000000', '12']],
+  ['INV-####', ['INV-2027'], ['INV-202', 'inv-2027', 'INV-20271', 'INV-20a7']],
+  ['@@.#', ['aB.1'], ['a1.1', 'aBx1']],
+  ['P#### or Q#', ['P1234', 'Q1'], ['P1', 'Q1234', 'P1234 or Q1']],
+  ['A-**', ['A-1b'], ['A-1', 'A-1-', 'B-12']],
+  ['url', ['https://contoso.com/a?b=1'], ['contoso.com', 'ftp://contoso.com', 'https://a b']],
+  ['digits', ['0042'], ['4.2', '-1']],
+  ['uk-postcode', ['SW1A 1AA', 'm11ae'], ['SW1A', '12345']],
+  ['us-zip', ['98052', '98052-6399'], ['9805', '98052-']],
+];
+
+formats.forEach(([name, right, wrong]) => {
+  test(`the format ${name}`, () => {
+    const { isValid } = readFormat(name);
+    right.forEach((value) => {
+      assert.equal(isValid(value), true, value);
+    });
+    wrong.forEach((value) => {
+      assert.equal(isValid(value), false, value);
+    });
+  });
+});
+
+test('a wrong format gives an error at the field until it is right or empty', () => {
+  errors.length = 0;
+  const iban = column('string', 'old', undefined, [field('contoso_iban', 'sec')], 'contoso_iban');
+  const page = form({ contoso_iban: iban.fake });
+  actions.checkFormat(page.event, 'contoso_iban // IBAN', 'IBAN');
+  assert.deepEqual(errors, [], 'a saved value does not stop the user');
+  iban.change('NL00');
+  assert.match(errors.join(), /^contoso_iban: This is not a valid IBAN/);
+  iban.change(null);
+  assert.deepEqual(errors, []);
+  iban.change('NL00');
+  iban.change('NL91 ABNA 0417 1643 00');
+  assert.deepEqual(errors, []);
+  assert.deepEqual(page.notifications, []);
+});
+
+test('the message of the maker is in the language of the user', () => {
+  errors.length = 0;
+  const code = column('string', null, undefined, [field('contoso_code', 'sec')], 'contoso_code');
+  const page = form({ contoso_code: code.fake });
+  actions.checkFormat(page.event, 'contoso_code', 'P-##', 'Use P-12 [1043] Gebruik P-12 // note');
+  code.change('12');
+  assert.deepEqual(errors, ['contoso_code: Gebruik P-12']);
+  assert.equal(readFormat('P-##').message, 'Use the format P-##. # is a digit.');
+  assert.match(readFormat('@#*').message, /# is a digit, @ is a letter, \* is a letter or digit/);
+});
+
+const formatMistakes: [string, unknown[], RegExp][] = [
+  ['no format', ['contoso_code'], /the format "" must be iban, bic/],
+  ['an unknown format', ['contoso_code', 'ibn'], /"ibn" must be .* a pattern such as INV-####/],
+  ['a choice', ['contoso_type', 'iban'], /"contoso_type" is not a text column/],
+  ['an unknown column', ['contoso_x', 'iban'], /"contoso_x" is not on this form/],
+];
+
+formatMistakes.forEach(([name, parameters, message]) => {
+  test(`checkFormat tells what to change with ${name}`, () => {
+    const code = column('string', '', undefined, [field('contoso_code', 'sec')], 'contoso_code');
+    const type = column('optionset', null, TYPE_OPTIONS, [], 'contoso_type');
+    const page = form({ contoso_code: code.fake, contoso_type: type.fake });
+    actions.checkFormat(page.event, ...parameters);
+    assert.match(page.notifications.join(), message);
+  });
 });

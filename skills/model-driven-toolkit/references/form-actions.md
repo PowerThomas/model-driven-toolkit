@@ -14,6 +14,7 @@
 | `filterOptionsWhen` | Offers only some options of a choice or choices column, when another column has one of the values you list. Otherwise it offers all options. |
 | `filterLookupBy` | Offers only rows in a lookup that have the same value as a column on the form. |
 | `filterLookupWhen` | Offers only rows with some values in a lookup, when a column on the form has one of the values you list. Otherwise the lookup is not filtered. |
+| `checkFormat` | Checks that a text has the right format, such as an IBAN or your own pattern. Otherwise the field shows an error, and the user cannot save. |
 
 **Actions at one moment.** The event you choose is the trigger: **On Change** of a column, **On Save**, or **On Load** for a new record.
 
@@ -262,6 +263,50 @@ Offer only the projects of the current user when the type is Internal.
 - A choices column (multi-select) in the table of the lookup does not work.
 - It never changes a value. Must the field become empty when the user changes the other column? Add `clearValue` to **On Change** of that column.
 - A user who may not read the column of the condition, because of column security, gets the result of an empty column.
+
+## checkFormat
+
+Checks that a text has the right format, such as an IBAN or your own pattern. Otherwise the field shows an error, and the user cannot save.
+
+- **Event:** On Load
+- **Library:** `mdt_/formactions.js`
+- **Function:** `ModelDrivenToolkit.FormActions.checkFormat`
+- **Pass execution context as first parameter:** yes
+- **Table column dependencies:** the columns in `field`
+
+| Parameter | What to fill in | Example |
+| --- | --- | --- |
+| `field` | The logical name of the text column. The error shows at all fields of that column. For only one field, put the name of the section and a slash in front, as in `lockFieldWhen`. | `"contoso_iban"` |
+| `format` | A ready-made format or your own pattern. See the notes below. | `"iban"` |
+| `message` (optional) | What the user reads at the field. Say what to fill in, with an example. Other languages follow, each with its language number in square brackets. | `"Use a code such as INV-2027 [1043] Gebruik een code zoals INV-2027"` |
+
+The bank account must be a valid IBAN.
+
+```text
+"contoso_iban", "iban"
+```
+
+The invoice number is INV, a dash and four digits.
+
+```text
+"contoso_invoicenumber", "INV-####"
+```
+
+The project code is P with 4 digits or Q with 6 digits, with a message in English and Dutch.
+
+```text
+"contoso_projectcode", "P#### or Q######", "Use a code such as P1234 [1043] Gebruik een code zoals P1234"
+```
+
+- Ready-made formats that also find typing mistakes, with the check digits: `iban` and `nl-bsn`.
+- Ready-made formats that check how the text looks: `bic`, `vat`, `email`, `phone`, `url`, `digits`, `nl-postcode`, `nl-kvk`, `uk-postcode` and `us-zip`. They do not check that the address, number or company exists.
+- Pattern: `#` is a digit, `@` is a letter, `*` is a letter or digit, and every other sign is itself. Write ` or ` between two patterns. The whole text must fit.
+- An empty column is fine. Must it have a value? Make the column required.
+- A wrong value that was already saved stays, and does not stop the user. The check starts when somebody changes it.
+- It never changes the text. An IBAN with and without spaces are both right.
+- Is the field in a closed section or on another tab? Then saving stops too, and the message at the top of the form names the field.
+- Use one rule per column. With two rules, the text must fit both.
+- It only checks on the form, not for an import, a flow or a user who edits a row in a grid.
 
 ## setValue
 
