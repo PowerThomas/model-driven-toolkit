@@ -82,7 +82,7 @@ Ready-made JavaScript functions for model-driven forms. You choose a function in
 "tab_financial", "contoso_type", "100000001 // Corporate"
 ```
 
-This shows the tab Financial when the type is Corporate. Other functions show a section, lock a field or a section, filter a choice or a lookup, check the format of a text such as an IBAN, and fill in or empty a column. You choose the moment: when the form opens, when a column changes or when the user saves. See the [Form Actions guide](docs/form-actions.md) and the [roadmap](https://github.com/PowerThomas/model-driven-toolkit/issues/35).
+This shows the tab Financial when the type is Corporate. Other functions show a section, lock a field or a section, filter a choice or a lookup, check the format of a text such as an IBAN, check a record when saving, allow drafts, and fill in or empty a column. You choose the moment: when the form opens, when a column changes or when the user saves. See the [Form Actions guide](docs/form-actions.md) and the [roadmap](https://github.com/PowerThomas/model-driven-toolkit/issues/35).
 
 ## Command Actions
 

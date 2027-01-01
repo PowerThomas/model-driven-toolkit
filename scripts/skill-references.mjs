@@ -147,6 +147,10 @@ export function formActionsReference(catalog) {
       ['Column', 'What to fill in', 'Example'],
       catalog.values.map(([column, text, example]) => [column, text, code(`"${example}"`)]),
     ),
+    '',
+    '## A stage of the process as the condition',
+    '',
+    catalog.stage,
     ...catalog.actions.flatMap((action) => ['', ...actionSection(catalog, action)]),
   ].join('\n')}\n`;
 }

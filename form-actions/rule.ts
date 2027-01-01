@@ -18,6 +18,12 @@ const isChange = (event: FormEvent) =>
 
 const isSave = (event: FormEvent) => typeof event.getEventArgs()?.getSaveMode === 'function';
 
+export function showMistake(action: string, form: FormContext, error: SettingError): void {
+  const message = `Form Actions, ${action}: ${error.message}`;
+  console.error(message);
+  form.ui.setFormNotification(message, 'WARNING', message);
+}
+
 /** Shows a mistake in the settings on the form. Any other error is not hidden. */
 export function withMessage(action: string, form: FormContext, run: () => void): void {
   try {
@@ -26,10 +32,15 @@ export function withMessage(action: string, form: FormContext, run: () => void):
     if (!(error instanceof SettingError)) {
       throw error;
     }
-    const message = `Form Actions, ${action}: ${error.message}`;
-    console.error(message);
-    form.ui.setFormNotification(message, 'WARNING', message);
+    showMistake(action, form, error);
   }
+}
+
+const followers = new WeakMap<FormContext, Set<() => void>>();
+
+/** Runs after every rule on the form, because a rule can hide a field or make the record a draft. */
+export function afterEveryRule(form: FormContext, run: () => void): void {
+  followers.set(form, (followers.get(form) ?? new Set()).add(run));
 }
 
 /**
@@ -44,9 +55,15 @@ export function startRule(
   const form = formOf(event, action);
   withMessage(action, form, () => {
     const { apply, follow } = prepare(form);
-    follow(apply);
-    form.data.addOnLoad(apply);
-    apply();
+    const run = () => {
+      apply();
+      followers.get(form)?.forEach((next) => {
+        next();
+      });
+    };
+    follow(run);
+    form.data.addOnLoad(run);
+    run();
   });
 }
 

@@ -15,6 +15,9 @@
 | `filterLookupBy` | Offers only rows in a lookup that have the same value as a column on the form. |
 | `filterLookupWhen` | Offers only rows with some values in a lookup, when a column on the form has one of the values you list. Otherwise the lookup is not filtered. |
 | `checkFormat` | Checks that a text has the right format, such as an IBAN or your own pattern. Otherwise the field shows an error, and the user cannot save. |
+| `requireYes` | The user can only save when a yes/no column is yes, such as an agreement. |
+| `checkTotal` | The user can only save when some number columns together are the same as the total. |
+| `allowDraftWhen` | Lets the user save a record that is not complete yet, when a column has one of the values you list. Required columns, `requireYes` and `checkTotal` then do not stop the user. |
 
 **Actions at one moment.** The event you choose is the trigger: **On Change** of a column, **On Save**, or **On Load** for a new record.
 
@@ -37,6 +40,10 @@
 | Date | `today`, a number of days from today, or a fixed date | `"today + 14 // two weeks"` |
 | Date and time | The same, or `now` | `"now"` |
 | Lookup to a user, owner | Only `me`, the current user | `"me"` |
+
+## A stage of the process as the condition
+
+In every function with a condition, you can write `process stage` in the place of the column. The values are then the IDs of stages in the business process flow, with the name as a note: `"process stage", "6f1c2d3e-0000-4000-8000-000000000001 // Approve"`. Only the ID counts, because the name differs per language. Do you not know the ID? Fill in the name, open a record, and copy the ID from the yellow message.
 
 ## showTabWhen
 
@@ -277,7 +284,7 @@ Checks that a text has the right format, such as an IBAN or your own pattern. Ot
 | Parameter | What to fill in | Example |
 | --- | --- | --- |
 | `field` | The logical name of the text column. The error shows at all fields of that column. For only one field, put the name of the section and a slash in front, as in `lockFieldWhen`. | `"contoso_iban"` |
-| `format` | A ready-made format or your own pattern. See the notes below. | `"iban"` |
+| `format` | A ready-made format, your own pattern or a regex. See the notes below. | `"iban"` |
 | `message` (optional) | What the user reads at the field. Say what to fill in, with an example. Other languages follow, each with its language number in square brackets. | `"Use a code such as INV-2027 [1043] Gebruik een code zoals INV-2027"` |
 
 The bank account must be a valid IBAN.
@@ -298,15 +305,117 @@ The project code is P with 4 digits or Q with 6 digits, with a message in Englis
 "contoso_projectcode", "P#### or Q######", "Use a code such as P1234 [1043] Gebruik een code zoals P1234"
 ```
 
+The reference starts with A to F and has 3 or more digits, with a regex.
+
+```text
+"contoso_reference", "regex: [A-F][0-9]{3,}", "Use a reference such as A123"
+```
+
 - Ready-made formats that also find typing mistakes, with the check digits: `iban` and `nl-bsn`.
 - Ready-made formats that check how the text looks: `bic`, `vat`, `email`, `phone`, `url`, `digits`, `nl-postcode`, `nl-kvk`, `uk-postcode` and `us-zip`. They do not check that the address, number or company exists.
 - Pattern: `#` is a digit, `@` is a letter, `*` is a letter or digit, and every other sign is itself. Write ` or ` between two patterns. The whole text must fit.
+- Regex: only when a pattern is not enough. Start with `regex:`. The whole text must fit, so you do not need `^` and `$`. Write `[0-9]` and not `\d`, because the form designer removes a single backslash.
+- A regex can have signs, `[...]`, `(...)`, `|`, `?`, `*`, `+`, `{2,4}` and `.`. It cannot have `(?=...)`, `(?!...)` or `\1`, and at most two repeats inside each other. So it can never make the browser hang. It checks texts of up to 1,000 signs.
 - An empty column is fine. Must it have a value? Make the column required.
 - A wrong value that was already saved stays, and does not stop the user. The check starts when somebody changes it.
 - It never changes the text. An IBAN with and without spaces are both right.
 - Is the field in a closed section or on another tab? Then saving stops too, and the message at the top of the form names the field.
 - Use one rule per column. With two rules, the text must fit both.
 - It only checks on the form, not for an import, a flow or a user who edits a row in a grid.
+
+## requireYes
+
+The user can only save when a yes/no column is yes, such as an agreement.
+
+- **Event:** On Load
+- **Library:** `mdt_/formactions.js`
+- **Function:** `ModelDrivenToolkit.FormActions.requireYes`
+- **Pass execution context as first parameter:** yes
+- **Table column dependencies:** the columns in `field`
+
+| Parameter | What to fill in | Example |
+| --- | --- | --- |
+| `field` | The logical name of the yes/no column. The error shows at all fields of that column. For only one field, put the name of the section and a slash in front, as in `lockFieldWhen`. | `"contoso_agreed"` |
+| `message` (optional) | What the user reads at the field. Other languages follow, each with its language number in square brackets. | `"Agree to the terms first [1043] Ga eerst akkoord met de voorwaarden"` |
+
+The user must agree to the terms.
+
+```text
+"contoso_agreed"
+```
+
+The same, with a message in English and Dutch.
+
+```text
+"contoso_agreed", "Agree to the terms first [1043] Ga eerst akkoord met de voorwaarden"
+```
+
+- Power Apps sees No as an answer. So a yes/no column that you make required never stops the user.
+- The user sees the error when saving, and not before. The form goes to the field, also on another tab.
+- Is no field of the column visible, for example in a closed Accordion or on a hidden tab? Then it is not checked. Power Apps does the same with a required column.
+- It also stops an existing record that still has No. Use `allowDraftWhen` for a record that does not have to be complete yet.
+- Without a message, the user reads: This must be yes before you can save.
+
+## checkTotal
+
+The user can only save when some number columns together are the same as the total.
+
+- **Event:** On Load
+- **Library:** `mdt_/formactions.js`
+- **Function:** `ModelDrivenToolkit.FormActions.checkTotal`
+- **Pass execution context as first parameter:** yes
+- **Table column dependencies:** the columns in `field`
+
+| Parameter | What to fill in | Example |
+| --- | --- | --- |
+| `field` | The logical name of the number or currency column with the total. The error shows at all fields of that column. For only one field, put the name of the section and a slash in front, as in `lockFieldWhen`. | `"contoso_hours"` |
+| `parts` | The logical names of two or more number or currency columns, with a comma between them, in one pair of quotes. | `"contoso_monday, contoso_tuesday, contoso_wednesday"` |
+| `message` (optional) | What the user reads at the field. Use `{total}`, `{sum}` and `{difference}` for the numbers. Other languages follow, each with its language number in square brackets. | `"There is a difference of {difference} hours"` |
+
+The hours of the days must be the same as the contract hours.
+
+```text
+"contoso_hours", "contoso_monday, contoso_tuesday, contoso_wednesday"
+```
+
+The same, with a message in English and Dutch.
+
+```text
+"contoso_hours", "contoso_monday, contoso_tuesday, contoso_wednesday", "The days differ {difference} hours from the contract [1043] De dagen wijken {difference} uur af van het contract"
+```
+
+- An empty column counts as 0.
+- The user sees the error when saving, and not before. The form goes to the field, also on another tab. After that, the error follows every change.
+- Is no field of the column visible, for example in a closed Accordion or on a hidden tab? Then it is not checked. Power Apps does the same with a required column.
+- Do you only want to show the sum? Then make the total a [formula column](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/formula-columns). It is always right, so there is nothing to check.
+- Use `allowDraftWhen` for a record that does not have to be complete yet.
+
+## allowDraftWhen
+
+Lets the user save a record that is not complete yet, when a column has one of the values you list. Required columns, `requireYes` and `checkTotal` then do not stop the user.
+
+- **Event:** On Load
+- **Library:** `mdt_/formactions.js`
+- **Function:** `ModelDrivenToolkit.FormActions.allowDraftWhen`
+- **Pass execution context as first parameter:** yes
+- **Table column dependencies:** the columns in `column`
+
+| Parameter | What to fill in | Example |
+| --- | --- | --- |
+| `column` | The logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden. | `"contoso_phase"` |
+| `values` (one or more) | One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. | `"100000000 // Draft"` |
+
+A request in the phase Draft does not have to be complete.
+
+```text
+"contoso_phase", "100000000 // Draft"
+```
+
+- Required columns become recommended, with a blue sign. With another value they are required again.
+- `checkFormat` still works. A wrong IBAN is also wrong in a draft.
+- It changes the columns when the form opens, after saving and when the column of the rule changes. Does a business rule make a column required in between? Then that column is required, also in a draft.
+- A column that the system always needs, such as the owner, cannot be empty. Saving then gives an error of Dataverse.
+- Add the same rule only once per form. Put all values of a draft in one rule.
 
 ## setValue
 

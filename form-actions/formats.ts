@@ -1,4 +1,5 @@
 import { SettingError } from '../core/parameters';
+import { safeRegex } from './safe-regex';
 
 export interface Format {
   isValid: (value: string) => boolean;
@@ -129,14 +130,20 @@ function patternFormat(text: string): Format {
   };
 }
 
+const REGEX = /^regex:\s*/i;
+
 export function readFormat(text: string): Format {
+  if (REGEX.test(text)) {
+    const source = text.replace(REGEX, '');
+    return { isValid: safeRegex(source), message: 'This does not have the right format.' };
+  }
   const known = FORMATS.get(text.toLowerCase());
   if (known) {
     return known;
   }
   if (!/[#@*]/.test(text)) {
     throw new SettingError(
-      `the format "${text}" must be ${[...FORMATS.keys()].join(', ')}, or a pattern such as INV-####.`,
+      `the format "${text}" must be ${[...FORMATS.keys()].join(', ')}, a pattern such as INV-####, or regex: with an expression.`,
     );
   }
   return patternFormat(text);

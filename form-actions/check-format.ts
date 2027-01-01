@@ -1,17 +1,12 @@
 import { FormEvent } from '../core/form/form';
-import { ownLanguage, splitLanguages } from '../core/languages';
 import { SettingError, withoutNote } from '../core/parameters';
 import { columnOf } from './column';
 import { readFormat } from './formats';
 import { findFields } from './places';
 import { requireOnLoad, startRule } from './rule';
+import { messageFor, showError } from './save-check';
 
 const TEXT = new Set(['string', 'memo']);
-
-function messageIn(text: string, language: string): string {
-  const [main, ...others] = splitLanguages(text);
-  return (ownLanguage(others, language) ?? main).trim();
-}
 
 /**
  * Shows an error at a field and stops saving, as long as the text does not have the right format.
@@ -28,8 +23,7 @@ export function checkFormat(event: FormEvent, ...parameters: unknown[]): void {
       throw new SettingError(`the column "${column.getName()}" is not a text column.`);
     }
     const format = readFormat(formatText);
-    const language = String(event.getContext().userSettings.languageId);
-    const message = messageIn(ownMessage, language) || format.message;
+    const message = messageFor(event, ownMessage, format.message);
     const id = `mdt-format-${name}-${formatText}`;
     const isWrong = () => {
       const value = column.getValue();
@@ -37,14 +31,7 @@ export function checkFormat(event: FormEvent, ...parameters: unknown[]): void {
     };
     return {
       apply: () => {
-        const show = isWrong();
-        fields.forEach((field) => {
-          if (show) {
-            field.setNotification?.(message, id);
-          } else {
-            field.clearNotification?.(id);
-          }
-        });
+        showError(fields, id, isWrong() ? message : undefined);
       },
       follow: (run) => {
         column.addOnChange(run);

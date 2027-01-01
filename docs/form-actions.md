@@ -18,6 +18,9 @@ There are two kinds.
 | [`filterLookupBy`](../skills/model-driven-toolkit/references/form-actions.md#filterlookupby) | Offers only rows in a lookup with the same value as a column on the form |
 | [`filterLookupWhen`](../skills/model-driven-toolkit/references/form-actions.md#filterlookupwhen) | Offers only rows with some values in a lookup when a column has one of the values |
 | [`checkFormat`](../skills/model-driven-toolkit/references/form-actions.md#checkformat) | Shows an error and stops saving when a text does not have the right format, such as an IBAN |
+| [`requireYes`](../skills/model-driven-toolkit/references/form-actions.md#requireyes) | Stops saving until a yes/no column is yes |
+| [`checkTotal`](../skills/model-driven-toolkit/references/form-actions.md#checktotal) | Stops saving until some number columns together are the same as the total |
+| [`allowDraftWhen`](../skills/model-driven-toolkit/references/form-actions.md#allowdraftwhen) | Lets the user save a record that is not complete, when a column has one of the values |
 
 **Actions at one moment.** You choose the trigger: **On Change** of a column, **On Save**, or **On Load** for a new record.
 
@@ -49,6 +52,9 @@ For logic on the form:
 | Use several conditions together, or a formula | **Yes** | No, one condition per rule |
 | Show an error and stop saving, based on a comparison | **Yes** | No |
 | Check the format of a text, such as an IBAN or a project code | No | **Yes** |
+| Save only when a yes/no column is yes, or when numbers add up, with a message in the language of the user | Yes, but the error is already there while the user fills in the form | **Yes**, the error comes when saving |
+| Make all required columns optional for a draft | No, one action per column | **Yes** |
+| Follow the stage of the business process flow | No | **Yes** |
 | Show or hide a tab or a section | No | **Yes** |
 | Lock a whole section in one rule | No, one action per column | **Yes** |
 | Lock one field, when the same column is on the form more than once | No | **Yes** |
@@ -170,6 +176,14 @@ The user types an IBAN with a mistake. With `checkFormat`, the field shows an er
 "contoso_projectcode", "P#### or Q######"
 ```
 
+**A regex.** Only when a pattern is not enough. Start with `regex:`, and write `[0-9]` for a digit. The whole text must fit:
+
+```text
+"contoso_reference", "regex: [A-F][0-9]{3,}", "Use a reference such as A123"
+```
+
+The toolkit reads the regex itself, with the common signs only. So a mistake in the regex can never make the browser hang. The [reference](../skills/model-driven-toolkit/references/form-actions.md#checkformat) tells which signs you can use. An AI assistant can write one for you.
+
 **Your own message.** Without a third value, the user gets a message in English. Fill in your own text, with other languages at the end:
 
 ```text
@@ -182,6 +196,61 @@ The user types an IBAN with a mistake. With `checkFormat`, the field shows an er
 - A wrong value that was saved before does not stop the user. The check starts when somebody changes it.
 - Is it about an email address or a website? First look at the **Format** of the column in Dataverse. It also makes the value a link.
 - It checks how the value looks, not if the account or address exists. It also does not check an import, a flow or another app.
+
+## Check a record when the user saves
+
+These rules show an error at the field when the user saves, and not before. Put them on **On Load** of the form.
+
+**It must be yes.** Power Apps sees No as an answer, so a required yes/no column never stops the user. `requireYes` does:
+
+```text
+"contoso_agreed", "Agree to the terms first [1043] Ga eerst akkoord met de voorwaarden"
+```
+
+**Numbers must add up.** Fill in the column with the total, and the columns that must be the same together:
+
+```text
+"contoso_hours", "contoso_monday, contoso_tuesday, contoso_wednesday", "There is a difference of {difference} hours"
+```
+
+Do you only want to show the sum? Then use a [formula column](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/formula-columns).
+
+**Not complete yet.** With `allowDraftWhen`, the user can save a draft without the required columns. `requireYes` and `checkTotal` also wait. With another value, everything is required again:
+
+```text
+"contoso_phase", "100000000 // Draft"
+```
+
+![Errors at a yes/no column and at a total](images/form-actions-save-checks.png)
+
+- The form goes to the first error, also when the field is on another tab.
+- A column without a visible field is not checked. Otherwise the user could not solve the error. Power Apps does the same with a required column.
+- Autosave waits while something is wrong, and shows no error.
+- Moving to another stage of the process also saves the record, so these rules also check then.
+- They only work on the form. Must it always be right, also for an import or a flow? Then also check it on the server.
+
+## Use the stage of the process
+
+In every rule with a condition, you can write `process stage` in the place of the column. This example locks the amount in the stage Approve:
+
+```text
+"contoso_amount", "process stage", "6f1c2d3e-0000-4000-8000-000000000001 // Approve"
+```
+
+The value is the **ID** of the stage. A stage has no logical name, and its name is different in every language. So only the ID counts, and the name is a note.
+
+How to find the ID:
+
+1. Fill in the name of the stage first: `"contoso_amount", "process stage", "Approve"`. Use the language that you see in the app.
+2. Save, publish, and open a record where the process has started.
+3. A yellow message shows the ID, with the name as a note. Copy it to the event handler.
+
+![A yellow message with the ID of the stage](images/form-actions-stage-id.png)
+
+- The rule follows the process when the user moves to another stage, or back.
+- A record without a process is in no stage. The rule then works as if the column is empty.
+- The ID stays the same when you move the process to another environment with a solution.
+- Is there more than one process? Put the stages of all processes in the same rule.
 
 ## Lock one of several fields
 
@@ -304,5 +373,12 @@ Tested on 2027-01-01 for version 1.1.0, with a test package of the same code, in
 | A wrong value that was saved before | No error until somebody changes it |
 | The field is in a closed Accordion | The record does not save, and the message at the top names the field |
 | Refresh without saving | The error goes away |
+| A regex: a wrong text and a right text | An error at the field, and no error |
+| The name of a stage in place of the ID | A yellow message shows the ID to copy |
+| Move to the next stage, back, and again | The field of the rule locks, opens and locks |
+| Save with No in a yes/no column and a wrong total, from another tab | The record does not save, the form opens the tab and goes to the first error |
+| Choose the draft value while the errors show | The errors go away, and the record saves |
+| A draft with an empty required column | The record saves, and moves to the next stage |
+| The section with the yes/no column is hidden | It is not checked. Visible again, it is |
 
-Not tested yet for 1.1.0: the mobile app, and a message in a second language. Automated tests cover all formats and the choice of the language.
+Not tested yet for 1.1.0: the mobile app, autosave, and a message in a second language. Automated tests cover autosave, all formats, the signs of a regex and the choice of the language.
