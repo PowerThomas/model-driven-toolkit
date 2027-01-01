@@ -31,6 +31,10 @@
     "applicationinsights": {
       "@opentelemetry/core": "2.12.2",
       "@opentelemetry/sdk-trace-base": "2.12.2"
-    }
+    },
+    "pcf-scripts": {
+      "eslint": "10.17.0"
+    },
+    "@fluentui/react-virtualizer": "9.0.0-alpha.116"
   }
 }
