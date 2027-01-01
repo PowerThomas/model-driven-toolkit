@@ -1,0 +1,29 @@
+dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 0 16px;
+  margin: 0;
+}
+
+dd {
+  margin: 0;
+}
+
+.name,
+.value,
+.note {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name,
+.note {
+  color: #616161;
+}
+
+.value {
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 28px;
+}
