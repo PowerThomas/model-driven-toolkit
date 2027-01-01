@@ -5,13 +5,23 @@ export interface Format {
   isValid: (value: string) => boolean;
   /** What the user sees. A maker can replace it. */
   message: string;
+  /** The one way to save a right value, for a format that people write in more ways. */
+  tidy?: (value: string) => string;
 }
 
 const compact = (value: string) => value.replace(/[\s.-]/g, '').toUpperCase();
 
+const withoutSpaces = (value: string) => value.replace(/\s/g, '').toUpperCase();
+
+/** A postal code with one space before its last signs. */
+const spaceBefore = (count: number) => (value: string) => {
+  const code = withoutSpaces(value);
+  return `${code.slice(0, -count)} ${code.slice(-count)}`;
+};
+
 /** The check digits of ISO 13616: letters become numbers, and the rest after division by 97 is 1. */
 function isIban(value: string): boolean {
-  const iban = value.replace(/\s/g, '').toUpperCase();
+  const iban = withoutSpaces(value);
   if (!/^[A-Z]{2}\d{2}[A-Z\d]{11,30}$/.test(iban)) {
     return false;
   }
@@ -54,12 +64,20 @@ const isPhone = (value: string) =>
 const isUrl = (value: string) => /^https?:\/\/\S+$/i.test(value) && URL.canParse(value);
 
 const FORMATS = new Map<string, Format>([
-  ['iban', { isValid: isIban, message: 'This is not a valid IBAN. Check for typing mistakes.' }],
+  [
+    'iban',
+    {
+      isValid: isIban,
+      message: 'This is not a valid IBAN. Check for typing mistakes.',
+      tidy: withoutSpaces,
+    },
+  ],
   [
     'bic',
     {
-      isValid: (value) => /^[A-Z]{6}(?:[A-Z\d]{2}|[A-Z\d]{5})$/i.test(value),
+      isValid: (value) => /^[A-Z]{6}(?:[A-Z\d]{2}|[A-Z\d]{5})$/.test(withoutSpaces(value)),
       message: 'A BIC has 8 or 11 letters and digits, such as ABNANL2A.',
+      tidy: withoutSpaces,
     },
   ],
   [
@@ -67,6 +85,7 @@ const FORMATS = new Map<string, Format>([
     {
       isValid: (value) => /^[A-Z]{2}[A-Z\d+*]{2,12}$/.test(compact(value)),
       message: 'Start the VAT number with the letters of the country, such as NL123456789B01.',
+      tidy: compact,
     },
   ],
   ['email', { isValid: isEmail, message: 'Fill in one email address, such as kim@contoso.com.' }],
@@ -78,15 +97,24 @@ const FORMATS = new Map<string, Format>([
     {
       isValid: (value) => /^[1-9]\d{3} ?(?!S[ADS])[A-Z]{2}$/i.test(value),
       message: 'Fill in a Dutch postal code, such as 1234 AB.',
+      tidy: spaceBefore(2),
     },
   ],
   ['nl-kvk', { isValid: (value) => /^\d{8}$/.test(value), message: 'A KVK number has 8 digits.' }],
-  ['nl-bsn', { isValid: isBsn, message: 'This is not a valid citizen service number (BSN).' }],
+  [
+    'nl-bsn',
+    {
+      isValid: isBsn,
+      message: 'This is not a valid citizen service number (BSN).',
+      tidy: (value) => compact(value).padStart(9, '0'),
+    },
+  ],
   [
     'uk-postcode',
     {
       isValid: (value) => /^[A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2}$/i.test(value),
       message: 'Fill in a UK postcode, such as SW1A 1AA.',
+      tidy: spaceBefore(3),
     },
   ],
   [

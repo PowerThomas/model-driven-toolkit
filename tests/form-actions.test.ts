@@ -876,6 +876,38 @@ test('a wrong format gives an error at the field until it is right or empty', ()
   assert.deepEqual(page.notifications, []);
 });
 
+const tidied: [string, string, string][] = [
+  ['iban', 'nl91 abna 0417 1643 00', 'NL91ABNA0417164300'],
+  ['bic', 'abna nl 2a', 'ABNANL2A'],
+  ['vat', 'BE 0123.456.789', 'BE0123456789'],
+  ['nl-bsn', '111 222 333', '111222333'],
+  ['nl-bsn', '10000008', '010000008'],
+  ['nl-postcode', '1234ab', '1234 AB'],
+  ['uk-postcode', 'm11ae', 'M1 1AE'],
+  ['phone', '+31 20 123 4567', '+31 20 123 4567'],
+  ['iban', 'nl00 abna', 'nl00 abna'],
+];
+
+tidied.forEach(([format, typed, saved]) => {
+  test(`${typed} as ${format} is saved as ${saved}`, () => {
+    const text = column('string', 'old', undefined, [field('contoso_text', 'sec')], 'contoso_text');
+    const page = form({ contoso_text: text.fake });
+    actions.checkFormat(page.event, 'contoso_text', format);
+    text.change(typed);
+    assert.equal(text.fake.getValue(), saved);
+  });
+});
+
+test('a value that is already saved is not changed, also not after saving', () => {
+  const typed = 'nl91 abna 0417 1643 00';
+  const iban = column('string', typed, undefined, [field('contoso_iban', 'sec')], 'contoso_iban');
+  const page = form({ contoso_iban: iban.fake });
+  actions.checkFormat(page.event, 'contoso_iban', 'iban');
+  assert.equal(iban.fake.getValue(), typed);
+  iban.fake.fireOnChange();
+  assert.equal(iban.fake.getValue(), typed);
+});
+
 test('the message of the maker is in the language of the user', () => {
   errors.length = 0;
   const code = column('string', null, undefined, [field('contoso_code', 'sec')], 'contoso_code');

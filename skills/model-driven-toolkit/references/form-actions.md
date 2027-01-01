@@ -318,7 +318,9 @@ The reference starts with A to F and has 3 or more digits, with a regex.
 - A regex can have signs, `[...]`, `(...)`, `|`, `?`, `*`, `+`, `{2,4}` and `.`. It cannot have `(?=...)`, `(?!...)` or `\1`, and at most two repeats inside each other. So it can never make the browser hang. It checks texts of up to 1,000 signs.
 - An empty column is fine. Must it have a value? Make the column required.
 - A wrong value that was already saved stays, and does not stop the user. The check starts when somebody changes it.
-- It never changes the text. An IBAN with and without spaces are both right.
+- The user may type an IBAN with or without spaces. When it is right, the field changes it to one way of writing: capitals without spaces. So searching, comparing and finding duplicates work. `bic`, `vat`, `nl-bsn`, `nl-postcode` and `uk-postcode` do this too. All other formats, patterns and regexes never change the text.
+- A value that was already saved with spaces stays as it is, until somebody changes it.
+- For an IBAN, make the maximum length of the column 42. Then the longest one also fits with spaces while typing.
 - Is the field in a closed section or on another tab? Then saving stops too, and the message at the top of the form names the field.
 - Use one rule per column. With two rules, the text must fit both.
 - It only checks on the form, not for an import, a flow or a user who edits a row in a grid.

@@ -170,6 +170,19 @@ The user types an IBAN with a mistake. With `checkFormat`, the field shows an er
 | `nl-kvk` | 8 digits |
 | `nl-bsn` | A Dutch citizen service number with the right check digit |
 
+**One way of saving.** The user may type `nl91 abna 0417 1643 00`. When it is right, the field changes it to `NL91ABNA0417164300`, and that is saved. So every IBAN looks the same for searching, finding duplicates and payment files.
+
+| Format | Typed | Saved |
+| --- | --- | --- |
+| `iban` | `nl91 abna 0417 1643 00` | `NL91ABNA0417164300` |
+| `bic` | `abna nl 2a` | `ABNANL2A` |
+| `vat` | `BE 0123.456.789` | `BE0123456789` |
+| `nl-bsn` | `111 222 333` | `111222333` |
+| `nl-postcode` | `1234ab` | `1234 AB` |
+| `uk-postcode` | `sw1a1aa` | `SW1A 1AA` |
+
+Other formats, your own pattern and a regex never change the text. Values that were saved before stay as they are until somebody changes them. An import or a flow does not use the form, so it must deliver the right way of writing itself.
+
 **Your own pattern.** `#` is a digit, `@` is a letter, `*` is a letter or digit. Every other sign is itself. Write ` or ` between two patterns:
 
 ```text
@@ -373,6 +386,8 @@ Tested on 2027-01-01 for version 1.1.0, with a test package of the same code, in
 | A wrong value that was saved before | No error until somebody changes it |
 | The field is in a closed Accordion | The record does not save, and the message at the top names the field |
 | Refresh without saving | The error goes away |
+| Type an IBAN with spaces in small letters, and select **Save** at once | Saved in capitals without spaces |
+| Open a record with an IBAN that was saved with spaces | Nothing changes, and nothing has to be saved |
 | A regex: a wrong text and a right text | An error at the field, and no error |
 | The name of a stage in place of the ID | A yellow message shows the ID to copy |
 | Move to the next stage, back, and again | The field of the rule locks, opens and locks |

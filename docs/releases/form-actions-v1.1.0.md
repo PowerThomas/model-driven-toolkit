@@ -2,6 +2,7 @@ New: check what the user fills in, save drafts, and follow the stage of a proces
 
 - **`checkFormat`:** shows an error at the field and stops saving until the text is right.
 - **Ready-made formats:** `iban` and `nl-bsn` with their check digits, and `bic`, `vat`, `email`, `phone`, `url`, `digits`, `nl-postcode`, `nl-kvk`, `uk-postcode` and `us-zip`.
+- **One way of saving:** an IBAN typed with spaces is saved as `NL91ABNA0417164300`. `bic`, `vat`, `nl-bsn`, `nl-postcode` and `uk-postcode` also have one way of writing.
 - **Your own pattern:** `INV-####`, or `P#### or Q######`. `#` is a digit, `@` is a letter and `*` is a letter or digit.
 - **Regex:** `regex: [A-F][0-9]{3,}`, for when a pattern is not enough. A mistake in it can never make the browser hang.
 - **`requireYes`:** the user can only save when a yes/no column is yes.
