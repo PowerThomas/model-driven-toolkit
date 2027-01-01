@@ -49,6 +49,7 @@ You choose the names, the order and the colors of the options in the column itse
 ## Good to know
 
 - **Rules keep working.** Business rules, scripts and Form Actions see the same column. Locked and required work as usual.
+- **Only on the form.** A grid or subgrid that users edit in the row has its own fields.
 - **Hidden options.** An option that is hidden in the column only shows on records that already have it.
 - **Status and status reason.** Not supported. The form designer does not let you choose another control for these columns.
 - **Column security.** Users who may not read the column see `***`. Users who may read it but not change it see the buttons, but cannot select them.

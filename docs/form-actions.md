@@ -177,6 +177,7 @@ Everything after a space and `//` is a note. Notes are optional: `"100000001"` a
 - **Only on the form.** A grid or subgrid that users edit in the row does not use the rules of the form.
 - **It is not security.** A hidden tab or a locked field only works on this form. Use security roles or column security to protect data.
 - **Column security.** Does a rule fill in or empty a column that the user may not change? Then it skips that column and shows a yellow message, so the user can still save the record. Give the Update or Create permission in the column security profile, or fill in the column on the server. A rule that looks at a column the user may not read, works as if that column is empty.
+- **Only on the form.** A grid or subgrid that users edit in the row does not use the rules of the form.
 - **Required columns.** If a required column is only on a hidden tab or section, the user can save the record without it. The column stays empty.
 - **One rule per tab or section.** Two rules that show the same tab overrule each other. Two rules may lock the same field: it opens again when no rule locks it.
 - **Locked fields.** A rule can fill in a locked field, and the value is saved. A field that you made read-only in the form designer stays read-only. A deactivated record stays closed and is not changed.

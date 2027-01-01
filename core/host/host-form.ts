@@ -4,6 +4,9 @@ export interface HostColumn extends FormColumn {
   getName(): string;
   removeOnChange(handler: () => void): void;
   getRequiredLevel(): string;
+  /** Only a number column has one. */
+  getPrecision?(): number;
+  controls: { get(): HostItem[] };
 }
 
 export interface HostSection {
@@ -19,6 +22,8 @@ export interface HostSection {
 
 export interface HostItem {
   getName(): string;
+  /** In the language of the user. */
+  getLabel(): string;
   getControlType(): string;
   getVisible(): boolean;
   setVisible(isVisible: boolean): void;
