@@ -27,3 +27,9 @@ updates:
     ignore:
       - dependency-name: '*'
         update-types: ['version-update:semver-major']
+      # Power Apps gives the controls their Fluent version. Its manifest allows up to 9.46.2, so a newer
+      # version here would only hide that something is missing in the app.
+      - dependency-name: '@fluentui/react-components'
+      # The build tool of Microsoft, pcf-scripts, works with esbuild 0.25.
+      - dependency-name: 'esbuild'
+        update-types: ['version-update:semver-minor']
