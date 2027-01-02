@@ -1,3 +1,4 @@
+import { isDate } from '../core/day';
 import { SettingError } from '../core/parameters';
 import { EditableColumn, FormContext, NEW_RECORD } from '../core/form/form';
 
@@ -23,7 +24,7 @@ const changing = new Set<string>();
 
 function sameValue(left: unknown, right: unknown): boolean {
   const comparable = (value: unknown): unknown => {
-    if (value instanceof Date) {
+    if (isDate(value)) {
       return value.getTime();
     }
     if (Array.isArray(value)) {

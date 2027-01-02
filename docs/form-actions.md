@@ -28,6 +28,7 @@ There are two kinds.
 | --- | --- |
 | [`setValue`](../skills/model-driven-toolkit/references/form-actions.md#setvalue) | Fills in a column |
 | [`setValueWhen`](../skills/model-driven-toolkit/references/form-actions.md#setvaluewhen) | Fills in a column, only when another column has one of the values |
+| [`copyFromLookup`](../skills/model-driven-toolkit/references/form-actions.md#copyfromlookup) | Fills in a column with a value of the row that the user chose in a lookup |
 | [`clearValue`](../skills/model-driven-toolkit/references/form-actions.md#clearvalue) | Empties one or more columns |
 | [`clearValueWhen`](../skills/model-driven-toolkit/references/form-actions.md#clearvaluewhen) | Empties a column, only when another column has one of the values |
 
@@ -63,6 +64,8 @@ For logic on the form:
 | Do something only when the user changes a column | No, it also runs when the form opens | **Yes**, On Change |
 | Do something when the user saves | No | **Yes**, On Save |
 | Fill in today, now or the current user | No | **Yes** |
+| Fill in a date, such as 12 months after the start date | Only with a number of days | **Yes** |
+| Fill in a value of the row that the user chose in a lookup | No | **Yes** |
 
 A business rule has no trigger. It runs when the form opens and after a change, so you have to put every exception in the condition. Does your rule need more and more conditions to stop it from running? Then use a Form Action with the right event.
 
@@ -122,6 +125,39 @@ The example fills in the end date when the user chooses the phase Completed.
 Must it happen when the user saves? Add the same event handler to **On Save** of the form.
 
 Must it happen when a user starts a new record? Add it to **On Load** of the form. On Load does nothing on an existing record. Otherwise only opening a record would already change it.
+
+## Fill in a value of the chosen row
+
+The user chooses an employee, and the employee number is filled in. First decide what you need:
+
+| You want to | Use |
+| --- | --- |
+| Only show the value, always the newest one | A quick view form, or a [formula column](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/formula-columns) |
+| Keep the value of that moment, or let the user change it | `copyFromLookup` |
+
+Add the event handler to **On Change** of the lookup. Fill in the lookup, the column in the table of the lookup, and the column on the form to fill in:
+
+```text
+"contoso_employee", "contoso_number", "contoso_employeenumber"
+```
+
+- Both columns must have the same type. A choice must have the same numbers in both tables.
+- When the user empties the lookup, the column becomes empty too.
+- Is a new record opened from an employee? Then the lookup is already filled in. Add the same event handler to **On Load**.
+- The value comes from the server, so it is there a moment later. It does not work on **On Save**.
+
+## Calculate a date
+
+With `setValue`, a date can start at another date column of the form. This sets the end date of a contract of 12 months. Add it to **On Change** of the start date:
+
+```text
+"contoso_enddate", "contoso_startdate + 12 months - 1 day"
+```
+
+Use `days`, `weeks`, `months` and `years`. They also work with `today` and `now`. One month after 31 January is the last day of February.
+
+- An empty start date fills in nothing. Must the end date become empty too? Add `clearValueWhen` with `"contoso_enddate", "contoso_startdate", "empty"`.
+- The user can change the end date. Must it always be right? Then use a [formula column](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/formula-columns).
 
 ## Filter a choice or a lookup
 
@@ -242,6 +278,16 @@ Do you only want to show the sum? Then use a [formula column](https://learn.micr
 - Moving to another stage of the process also saves the record, so these rules also check then.
 - They only work on the form. Must it always be right, also for an import or a flow? Then also check it on the server.
 
+## Look at a column that is filled in or empty
+
+Every rule with a condition can also look if a column is filled in. This works for every type of column. This example shows a section when the user has chosen a contract:
+
+```text
+"sec_contract", "contoso_contract", "filled"
+```
+
+Use `"empty"` for the opposite. For a yes/no column, No is also an answer, so it is then filled in.
+
 ## Use the stage of the process
 
 In every rule with a condition, you can write `process stage` in the place of the column. This example locks the amount in the stage Approve:
@@ -281,7 +327,8 @@ A column can be on the form more than once, for example in two sections and in t
 - Put a comma between the values.
 - For a choice, enter its number. You find it in the properties of the choice.
 - For yes/no, use `"1 // Yes"` and `"0 // No"`.
-- For a date, use `"today"`, `"today + 14"`, `"now"` or a date such as `"2027-01-31"`.
+- For a date, use `"today"`, `"today + 14"`, `"now"`, a date such as `"2027-01-31"`, or another date column: `"contoso_startdate + 12 months"`.
+- For a column that is not a choice, use `"filled"` or `"empty"` in a condition.
 - For the current user, use `"me"`.
 
 The [list of values](../skills/model-driven-toolkit/references/form-actions.md#values) has every type of column.
@@ -394,6 +441,10 @@ Tested on 2027-01-01 for version 1.1.0, with a test package of the same code, in
 | Save with No in a yes/no column and a wrong total, from another tab | The record does not save, the form opens the tab and goes to the first error |
 | Choose the draft value while the errors show | The errors go away, and the record saves |
 | A draft with an empty required column | The record saves, and moves to the next stage |
+| Choose a person in a lookup, and empty it again | The email address is filled in, and becomes empty |
+| A tab that shows when that lookup is `filled` | Shows and hides |
+| An end date 12 months after the start date, less one day | Right for 1 January, 31 January and 29 February, and saved |
+| Empty the start date, with `clearValueWhen` and `empty` | The end date becomes empty |
 | The section with the yes/no column is hidden | It is not checked. Visible again, it is |
 
 Not tested yet for 1.1.0: the mobile app, autosave, and a message in a second language. Automated tests cover autosave, all formats, the signs of a regex and the choice of the language.

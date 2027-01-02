@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
 import * as actions from '../form-actions';
 import type {
   EditableColumn,
@@ -1027,6 +1028,235 @@ test('the user goes to the first error, and never gets stuck on a hidden field',
   assert.deepEqual(errors, [], 'a rule that hides the fields also takes the errors away');
   assert.equal(page.trySave(), true);
   hiddenPlaces.clear();
+});
+
+test('a condition can be filled in or empty, for every type of column', () => {
+  const lookup = column('lookup', null, undefined, [], 'contoso_account');
+  const type = column('optionset', null, TYPE_OPTIONS);
+  const agreed = column('boolean', false);
+  const page = form({
+    contoso_account: lookup.fake,
+    contoso_type: type.fake,
+    contoso_agreed: agreed.fake,
+  });
+  const isShown = (...values: string[]) => {
+    showTabWhen(page.event, 'tab_financial', ...values);
+    return page.visible.get('tab_financial');
+  };
+  assert.equal(isShown('contoso_account', 'filled'), false);
+  lookup.change([{ id: '1', entityType: 'account' }]);
+  assert.equal(page.visible.get('tab_financial'), true);
+  assert.equal(isShown('contoso_account', 'Empty // no account'), false);
+  lookup.change([]);
+  assert.equal(isShown('contoso_account', 'empty'), true);
+  assert.equal(isShown('contoso_agreed', 'filled'), true, 'no is an answer');
+  assert.equal(isShown('contoso_type', 'empty', '100000001 // Corporate'), true);
+  type.change(100000001);
+  assert.equal(page.visible.get('tab_financial'), true);
+  type.change(100000002);
+  assert.equal(page.visible.get('tab_financial'), false);
+  assert.deepEqual(page.notifications, []);
+  isShown('contoso_account', '1');
+  isShown('contoso_x', 'filled');
+  assert.match(page.notifications[0], /can only use "filled" or "empty"/);
+  assert.match(page.notifications[1], /"contoso_x" is not on this form/);
+});
+
+const dates: [string, Date | null, Date | null][] = [
+  ['contoso_start + 12 months - 1 day', new Date(2027, 0, 1), new Date(2027, 11, 31)],
+  ['contoso_start + 1 month', new Date(2027, 0, 31), new Date(2027, 1, 28)],
+  ['contoso_start - 1 year', new Date(2028, 1, 29), new Date(2027, 1, 28)],
+  ['contoso_start+2 weeks', new Date(2027, 2, 20, 9, 30), new Date(2027, 3, 3, 9, 30)],
+  ['contoso_start + 3', new Date(2027, 0, 30), new Date(2027, 1, 2)],
+  ['contoso_start', new Date(2027, 0, 30), new Date(2027, 0, 30)],
+  ['contoso_start + 1 day', null, null],
+];
+
+dates.forEach(([text, start, expected]) => {
+  test(`${text} from ${start?.toDateString() ?? 'an empty column'}`, () => {
+    const end = column('datetime', null, undefined, [], 'contoso_end');
+    const page = form({ contoso_start: column('datetime', start).fake, contoso_end: end.fake });
+    run(actions.setValue, page.save, 'contoso_end', text);
+    assert.deepEqual(end.fake.getValue(), expected);
+    assert.deepEqual(page.notifications, []);
+  });
+});
+
+/** The form is in another window than the script, so it has its own kind of Date. */
+const dateOfForm = (text: string) => runInNewContext(`new Date(${text})`) as Date;
+
+test('a date of the form counts as a date, and an equal date starts nothing', () => {
+  const start = column('datetime', dateOfForm('2027, 0, 1'), undefined, [], 'contoso_start');
+  const end = column('datetime', dateOfForm('2027, 11, 31'), undefined, [], 'contoso_end');
+  const page = form({ contoso_start: start.fake, contoso_end: end.fake });
+  let changes = 0;
+  end.fake.addOnChange(() => {
+    changes += 1;
+  });
+  run(actions.setValue, page.save, 'contoso_end', 'contoso_start + 12 months - 1 day');
+  assert.equal(changes, 0);
+  run(actions.setValue, page.save, 'contoso_end', 'contoso_start + 1 day');
+  assert.equal(Number(end.fake.getValue()), Number(new Date(2027, 0, 2)));
+  assert.equal(changes, 1);
+});
+
+test('a mistake in a date tells how to write it', () => {
+  const end = column('datetime', null, undefined, [], 'contoso_end');
+  const page = form({ contoso_end: end.fake, contoso_note: column('string', 'x').fake });
+  const wrong = ['tomorrow', 'today + 2 moons', 'contoso_note + 1 day', '+ 1 day'];
+  wrong.forEach((text) => {
+    run(actions.setValue, page.save, 'contoso_end', text);
+    assert.match(
+      page.notifications.splice(0).join(),
+      /such as "today \+ 14" or "contoso_startdate/,
+      text,
+    );
+  });
+  assert.equal(end.fake.getValue(), null);
+});
+
+/** A table "contact" with one row, and the answer of the server under control. */
+function withRow(type: string | null, row: () => unknown) {
+  const queries: string[] = [];
+  Object.defineProperty(globalThis, 'Xrm', {
+    value: {
+      Utility: {
+        getEntityMetadata: () =>
+          Promise.resolve({
+            Attributes: new Map(type === null ? [] : [['source', { AttributeTypeName: type }]]),
+          }),
+      },
+      WebApi: {
+        retrieveRecord: (table: string, id: string, query: string) => {
+          queries.push(`${table}(${id})${query}`);
+          return Promise.resolve().then(row);
+        },
+      },
+    },
+    configurable: true,
+  });
+  return queries;
+}
+
+const KIM = [{ id: '{K}', name: 'Kim', entityType: 'contact' }];
+
+/** Chooses Kim in the lookup, and gives the column that is filled in. */
+async function choose(target: ReturnType<typeof column>, formType = 2) {
+  const lookup = column(
+    'lookup',
+    null,
+    undefined,
+    [field('person', 'a', false, ['contact', 'account']), field('person', 'b', false, ['contact'])],
+    'person',
+  );
+  const page = form({ person: lookup.fake, target: target.fake }, formType);
+  lookup.fake.addOnChange(() => {
+    run(actions.copyFromLookup, page.changeOf(lookup.fake), 'person', 'contact.source', 'target');
+  });
+  lookup.change(KIM);
+  await settled();
+  return { page, lookup };
+}
+
+const row = (value: unknown) => () => ({ source: value });
+const copies: [string, string, unknown, unknown][] = [
+  ['string', 'string', 'E-12', 'E-12'],
+  ['decimal', 'money', 12.5, 12.5],
+  ['optionset', 'picklist', 100000001, 100000001],
+  ['multiselectoptionset', 'multiselectpicklist', '100000001,100000002', [100000001, 100000002]],
+  ['boolean', 'boolean', false, false],
+  ['datetime', 'datetime', '2027-01-31', new Date(2027, 0, 31)],
+  ['datetime', 'datetime', '2027-01-31T10:00:00Z', new Date('2027-01-31T10:00:00Z')],
+  ['string', 'string', null, null],
+];
+
+copies.forEach(([type, source, value, expected]) => {
+  test(`${String(value)} of a ${source} column is copied to ${type}`, async (context) => {
+    context.after(() => Reflect.deleteProperty(globalThis, 'Xrm'));
+    const queries = withRow(source, row(value));
+    const target = column(type, 'old', TYPE_OPTIONS, [], 'target');
+    const { page, lookup } = await choose(target);
+    assert.deepEqual(target.fake.getValue(), expected);
+    assert.deepEqual(page.notifications, []);
+    assert.deepEqual(queries, ['contact(K)?$select=source']);
+    lookup.change([{ id: '{A}', name: 'A', entityType: 'account' }]);
+    assert.equal(target.fake.getValue(), null, 'a row of another table has no such column');
+  });
+});
+
+test('a lookup is copied with its name and table', async (context) => {
+  context.after(() => Reflect.deleteProperty(globalThis, 'Xrm'));
+  const answer = {
+    _source_value: 'M',
+    '_source_value@OData.Community.Display.V1.FormattedValue': 'Manager',
+    '_source_value@Microsoft.Dynamics.CRM.lookuplogicalname': 'systemuser',
+  };
+  const queries = withRow('owner', () => answer);
+  const fields = (table: string) => [field('target', 'a', false, [table])];
+  const target = column('lookup', null, undefined, fields('systemuser'), 'target');
+  await choose(target);
+  assert.deepEqual(target.fake.getValue(), [
+    { id: 'M', name: 'Manager', entityType: 'systemuser' },
+  ]);
+  assert.deepEqual(queries, ['contact(K)?$select=_source_value']);
+  const { page } = await choose(column('lookup', null, undefined, fields('account'), 'target'));
+  assert.match(page.notifications.join(), /cannot have a row of the table "systemuser"/);
+});
+
+test('only the last choice counts, and opening a record changes nothing', async (context) => {
+  context.after(() => Reflect.deleteProperty(globalThis, 'Xrm'));
+  const queries = withRow('string', row('E-12'));
+  const target = column('string', 'Default', undefined, [], 'target');
+  const fields = [field('person', 'a', false, ['contact'])];
+  const lookup = column('lookup', KIM, undefined, fields, 'person');
+  const columns = { person: lookup.fake, target: target.fake };
+  const copy = (event: FormEvent) => {
+    run(actions.copyFromLookup, event, 'person', 'source', 'target');
+  };
+  copy(form(columns, 2).event);
+  assert.deepEqual(queries, [], 'an existing record');
+  copy(form(columns, 1).event);
+  lookup.change(null);
+  await settled();
+  assert.equal(target.fake.getValue(), 'Default', 'the user emptied the lookup while loading');
+  copy(form(columns, 1).event);
+  assert.equal(target.fake.getValue(), 'Default', 'a new record without a row');
+});
+
+const copyMistakes: [string, string | null, () => unknown, RegExp][] = [
+  ['no column', null, row('x'), /the table "contact" has no column "source"/],
+  ['another type', 'picklist', row(1), /"contact.source" is not a text column, but "target"/],
+  ['a long text', 'string', row('x'.repeat(11)), /The column allows 10 characters/],
+  [
+    'no permission',
+    'string',
+    () => {
+      throw new Error('Denied');
+    },
+    /could not be read.*"contact"\. Denied/,
+  ],
+];
+
+copyMistakes.forEach(([name, type, answer, message]) => {
+  test(`copyFromLookup tells what to change with ${name}`, async (context) => {
+    context.mock.method(console, 'error', () => undefined);
+    context.after(() => Reflect.deleteProperty(globalThis, 'Xrm'));
+    withRow(type, answer);
+    const target = column('string', 'old', undefined, [], 'target');
+    target.fake.getMaxLength = () => 10;
+    const { page } = await choose(target);
+    assert.match(page.notifications.join(), message);
+    assert.equal(target.fake.getValue(), 'old');
+  });
+});
+
+test('copyFromLookup needs a lookup, and not On Save', () => {
+  const person = column('lookup', null, undefined, [field('p', 'a', false, ['contact'])], 'person');
+  const page = form({ person: person.fake, note: column('string', '').fake });
+  run(actions.copyFromLookup, page.save, 'person', 'source', 'note');
+  run(actions.copyFromLookup, page.event, 'note', 'source', 'note');
+  assert.match(page.notifications[0], /On Change of the lookup/);
+  assert.match(page.notifications[1], /"note" is not a lookup column/);
 });
 
 /** Without the last sign, which is the place of the stage. */

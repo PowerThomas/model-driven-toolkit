@@ -15,13 +15,13 @@
         },
         {
           "name": "column",
-          "description": "The logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden.",
+          "description": "The logical name of a choice, choices, yes/no, status or status reason column. With `filled` or `empty` it can be any column. The column must be on the form. It may be hidden.",
           "kind": "column",
           "example": "contoso_type"
         },
         {
           "name": "values",
-          "description": "One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no.",
+          "description": "One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. Use `filled` or `empty` for any other column.",
           "kind": "choice",
           "repeat": true,
           "example": "100000001 // Corporate"
@@ -68,13 +68,13 @@
         },
         {
           "name": "column",
-          "description": "The logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden.",
+          "description": "The logical name of a choice, choices, yes/no, status or status reason column. With `filled` or `empty` it can be any column. The column must be on the form. It may be hidden.",
           "kind": "column",
           "example": "contoso_type"
         },
         {
           "name": "values",
-          "description": "One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no.",
+          "description": "One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. Use `filled` or `empty` for any other column.",
           "kind": "choice",
           "repeat": true,
           "example": "100000001 // Corporate"
@@ -108,13 +108,13 @@
         },
         {
           "name": "column",
-          "description": "The logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden.",
+          "description": "The logical name of a choice, choices, yes/no, status or status reason column. With `filled` or `empty` it can be any column. The column must be on the form. It may be hidden.",
           "kind": "column",
           "example": "contoso_type"
         },
         {
           "name": "values",
-          "description": "One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no.",
+          "description": "One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. Use `filled` or `empty` for any other column.",
           "kind": "choice",
           "repeat": true,
           "example": "100000001 // Corporate"
@@ -151,13 +151,13 @@
         },
         {
           "name": "column",
-          "description": "The logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden.",
+          "description": "The logical name of a choice, choices, yes/no, status or status reason column. With `filled` or `empty` it can be any column. The column must be on the form. It may be hidden.",
           "kind": "column",
           "example": "contoso_type"
         },
         {
           "name": "values",
-          "description": "One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no.",
+          "description": "One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. Use `filled` or `empty` for any other column.",
           "kind": "choice",
           "repeat": true,
           "example": "100000001 // Corporate"
@@ -201,13 +201,13 @@
         },
         {
           "name": "when",
-          "description": "The condition: the logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden.",
+          "description": "The condition: the logical name of a choice, choices, yes/no, status or status reason column. With `filled` or `empty` it can be any column. The column must be on the form. It may be hidden.",
           "kind": "column",
           "example": "contoso_type"
         },
         {
           "name": "values",
-          "description": "One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no.",
+          "description": "One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. Use `filled` or `empty` for any other column.",
           "kind": "choice",
           "repeat": true,
           "example": "100000001 // Corporate"
@@ -295,13 +295,13 @@
         },
         {
           "name": "when",
-          "description": "The condition: the logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden.",
+          "description": "The condition: the logical name of a choice, choices, yes/no, status or status reason column. With `filled` or `empty` it can be any column. The column must be on the form. It may be hidden.",
           "kind": "column",
           "example": "contoso_type"
         },
         {
           "name": "values",
-          "description": "One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no.",
+          "description": "One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. Use `filled` or `empty` for any other column.",
           "kind": "choice",
           "repeat": true,
           "example": "100000001 // Corporate"
@@ -499,13 +499,13 @@
       "parameters": [
         {
           "name": "column",
-          "description": "The logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden.",
+          "description": "The logical name of a choice, choices, yes/no, status or status reason column. With `filled` or `empty` it can be any column. The column must be on the form. It may be hidden.",
           "kind": "column",
           "example": "contoso_phase"
         },
         {
           "name": "values",
-          "description": "One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no.",
+          "description": "One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. Use `filled` or `empty` for any other column.",
           "kind": "choice",
           "repeat": true,
           "example": "100000000 // Draft"
@@ -582,13 +582,13 @@
         },
         {
           "name": "when",
-          "description": "The condition: the logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden.",
+          "description": "The condition: the logical name of a choice, choices, yes/no, status or status reason column. With `filled` or `empty` it can be any column. The column must be on the form. It may be hidden.",
           "kind": "column",
           "example": "contoso_type"
         },
         {
           "name": "values",
-          "description": "One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no.",
+          "description": "One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. Use `filled` or `empty` for any other column.",
           "kind": "choice",
           "repeat": true,
           "example": "100000001 // Corporate"
@@ -617,6 +617,48 @@
         "Other rules that follow the column also run. A column that is already being changed by a rule is skipped, so rules cannot keep starting each other.",
         "When column security does not let the user change the column, the action skips it and shows a message. The user can still save the record.",
         "A user who may not read the column of the condition, because of column security, gets the result of an empty column."
+      ]
+    },
+    {
+      "name": "copyFromLookup",
+      "summary": "Fills in a column with a value of the row that the user chose in a lookup, such as the number of an employee.",
+      "event": "On Change of the lookup, or On Load",
+      "parameters": [
+        {
+          "name": "lookup",
+          "description": "The logical name of the lookup column on the form.",
+          "kind": "column",
+          "example": "contoso_employee"
+        },
+        {
+          "name": "lookupColumn",
+          "description": "The logical name of a column **in the table of the lookup**. Does the lookup have more than one table? Then write the table in front: `contact.contoso_number`.",
+          "kind": "other",
+          "example": "contoso_number"
+        },
+        {
+          "name": "column",
+          "description": "The logical name of the column on the form to fill in. It may be hidden or read-only. It must have the same type.",
+          "kind": "column",
+          "example": "contoso_employeenumber"
+        }
+      ],
+      "examples": [
+        {
+          "sentence": "Fill in the employee number when the user chooses an employee.",
+          "event": "On Change of `contoso_employee`",
+          "parameters": ["contoso_employee", "contoso_number", "contoso_employeenumber"]
+        }
+      ],
+      "notes": [
+        "Only want to show the value? Then use a quick view form or a formula column. They always show the newest value. Use this function when the record must keep the value of that moment, or when the user may change it.",
+        "It replaces a value that is already there. When the user empties the lookup, or the value in the row is empty, the column becomes empty too.",
+        "For more columns, add more event handlers.",
+        "On Load, it only runs for a new record, for example when it was opened from an employee. An empty lookup then changes nothing.",
+        "It reads the row from the server, so the value comes a moment later. It does not work on On Save.",
+        "Text goes to text, number to number, and so on. A choice needs the same numbers in both tables, for example because they use the same global choice.",
+        "The user must be allowed to read the row. A column that column security hides counts as empty.",
+        "Other rules that follow the column also run."
       ]
     },
     {
@@ -659,13 +701,13 @@
         },
         {
           "name": "when",
-          "description": "The condition: the logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden.",
+          "description": "The condition: the logical name of a choice, choices, yes/no, status or status reason column. With `filled` or `empty` it can be any column. The column must be on the form. It may be hidden.",
           "kind": "column",
           "example": "contoso_type"
         },
         {
           "name": "values",
-          "description": "One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no.",
+          "description": "One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. Use `filled` or `empty` for any other column.",
           "kind": "choice",
           "repeat": true,
           "example": "100000001 // Corporate"
@@ -710,9 +752,19 @@
     ["Yes/no", "1 or 0", "1 // Yes"],
     ["Text", "The text", "Sent to the customer"],
     ["Number, currency", "A number with a point, without thousand separators", "1250.50"],
-    ["Date", "`today`, a number of days from today, or a fixed date", "today + 14 // two weeks"],
+    [
+      "Date",
+      "`today`, with a number of days, weeks, months or years, or a fixed date",
+      "today + 14 // two weeks"
+    ],
+    [
+      "Date, from another date column",
+      "The logical name of the column, and what to add or take off. An empty column fills in nothing",
+      "contoso_startdate + 12 months - 1 day"
+    ],
     ["Date and time", "The same, or `now`", "now"],
     ["Lookup to a user, owner", "Only `me`, the current user", "me"]
   ],
+  "filled": "In every function with a condition, you can write `filled` or `empty` in the place of the values: `\"sec_contract\", \"contoso_contract\", \"filled\"`. This works for every type of column, also for a lookup, a text or a date. For yes/no, No is also an answer, so that column is then filled. You can combine it with choices: `\"empty\", \"100000001 // Corporate\"`.",
   "stage": "In every function with a condition, you can write `process stage` in the place of the column. The values are then the IDs of stages in the business process flow, with the name as a note: `\"process stage\", \"6f1c2d3e-0000-4000-8000-000000000001 // Approve\"`. Only the ID counts, because the name differs per language. Do you not know the ID? Fill in the name, open a record, and copy the ID from the yellow message."
 }

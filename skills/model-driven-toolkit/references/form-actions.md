@@ -25,6 +25,7 @@
 | --- | --- |
 | `setValue` | Fills in a column, at the moment you choose. |
 | `setValueWhen` | Fills in a column at the moment you choose, but only when another column has one of the values you list. |
+| `copyFromLookup` | Fills in a column with a value of the row that the user chose in a lookup, such as the number of an employee. |
 | `clearValue` | Empties one or more columns, at the moment you choose. |
 | `clearValueWhen` | Empties a column at the moment you choose, but only when another column has one of the values you list. |
 
@@ -37,9 +38,14 @@
 | Yes/no | 1 or 0 | `"1 // Yes"` |
 | Text | The text | `"Sent to the customer"` |
 | Number, currency | A number with a point, without thousand separators | `"1250.50"` |
-| Date | `today`, a number of days from today, or a fixed date | `"today + 14 // two weeks"` |
+| Date | `today`, with a number of days, weeks, months or years, or a fixed date | `"today + 14 // two weeks"` |
+| Date, from another date column | The logical name of the column, and what to add or take off. An empty column fills in nothing | `"contoso_startdate + 12 months - 1 day"` |
 | Date and time | The same, or `now` | `"now"` |
 | Lookup to a user, owner | Only `me`, the current user | `"me"` |
+
+## A column that is filled in or empty as the condition
+
+In every function with a condition, you can write `filled` or `empty` in the place of the values: `"sec_contract", "contoso_contract", "filled"`. This works for every type of column, also for a lookup, a text or a date. For yes/no, No is also an answer, so that column is then filled. You can combine it with choices: `"empty", "100000001 // Corporate"`.
 
 ## A stage of the process as the condition
 
@@ -58,8 +64,8 @@ Shows a tab when a column has one of the values you list. Otherwise the tab is h
 | Parameter | What to fill in | Example |
 | --- | --- | --- |
 | `tab` | The name of the tab. This is **Name** in the properties of the tab, not the label. | `"tab_financial"` |
-| `column` | The logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden. | `"contoso_type"` |
-| `values` (one or more) | One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. | `"100000001 // Corporate"` |
+| `column` | The logical name of a choice, choices, yes/no, status or status reason column. With `filled` or `empty` it can be any column. The column must be on the form. It may be hidden. | `"contoso_type"` |
+| `values` (one or more) | One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. Use `filled` or `empty` for any other column. | `"100000001 // Corporate"` |
 
 Show the tab Financial when the type is Corporate.
 
@@ -99,8 +105,8 @@ Shows a section when a column has one of the values you list. Otherwise the sect
 | Parameter | What to fill in | Example |
 | --- | --- | --- |
 | `section` | The name of the section. This is **Name** in the properties of the section, not the label. | `"sec_delivery"` |
-| `column` | The logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden. | `"contoso_type"` |
-| `values` (one or more) | One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. | `"100000001 // Corporate"` |
+| `column` | The logical name of a choice, choices, yes/no, status or status reason column. With `filled` or `empty` it can be any column. The column must be on the form. It may be hidden. | `"contoso_type"` |
+| `values` (one or more) | One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. Use `filled` or `empty` for any other column. | `"100000001 // Corporate"` |
 
 Show the section Delivery when Needs delivery is yes.
 
@@ -128,8 +134,8 @@ Makes a field read-only when a column has one of the values you list. Otherwise 
 | Parameter | What to fill in | Example |
 | --- | --- | --- |
 | `field` | The logical name of the column to lock. This locks all fields of that column. Is the column on the form more than once? Put the name of the section and a slash in front to lock only that field: `sec_delivery/contoso_address`. Use `header/` for the field in the header. | `"contoso_address"` |
-| `column` | The logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden. | `"contoso_type"` |
-| `values` (one or more) | One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. | `"100000001 // Corporate"` |
+| `column` | The logical name of a choice, choices, yes/no, status or status reason column. With `filled` or `empty` it can be any column. The column must be on the form. It may be hidden. | `"contoso_type"` |
+| `values` (one or more) | One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. Use `filled` or `empty` for any other column. | `"100000001 // Corporate"` |
 
 Lock the address when the phase is Sent.
 
@@ -162,8 +168,8 @@ Makes every field of a section read-only when a column has one of the values you
 | Parameter | What to fill in | Example |
 | --- | --- | --- |
 | `section` | The name of the section, not the label. | `"sec_order"` |
-| `column` | The logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden. | `"contoso_type"` |
-| `values` (one or more) | One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. | `"100000001 // Corporate"` |
+| `column` | The logical name of a choice, choices, yes/no, status or status reason column. With `filled` or `empty` it can be any column. The column must be on the form. It may be hidden. | `"contoso_type"` |
+| `values` (one or more) | One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. Use `filled` or `empty` for any other column. | `"100000001 // Corporate"` |
 
 Lock the section Order when the phase is Approved or Rejected.
 
@@ -191,8 +197,8 @@ Offers only some options of a choice or choices column, when another column has 
 | --- | --- | --- |
 | `field` | The logical name of the choice or choices column. This filters all fields of that column. For only one field, put the name of the section and a slash in front, as in `lockFieldWhen`. | `"contoso_subtype"` |
 | `options` | The numbers of the options to offer, with a comma between them, in one pair of quotes. | `"100000000, 100000001 // Laptop, Phone"` |
-| `when` | The condition: the logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden. | `"contoso_type"` |
-| `values` (one or more) | One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. | `"100000001 // Corporate"` |
+| `when` | The condition: the logical name of a choice, choices, yes/no, status or status reason column. With `filled` or `empty` it can be any column. The column must be on the form. It may be hidden. | `"contoso_type"` |
+| `values` (one or more) | One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. Use `filled` or `empty` for any other column. | `"100000001 // Corporate"` |
 
 Offer only Laptop and Phone when the category is Hardware.
 
@@ -249,8 +255,8 @@ Offers only rows with some values in a lookup, when a column on the form has one
 | `field` | The logical name of the lookup column. This filters all fields of that column. For only one field, put the name of the section and a slash in front, as in `lockFieldWhen`. | `"contoso_contact"` |
 | `lookupColumn` | The logical name of a column **in the table of the lookup**. Does the lookup have more than one table? Then write the table in front: `contact.contoso_role`. The other tables are not filtered. | `"contoso_role"` |
 | `lookupValues` | One or more values of that column, with a comma between them, in one pair of quotes. Use the number of a choice, 1 or 0 for yes/no, or a text. `me` is the current user. | `"100000001, 100000002 // Lawyer, Notary"` |
-| `when` | The condition: the logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden. | `"contoso_type"` |
-| `values` (one or more) | One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. | `"100000001 // Corporate"` |
+| `when` | The condition: the logical name of a choice, choices, yes/no, status or status reason column. With `filled` or `empty` it can be any column. The column must be on the form. It may be hidden. | `"contoso_type"` |
+| `values` (one or more) | One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. Use `filled` or `empty` for any other column. | `"100000001 // Corporate"` |
 
 Offer only lawyers and notaries when the type is Contract.
 
@@ -404,8 +410,8 @@ Lets the user save a record that is not complete yet, when a column has one of t
 
 | Parameter | What to fill in | Example |
 | --- | --- | --- |
-| `column` | The logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden. | `"contoso_phase"` |
-| `values` (one or more) | One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. | `"100000000 // Draft"` |
+| `column` | The logical name of a choice, choices, yes/no, status or status reason column. With `filled` or `empty` it can be any column. The column must be on the form. It may be hidden. | `"contoso_phase"` |
+| `values` (one or more) | One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. Use `filled` or `empty` for any other column. | `"100000000 // Draft"` |
 
 A request in the phase Draft does not have to be complete.
 
@@ -466,8 +472,8 @@ Fills in a column at the moment you choose, but only when another column has one
 | --- | --- | --- |
 | `column` | The logical name of the column to fill in. It must be on the form. It may be hidden or read-only. | `"contoso_enddate"` |
 | `value` | The new value. See **Values** at the top of this page. | `"today"` |
-| `when` | The condition: the logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden. | `"contoso_type"` |
-| `values` (one or more) | One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. | `"100000001 // Corporate"` |
+| `when` | The condition: the logical name of a choice, choices, yes/no, status or status reason column. With `filled` or `empty` it can be any column. The column must be on the form. It may be hidden. | `"contoso_type"` |
+| `values` (one or more) | One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. Use `filled` or `empty` for any other column. | `"100000001 // Corporate"` |
 
 Fill in the end date when the user chooses the phase Completed. Event: On Change of `contoso_phase`.
 
@@ -486,6 +492,37 @@ Set the priority to High when the type becomes Complaint. Event: On Change of `c
 - Other rules that follow the column also run. A column that is already being changed by a rule is skipped, so rules cannot keep starting each other.
 - When column security does not let the user change the column, the action skips it and shows a message. The user can still save the record.
 - A user who may not read the column of the condition, because of column security, gets the result of an empty column.
+
+## copyFromLookup
+
+Fills in a column with a value of the row that the user chose in a lookup, such as the number of an employee.
+
+- **Event:** On Change of the lookup, or On Load
+- **Library:** `mdt_/formactions.js`
+- **Function:** `ModelDrivenToolkit.FormActions.copyFromLookup`
+- **Pass execution context as first parameter:** yes
+- **Table column dependencies:** the columns in `lookup` and `column`
+
+| Parameter | What to fill in | Example |
+| --- | --- | --- |
+| `lookup` | The logical name of the lookup column on the form. | `"contoso_employee"` |
+| `lookupColumn` | The logical name of a column **in the table of the lookup**. Does the lookup have more than one table? Then write the table in front: `contact.contoso_number`. | `"contoso_number"` |
+| `column` | The logical name of the column on the form to fill in. It may be hidden or read-only. It must have the same type. | `"contoso_employeenumber"` |
+
+Fill in the employee number when the user chooses an employee. Event: On Change of `contoso_employee`.
+
+```text
+"contoso_employee", "contoso_number", "contoso_employeenumber"
+```
+
+- Only want to show the value? Then use a quick view form or a formula column. They always show the newest value. Use this function when the record must keep the value of that moment, or when the user may change it.
+- It replaces a value that is already there. When the user empties the lookup, or the value in the row is empty, the column becomes empty too.
+- For more columns, add more event handlers.
+- On Load, it only runs for a new record, for example when it was opened from an employee. An empty lookup then changes nothing.
+- It reads the row from the server, so the value comes a moment later. It does not work on On Save.
+- Text goes to text, number to number, and so on. A choice needs the same numbers in both tables, for example because they use the same global choice.
+- The user must be allowed to read the row. A column that column security hides counts as empty.
+- Other rules that follow the column also run.
 
 ## clearValue
 
@@ -525,8 +562,8 @@ Empties a column at the moment you choose, but only when another column has one 
 | Parameter | What to fill in | Example |
 | --- | --- | --- |
 | `column` | The logical name of the column to empty. It must be on the form. It may be hidden or read-only. | `"contoso_deliverydate"` |
-| `when` | The condition: the logical name of a choice, choices, yes/no, status or status reason column. The column must be on the form. It may be hidden. | `"contoso_type"` |
-| `values` (one or more) | One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. | `"100000001 // Corporate"` |
+| `when` | The condition: the logical name of a choice, choices, yes/no, status or status reason column. With `filled` or `empty` it can be any column. The column must be on the form. It may be hidden. | `"contoso_type"` |
+| `values` (one or more) | One or more values. Enter the number of the choice. For yes/no, use 1 for yes and 0 for no. Use `filled` or `empty` for any other column. | `"100000001 // Corporate"` |
 
 Empty the delivery date when the user sets Needs delivery to no. Event: On Change of `contoso_needsdelivery`.
 

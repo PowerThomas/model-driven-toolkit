@@ -1,4 +1,4 @@
-New: check what the user fills in, save drafts, and follow the stage of a process. Your existing rules stay the same.
+New: check what the user fills in, save drafts, follow the stage of a process, and fill in values from a chosen row. Your existing rules stay the same.
 
 - **`checkFormat`:** shows an error at the field and stops saving until the text is right.
 - **Ready-made formats:** `iban` and `nl-bsn` with their check digits, and `bic`, `vat`, `email`, `phone`, `url`, `digits`, `nl-postcode`, `nl-kvk`, `uk-postcode` and `us-zip`.
@@ -8,6 +8,9 @@ New: check what the user fills in, save drafts, and follow the stage of a proces
 - **`requireYes`:** the user can only save when a yes/no column is yes.
 - **`checkTotal`:** the user can only save when some number columns together are the same as the total.
 - **`allowDraftWhen`:** a draft does not have to be complete. Required columns, `requireYes` and `checkTotal` wait until the record is no draft anymore.
+- **`copyFromLookup`:** fills in a column with a value of the row that the user chose in a lookup, such as the number of an employee.
+- **Dates from another column:** `contoso_startdate + 12 months - 1 day`.
+- **`filled` and `empty`:** every rule with a condition can also look if a column is filled in. This works for every type of column.
 - **`process stage`:** every rule with a condition can also follow the stage of the business process flow.
 - **Your own message:** in more than one language if you want.
 

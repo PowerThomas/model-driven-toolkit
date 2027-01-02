@@ -1,11 +1,15 @@
-import { dayFor } from '../core/day';
 import { choiceNumbers } from '../core/form/choice-column';
 import { EditableColumn, FormEvent } from '../core/form/form';
 import { SettingError } from '../core/parameters';
+import { dateFor } from './date';
 
 type Reader = (column: EditableColumn, text: string, event: FormEvent) => unknown;
 
-function withinRange(column: EditableColumn, value: number): number {
+/** A number that the column can hold. */
+export function fittingNumber(column: EditableColumn, value: number): number {
+  if (column.getAttributeType() === 'integer' && !Number.isInteger(value)) {
+    throw new SettingError(`"${String(value)}" must be a whole number.`);
+  }
   const min = column.getMin?.() ?? value;
   const max = column.getMax?.() ?? value;
   if (value < min || value > max) {
@@ -21,13 +25,11 @@ function numberValue(column: EditableColumn, text: string): number {
   if (Number.isNaN(value)) {
     throw new SettingError(`"${text}" must be a number, for example "1250.50".`);
   }
-  if (column.getAttributeType() === 'integer' && !Number.isInteger(value)) {
-    throw new SettingError(`"${text}" must be a whole number.`);
-  }
-  return withinRange(column, value);
+  return fittingNumber(column, value);
 }
 
-function textValue(column: EditableColumn, text: string): string {
+/** A text that the column can hold. */
+export function fittingText(column: EditableColumn, text: string): string {
   const max = column.getMaxLength?.() ?? text.length;
   if (text.length > max) {
     throw new SettingError(`the text is too long. The column allows ${String(max)} characters.`);
@@ -35,18 +37,7 @@ function textValue(column: EditableColumn, text: string): string {
   return text;
 }
 
-function dateValue(_column: EditableColumn, text: string): Date {
-  if (text === 'now') {
-    return new Date();
-  }
-  const date = dayFor(text);
-  if (!date) {
-    throw new SettingError(
-      `"${text}" must be "today", "today + 7", "now" or a date such as "2027-01-31".`,
-    );
-  }
-  return date;
-}
+const dateValue: Reader = (_column, text, event) => dateFor(event.getFormContext(), text);
 
 function userValue(column: EditableColumn, text: string, event: FormEvent): unknown {
   const tables = column.controls.get().flatMap((field) => field.getEntityTypes?.() ?? []);
@@ -68,8 +59,8 @@ const READERS = new Map<string, Reader>([
   ['boolean', (column, text, event) => oneChoice(column, text, event) === 1],
   ['optionset', oneChoice],
   ['multiselectoptionset', (column, text) => [...choiceNumbers(column, text.split(/\s*,\s*/))]],
-  ['string', textValue],
-  ['memo', textValue],
+  ['string', fittingText],
+  ['memo', fittingText],
   ['integer', numberValue],
   ['decimal', numberValue],
   ['double', numberValue],
@@ -78,7 +69,7 @@ const READERS = new Map<string, Reader>([
   ['lookup', userValue],
 ]);
 
-/** Reads the value from the settings, in the type of the column. */
+/** Reads the value from the settings, in the type of the column. Undefined when there is no value. */
 export function valueFor(
   column: EditableColumn,
   text: string | undefined,

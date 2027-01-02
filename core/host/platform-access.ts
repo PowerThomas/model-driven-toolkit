@@ -21,8 +21,8 @@ import { NotificationArea, PaneCollection, Platform } from './platform';
  *   checks the table first.
  * - Closing a dialog, side panes, progress and app notifications: Client API, because no PCF
  *   equivalent exists.
- * - Form Actions get the form from their event. Only the check of a column in another table is
- *   here. Record Picker uses it too.
+ * - Form Actions get the form from their event. Only the check of a column in another table, which
+ *   Record Picker uses too, and the value in a row that the user chose are here.
  * - Form Blocks are web resources. They reach the form through the page around them, which is the
  *   route that Microsoft documents for this and keeps: parent.Xrm.Page.
  */
@@ -191,6 +191,29 @@ export async function recordName(table: string, id: string): Promise<string | un
   } catch {
     return undefined;
   }
+}
+
+export interface RowValue {
+  value: unknown;
+  /** Only for a lookup column: the name and the table of the other row. */
+  name: unknown;
+  table: unknown;
+}
+
+/** One value of a row. It fails when the user may not read the row. */
+export async function rowValue(table: string, id: string, column: string): Promise<RowValue> {
+  const { WebApi } = clientApi();
+  if (!WebApi) {
+    throw new Error('The app does not give access to the data.');
+  }
+  const values = new Map(
+    Object.entries(await WebApi.retrieveRecord(table, id, `?$select=${column}`)),
+  );
+  return {
+    value: values.get(column) ?? null,
+    name: values.get(`${column}@OData.Community.Display.V1.FormattedValue`),
+    table: values.get(`${column}@Microsoft.Dynamics.CRM.lookuplogicalname`),
+  };
 }
 
 export const currentUser = (): string | undefined =>
