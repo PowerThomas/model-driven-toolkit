@@ -5,6 +5,8 @@ const COLUMN_TYPES = new Set(['optionset', 'multiselectoptionset', 'boolean']);
 
 const quote = (text: string) => `"${text}"`;
 
+export const hasChoices = (column: FormColumn) => COLUMN_TYPES.has(column.getAttributeType());
+
 export function choiceColumn<TColumn extends FormColumn>(
   form: { getAttribute(name: string): TColumn | null },
   name: string | undefined,
@@ -19,7 +21,7 @@ export function choiceColumn<TColumn extends FormColumn>(
       `the column ${quote(name)} is not on this form. Check the logical name, or add the column. It may be hidden.`,
     );
   }
-  if (!COLUMN_TYPES.has(column.getAttributeType())) {
+  if (!hasChoices(column)) {
     throw new SettingError(
       `the column ${quote(name)} is not a choice, choices, yes/no or status column.`,
     );

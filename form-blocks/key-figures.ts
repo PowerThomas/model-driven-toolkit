@@ -1,6 +1,7 @@
 import { HostForm } from '../core/host/host-form';
 import { SettingError } from '../core/parameters';
-import { languages, ownLanguage, split } from './block-text';
+import { ownLanguage } from '../core/languages';
+import { languages, split } from './block-text';
 import { findColumn, labelOf, valueText } from './column-text';
 
 export interface FigureSettings {

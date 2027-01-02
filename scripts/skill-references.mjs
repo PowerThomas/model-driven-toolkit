@@ -34,7 +34,7 @@ function actionSection(catalog, action) {
     ...table(
       ['Parameter', 'What to fill in', 'Example'],
       action.parameters.map((parameter) => [
-        `${code(parameter.name)}${parameter.repeat ? ' (one or more)' : ''}`,
+        `${code(parameter.name)}${parameter.repeat ? ' (one or more)' : ''}${parameter.optional ? ' (optional)' : ''}`,
         parameter.description,
         code(`"${parameter.example}"`),
       ]),
@@ -147,6 +147,14 @@ export function formActionsReference(catalog) {
       ['Column', 'What to fill in', 'Example'],
       catalog.values.map(([column, text, example]) => [column, text, code(`"${example}"`)]),
     ),
+    '',
+    '## A column that is filled in or empty as the condition',
+    '',
+    catalog.filled,
+    '',
+    '## A stage of the process as the condition',
+    '',
+    catalog.stage,
     ...catalog.actions.flatMap((action) => ['', ...actionSection(catalog, action)]),
   ].join('\n')}\n`;
 }

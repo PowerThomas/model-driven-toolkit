@@ -13,6 +13,13 @@ function clearable(form: FormContext, name: string | undefined): EditableColumn 
   return column;
 }
 
+/** A date that starts at an empty column has no value. Then the column stays as it is. */
+function fillIn(form: FormContext, column: EditableColumn, value: unknown): void {
+  if (value !== undefined) {
+    changeValues(form, [column], value);
+  }
+}
+
 /** Fills in a column, at the moment of the event handler. */
 export function setValue(event: FormEvent, ...parameters: unknown[]): void {
   const [columnName, text] = parameters.map(withoutNote);
@@ -23,7 +30,7 @@ export function setValue(event: FormEvent, ...parameters: unknown[]): void {
     const column = columnOf(form, columnName, 'first');
     const value = valueFor(column, text, event);
     return () => {
-      changeValues(form, [column], value);
+      fillIn(form, column, value);
     };
   });
 }
@@ -37,7 +44,7 @@ export function setValueWhen(event: FormEvent, ...parameters: unknown[]): void {
     const { isMet } = condition(form, conditionName, values, 'third');
     return () => {
       if (isMet()) {
-        changeValues(form, [column], value);
+        fillIn(form, column, value);
       }
     };
   });

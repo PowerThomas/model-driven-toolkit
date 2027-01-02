@@ -1,3 +1,4 @@
+import { ownLanguage, splitLanguages } from '../core/languages';
 import { SettingError } from '../core/parameters';
 import { cleanLines } from './text';
 
@@ -44,12 +45,6 @@ export const namesIn = (value: string): string[] =>
     .map((name) => name.trim())
     .filter((name) => name !== '');
 
-/** The text in the language of the user, when there is one. */
-export function ownLanguage(others: string[], language: string): string | undefined {
-  const own = others.findIndex((part, index) => index % 2 === 0 && part === language);
-  return own < 0 ? undefined : others[own + 1];
-}
-
 /** Uses the text in the language of the user, or else the first text. */
 function blockText(parts: string[], others: string[], language: string): BlockText {
   const untilSaved = parts[parts.length - 1] === UNTIL_SAVED;
@@ -63,7 +58,7 @@ function blockText(parts: string[], others: string[], language: string): BlockTe
 }
 
 /** Other languages follow the first text: "Save first [1043] Sla eerst op". */
-export const languages = (data: string) => cleanLines(data).split(/\[(\d{4,5})\](?!\()/);
+export const languages = (data: string) => splitLanguages(cleanLines(data));
 
 /** Reads "info | Title | Body | until saved". */
 export function readMessageBar(data: string, language: string): MessageBarText {

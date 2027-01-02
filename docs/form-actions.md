@@ -17,6 +17,10 @@ There are two kinds.
 | [`filterOptionsWhen`](../skills/model-driven-toolkit/references/form-actions.md#filteroptionswhen) | Offers only some options of a choice when another column has one of the values |
 | [`filterLookupBy`](../skills/model-driven-toolkit/references/form-actions.md#filterlookupby) | Offers only rows in a lookup with the same value as a column on the form |
 | [`filterLookupWhen`](../skills/model-driven-toolkit/references/form-actions.md#filterlookupwhen) | Offers only rows with some values in a lookup when a column has one of the values |
+| [`checkFormat`](../skills/model-driven-toolkit/references/form-actions.md#checkformat) | Shows an error and stops saving when a text does not have the right format, such as an IBAN |
+| [`requireYes`](../skills/model-driven-toolkit/references/form-actions.md#requireyes) | Stops saving until a yes/no column is yes |
+| [`checkTotal`](../skills/model-driven-toolkit/references/form-actions.md#checktotal) | Stops saving until some number columns together are the same as the total |
+| [`allowDraftWhen`](../skills/model-driven-toolkit/references/form-actions.md#allowdraftwhen) | Lets the user save a record that is not complete, when a column has one of the values |
 
 **Actions at one moment.** You choose the trigger: **On Change** of a column, **On Save**, or **On Load** for a new record.
 
@@ -24,6 +28,7 @@ There are two kinds.
 | --- | --- |
 | [`setValue`](../skills/model-driven-toolkit/references/form-actions.md#setvalue) | Fills in a column |
 | [`setValueWhen`](../skills/model-driven-toolkit/references/form-actions.md#setvaluewhen) | Fills in a column, only when another column has one of the values |
+| [`copyFromLookup`](../skills/model-driven-toolkit/references/form-actions.md#copyfromlookup) | Fills in a column with a value of the row that the user chose in a lookup |
 | [`clearValue`](../skills/model-driven-toolkit/references/form-actions.md#clearvalue) | Empties one or more columns |
 | [`clearValueWhen`](../skills/model-driven-toolkit/references/form-actions.md#clearvaluewhen) | Empties a column, only when another column has one of the values |
 
@@ -46,7 +51,11 @@ For logic on the form:
 | --- | --- | --- |
 | Show, hide or lock a column, or make it required, based on its current values | **Yes** | Not needed, and there is no Form Action to make a column required |
 | Use several conditions together, or a formula | **Yes** | No, one condition per rule |
-| Show an error and stop saving | **Yes** | No |
+| Show an error and stop saving, based on a comparison | **Yes** | No |
+| Check the format of a text, such as an IBAN or a project code | No | **Yes** |
+| Save only when a yes/no column is yes, or when numbers add up, with a message in the language of the user | Yes, but the error is already there while the user fills in the form | **Yes**, the error comes when saving |
+| Make all required columns optional for a draft | No, one action per column | **Yes** |
+| Follow the stage of the business process flow | No | **Yes** |
 | Show or hide a tab or a section | No | **Yes** |
 | Lock a whole section in one rule | No, one action per column | **Yes** |
 | Lock one field, when the same column is on the form more than once | No | **Yes** |
@@ -55,6 +64,8 @@ For logic on the form:
 | Do something only when the user changes a column | No, it also runs when the form opens | **Yes**, On Change |
 | Do something when the user saves | No | **Yes**, On Save |
 | Fill in today, now or the current user | No | **Yes** |
+| Fill in a date, such as 12 months after the start date | Only with a number of days | **Yes** |
+| Fill in a value of the row that the user chose in a lookup | No | **Yes** |
 
 A business rule has no trigger. It runs when the form opens and after a change, so you have to put every exception in the condition. Does your rule need more and more conditions to stop it from running? Then use a Form Action with the right event.
 
@@ -115,6 +126,39 @@ Must it happen when the user saves? Add the same event handler to **On Save** of
 
 Must it happen when a user starts a new record? Add it to **On Load** of the form. On Load does nothing on an existing record. Otherwise only opening a record would already change it.
 
+## Fill in a value of the chosen row
+
+The user chooses an employee, and the employee number is filled in. First decide what you need:
+
+| You want to | Use |
+| --- | --- |
+| Only show the value, always the newest one | A quick view form, or a [formula column](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/formula-columns) |
+| Keep the value of that moment, or let the user change it | `copyFromLookup` |
+
+Add the event handler to **On Change** of the lookup. Fill in the lookup, the column in the table of the lookup, and the column on the form to fill in:
+
+```text
+"contoso_employee", "contoso_number", "contoso_employeenumber"
+```
+
+- Both columns must have the same type. A choice must have the same numbers in both tables.
+- When the user empties the lookup, the column becomes empty too.
+- Is a new record opened from an employee? Then the lookup is already filled in. Add the same event handler to **On Load**.
+- The value comes from the server, so it is there a moment later. It does not work on **On Save**.
+
+## Calculate a date
+
+With `setValue`, a date can start at another date column of the form. This sets the end date of a contract of 12 months. Add it to **On Change** of the start date:
+
+```text
+"contoso_enddate", "contoso_startdate + 12 months - 1 day"
+```
+
+Use `days`, `weeks`, `months` and `years`. They also work with `today` and `now`. One month after 31 January is the last day of February.
+
+- An empty start date fills in nothing. Must the end date become empty too? Add `clearValueWhen` with `"contoso_enddate", "contoso_startdate", "empty"`.
+- The user can change the end date. Must it always be right? Then use a [formula column](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/formula-columns).
+
 ## Filter a choice or a lookup
 
 First look at what the form designer can do. In the [properties of a lookup](https://learn.microsoft.com/en-us/power-apps/maker/model-driven-apps/form-designer-add-configure-lookup) you choose the view, and you can filter by a related row, such as contacts of the chosen account. Use a Form Action for the rest. All of these go on **On Load** of the form.
@@ -139,6 +183,134 @@ First look at what the form designer can do. In the [properties of a lookup](htt
 
 A filter never changes a value. A choice that does not fit anymore stays visible, so the user sees what is saved. Must the field become empty when the user chooses another category? Add `clearValue` to **On Change** of the category.
 
+## Check the format of a text
+
+The user types an IBAN with a mistake. With `checkFormat`, the field shows an error and the record does not save until it is right. Put it on **On Load** of the form. It follows changes by itself.
+
+**A ready-made format.** Fill in the column and the format:
+
+```text
+"contoso_iban", "iban"
+```
+
+| Format | Accepts |
+| --- | --- |
+| `iban` | An IBAN with the right check digits, with or without spaces |
+| `bic` | 8 or 11 letters and digits |
+| `vat` | The letters of a country and 2 to 12 letters or digits |
+| `email` | One email address |
+| `phone` | 7 to 15 digits, with `+`, spaces, brackets, points or dashes |
+| `url` | An address that starts with `http://` or `https://` |
+| `digits` | Only digits |
+| `nl-postcode`, `uk-postcode`, `us-zip` | A postal code of that country |
+| `nl-kvk` | 8 digits |
+| `nl-bsn` | A Dutch citizen service number with the right check digit |
+
+**One way of saving.** The user may type `nl91 abna 0417 1643 00`. When it is right, the field changes it to `NL91ABNA0417164300`, and that is saved. So every IBAN looks the same for searching, finding duplicates and payment files.
+
+| Format | Typed | Saved |
+| --- | --- | --- |
+| `iban` | `nl91 abna 0417 1643 00` | `NL91ABNA0417164300` |
+| `bic` | `abna nl 2a` | `ABNANL2A` |
+| `vat` | `BE 0123.456.789` | `BE0123456789` |
+| `nl-bsn` | `111 222 333` | `111222333` |
+| `nl-postcode` | `1234ab` | `1234 AB` |
+| `uk-postcode` | `sw1a1aa` | `SW1A 1AA` |
+
+Other formats, your own pattern and a regex never change the text. Values that were saved before stay as they are until somebody changes them. An import or a flow does not use the form, so it must deliver the right way of writing itself.
+
+**Your own pattern.** `#` is a digit, `@` is a letter, `*` is a letter or digit. Every other sign is itself. Write ` or ` between two patterns:
+
+```text
+"contoso_projectcode", "P#### or Q######"
+```
+
+**A regex.** Only when a pattern is not enough. Start with `regex:`, and write `[0-9]` for a digit. The whole text must fit:
+
+```text
+"contoso_reference", "regex: [A-F][0-9]{3,}", "Use a reference such as A123"
+```
+
+The toolkit reads the regex itself, with the common signs only. So a mistake in the regex can never make the browser hang. The [reference](../skills/model-driven-toolkit/references/form-actions.md#checkformat) tells which signs you can use. An AI assistant can write one for you.
+
+**Your own message.** Without a third value, the user gets a message in English. Fill in your own text, with other languages at the end:
+
+```text
+"contoso_projectcode", "P####", "Use a code such as P1234 [1043] Gebruik een code zoals P1234"
+```
+
+![An error below a field with a wrong IBAN](images/form-actions-check-format.png)
+
+- An empty field is fine. Make the column required when it must have a value.
+- A wrong value that was saved before does not stop the user. The check starts when somebody changes it.
+- Is it about an email address or a website? First look at the **Format** of the column in Dataverse. It also makes the value a link.
+- It checks how the value looks, not if the account or address exists. It also does not check an import, a flow or another app.
+
+## Check a record when the user saves
+
+These rules show an error at the field when the user saves, and not before. Put them on **On Load** of the form.
+
+**It must be yes.** Power Apps sees No as an answer, so a required yes/no column never stops the user. `requireYes` does:
+
+```text
+"contoso_agreed", "Agree to the terms first [1043] Ga eerst akkoord met de voorwaarden"
+```
+
+**Numbers must add up.** Fill in the column with the total, and the columns that must be the same together:
+
+```text
+"contoso_hours", "contoso_monday, contoso_tuesday, contoso_wednesday", "There is a difference of {difference} hours"
+```
+
+Do you only want to show the sum? Then use a [formula column](https://learn.microsoft.com/en-us/power-apps/maker/data-platform/formula-columns).
+
+**Not complete yet.** With `allowDraftWhen`, the user can save a draft without the required columns. `requireYes` and `checkTotal` also wait. With another value, everything is required again:
+
+```text
+"contoso_phase", "100000000 // Draft"
+```
+
+![Errors at a yes/no column and at a total](images/form-actions-save-checks.png)
+
+- The form goes to the first error, also when the field is on another tab.
+- A column without a visible field is not checked. Otherwise the user could not solve the error. Power Apps does the same with a required column.
+- Autosave waits while something is wrong, and shows no error.
+- Moving to another stage of the process also saves the record, so these rules also check then.
+- They only work on the form. Must it always be right, also for an import or a flow? Then also check it on the server.
+
+## Look at a column that is filled in or empty
+
+Every rule with a condition can also look if a column is filled in. This works for every type of column. This example shows a section when the user has chosen a contract:
+
+```text
+"sec_contract", "contoso_contract", "filled"
+```
+
+Use `"empty"` for the opposite. For a yes/no column, No is also an answer, so it is then filled in.
+
+## Use the stage of the process
+
+In every rule with a condition, you can write `process stage` in the place of the column. This example locks the amount in the stage Approve:
+
+```text
+"contoso_amount", "process stage", "6f1c2d3e-0000-4000-8000-000000000001 // Approve"
+```
+
+The value is the **ID** of the stage. A stage has no logical name, and its name is different in every language. So only the ID counts, and the name is a note.
+
+How to find the ID:
+
+1. Fill in the name of the stage first: `"contoso_amount", "process stage", "Approve"`. Use the language that you see in the app.
+2. Save, publish, and open a record where the process has started.
+3. A yellow message shows the ID, with the name as a note. Copy it to the event handler.
+
+![A yellow message with the ID of the stage](images/form-actions-stage-id.png)
+
+- The rule follows the process when the user moves to another stage, or back.
+- A record without a process is in no stage. The rule then works as if the column is empty.
+- The ID stays the same when you move the process to another environment with a solution.
+- Is there more than one process? Put the stages of all processes in the same rule.
+
 ## Lock one of several fields
 
 A column can be on the form more than once, for example in two sections and in the header. The value is always the same everywhere, but you can lock one of the fields:
@@ -155,7 +327,8 @@ A column can be on the form more than once, for example in two sections and in t
 - Put a comma between the values.
 - For a choice, enter its number. You find it in the properties of the choice.
 - For yes/no, use `"1 // Yes"` and `"0 // No"`.
-- For a date, use `"today"`, `"today + 14"`, `"now"` or a date such as `"2027-01-31"`.
+- For a date, use `"today"`, `"today + 14"`, `"now"`, a date such as `"2027-01-31"`, or another date column: `"contoso_startdate + 12 months"`.
+- For a column that is not a choice, use `"filled"` or `"empty"` in a condition.
 - For the current user, use `"me"`.
 
 The [list of values](../skills/model-driven-toolkit/references/form-actions.md#values) has every type of column.
@@ -177,7 +350,6 @@ Everything after a space and `//` is a note. Notes are optional: `"100000001"` a
 - **Only on the form.** A grid or subgrid that users edit in the row does not use the rules of the form.
 - **It is not security.** A hidden tab or a locked field only works on this form. Use security roles or column security to protect data.
 - **Column security.** Does a rule fill in or empty a column that the user may not change? Then it skips that column and shows a yellow message, so the user can still save the record. Give the Update or Create permission in the column security profile, or fill in the column on the server. A rule that looks at a column the user may not read, works as if that column is empty.
-- **Only on the form.** A grid or subgrid that users edit in the row does not use the rules of the form.
 - **Required columns.** If a required column is only on a hidden tab or section, the user can save the record without it. The column stays empty.
 - **One rule per tab or section.** Two rules that show the same tab overrule each other. Two rules may lock the same field: it opens again when no rule locks it.
 - **Locked fields.** A rule can fill in a locked field, and the value is saved. A field that you made read-only in the form designer stays read-only. A deactivated record stays closed and is not changed.
@@ -251,3 +423,28 @@ Tested on 2026-12-29 for version 0.3.0:
 The other types of columns and the messages for mistakes are covered by automated tests.
 
 Tested on 2026-12-30 for version 1.0.0, with a test package of the same code imported over 0.3.1: two existing forms work as before, with rules for a tab, a section, locked fields and filters. The new message of `showTabWhen` on another event is covered by an automated test.
+
+Tested on 2027-01-01 for version 1.1.0, with a test package of the same code, in a published app on a computer:
+
+| Test | Result |
+| --- | --- |
+| A wrong IBAN and a code that does not fit the pattern | An error at the field, and the record does not save |
+| The right value, an empty value and the saved value again | The error goes away, and the record saves |
+| A wrong value that was saved before | No error until somebody changes it |
+| The field is in a closed Accordion | The record does not save, and the message at the top names the field |
+| Refresh without saving | The error goes away |
+| Type an IBAN with spaces in small letters, and select **Save** at once | Saved in capitals without spaces |
+| Open a record with an IBAN that was saved with spaces | Nothing changes, and nothing has to be saved |
+| A regex: a wrong text and a right text | An error at the field, and no error |
+| The name of a stage in place of the ID | A yellow message shows the ID to copy |
+| Move to the next stage, back, and again | The field of the rule locks, opens and locks |
+| Save with No in a yes/no column and a wrong total, from another tab | The record does not save, the form opens the tab and goes to the first error |
+| Choose the draft value while the errors show | The errors go away, and the record saves |
+| A draft with an empty required column | The record saves, and moves to the next stage |
+| Choose a person in a lookup, and empty it again | The email address is filled in, and becomes empty |
+| A tab that shows when that lookup is `filled` | Shows and hides |
+| An end date 12 months after the start date, less one day | Right for 1 January, 31 January and 29 February, and saved |
+| Empty the start date, with `clearValueWhen` and `empty` | The end date becomes empty |
+| The section with the yes/no column is hidden | It is not checked. Visible again, it is |
+
+Not tested yet for 1.1.0: the mobile app, autosave, and a message in a second language. Automated tests cover autosave, all formats, the signs of a regex and the choice of the language.

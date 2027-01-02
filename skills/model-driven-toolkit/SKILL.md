@@ -74,13 +74,23 @@ The toolkit has nothing for the server. Say so, and explain which of these fits.
 A business rule has no trigger: it runs when the form opens and after a change. A Form Action runs at the event that the maker chooses.
 
 - **Business rule:** make a column required, show an error and stop saving, use several conditions or a formula, or show and lock a few separate columns based on their current values.
-- **Form Action:** show a tab or section, lock a whole section, lock one of several fields of the same column, use a choices column, offer fewer options or rows, do something only on change or on save, or fill in today, now or the current user.
+- **Form Action:** check a format, check when saving, allow drafts, follow the stage of a process, show a tab or section, lock a whole section, lock one of several fields of the same column, use a choices column, offer fewer options or rows, do something only on change or on save, or fill in today, now or the current user.
 - Does a business rule need extra conditions only to stop it from running at the wrong moment, or does it become long? Use Form Actions, one event handler for each step.
 - Is there already a business rule for the same column, tab or section? Change that one, or replace it. Do not let both change the same thing.
 
 ## Form Actions
 
 Read [references/form-actions.md](references/form-actions.md) for the functions and their parameters.
+
+For the format of a text, use `checkFormat` with a ready-made format first, then a pattern, and only then `regex:`. Add a message with an example in the languages of the users. Do not write a script for this. In a regex, write `[0-9]` and not `\d`, and use only the signs in the reference.
+
+For a column that must be yes, use `requireYes`. For numbers that must add up, use `checkTotal`, or a formula column when the maker only wants to show the sum. Does the maker want to save a record that is not complete? Add `allowDraftWhen` for the value that means draft.
+
+For a condition on a column that is not a choice, use `filled` or `empty`.
+
+To fill in a value of the row that the user chose in a lookup, first ask if the maker only wants to show it. Then a quick view form or a formula column is better. Must the record keep the value, or may the user change it? Use `copyFromLookup` on **On Change** of the lookup. Look up the column in the table of the lookup, and check that both columns have the same type.
+
+For a condition on the stage of a business process flow, write `process stage` in the place of the column. The value is the **ID** of the stage, never the name, with the name as a note. Look up the ID in the table `processstage` (`processstageid`, with `stagename`, filtered on the process). Can you not do that? Fill in the name, and let the maker copy the ID from the yellow message. Is there more than one process for the table? Ask which stages count.
 
 Form Actions have their own solution, `ModelDrivenToolkitFormActions`. Check that the web resource `mdt_/formactions.js` is in the environment. If it is not, stop and say that the maker has to import `ModelDrivenToolkitFormActions_managed.zip` from the [releases page](https://github.com/PowerThomas/model-driven-toolkit/releases) first.
 
@@ -96,8 +106,8 @@ Look these up. Do not guess them.
 
 ### Write the rule
 
-- `showTabWhen`, `showSectionWhen`, `lockFieldWhen`, `lockSectionWhen`, `filterOptionsWhen`, `filterLookupBy` and `filterLookupWhen` are rules. One rule is one event handler on **On Load** of the form. Do not add a handler to the column: the rule follows its changes.
-- `setValue`, `setValueWhen`, `clearValue` and `clearValueWhen` are actions. Put one on the event that must start it: **On Change** of a column, **On Save**, or **On Load**. On Load only runs for a new record.
+- `showTabWhen`, `showSectionWhen`, `lockFieldWhen`, `lockSectionWhen`, `filterOptionsWhen`, `filterLookupBy`, `filterLookupWhen`, `checkFormat`, `requireYes`, `checkTotal` and `allowDraftWhen` are rules. One rule is one event handler on **On Load** of the form. Do not add a handler to the column: the rule follows its changes.
+- `setValue`, `setValueWhen`, `copyFromLookup`, `clearValue` and `clearValueWhen` are actions. Put one on the event that must start it: **On Change** of a column, **On Save**, or **On Load**. On Load only runs for a new record.
 - Before you filter a lookup, look at its properties in the form designer: a view with a filter, or filter by related rows. Use those when they are enough.
 - For a lookup filter, look up the column in the **table of the lookup**, with its type and its numbers. A wrong name or value gives a yellow message on the form.
 - A filter never changes a value. Must the field become empty after another choice? Add `clearValue` to On Change of that column, and tell the maker.
