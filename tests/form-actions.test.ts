@@ -1,8 +1,17 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
 import * as actions from '../form-actions';
-import type { EditableColumn, FormContext, FormEvent, FormField } from '../core/form/form';
+import type {
+  EditableColumn,
+  FormContext,
+  FormEvent,
+  FormField,
+  FormProcess,
+} from '../core/form/form';
+import { safeRegex } from '../form-actions/safe-regex';
+import { readFormat } from '../form-actions/formats';
 import { withoutNote } from '../core/parameters';
 
 const TYPE_OPTIONS = [
@@ -11,6 +20,16 @@ const TYPE_OPTIONS = [
   { text: 'Corporate', value: 100000001 },
   { text: 'Government', value: 100000002 },
 ];
+
+/** The errors at the fields of the last test. */
+const errors: string[] = [];
+
+/** The fields that got the focus in the last test. */
+const focused: string[] = [];
+
+/** Sections that are hidden and tabs that are open, for the fields of the last test. */
+const hiddenPlaces = new Set<string>();
+const openTabs = new Set<string>();
 
 type Handler = (event: FormEvent) => void;
 
@@ -22,7 +41,26 @@ function field(name: string, place: string, disabled = false, tables?: string[])
     setDisabled: (value) => {
       isDisabled = value;
     },
-    getParent: () => ({ getName: () => place }),
+    getVisible: () => true,
+    setFocus: () => {
+      focused.push(`${place}/${name}`);
+    },
+    getParent: () => ({
+      getName: () => place,
+      getVisible: () => !hiddenPlaces.has(place),
+      getParent: () => ({
+        getVisible: () => !hiddenPlaces.has(`tab_${place}`),
+        getDisplayState: () => (openTabs.has(`tab_${place}`) ? 'expanded' : 'collapsed'),
+      }),
+    }),
+    setNotification: (message) => {
+      errors.push(`${name}: ${message}`);
+      return true;
+    },
+    clearNotification: () => {
+      errors.length = 0;
+      return true;
+    },
     getAttribute: () => null,
     ...(tables && { getEntityTypes: () => tables }),
   };
@@ -37,11 +75,14 @@ function column(
   name = '',
 ) {
   const handlers: Handler[] = [];
+  const saved = value;
+  let level = 'none';
   const event = { getEventSource: () => fake } as unknown as FormEvent;
   const fake: EditableColumn = {
     getName: () => name,
     getAttributeType: () => type,
     getUserPrivilege: () => ({ canRead: true, canUpdate: true, canCreate: true }),
+    getIsDirty: () => value !== saved,
     getValue: () => value,
     setValue: (next) => {
       value = next;
@@ -53,6 +94,10 @@ function column(
     },
     addOnChange: (handler) => {
       handlers.push(handler);
+    },
+    getRequiredLevel: () => level,
+    setRequiredLevel: (next) => {
+      level = next;
     },
     controls: { get: () => fields },
     ...(options && { getOptions: () => options }),
@@ -73,6 +118,7 @@ function form(
   columns: Record<string, EditableColumn>,
   formType = 2,
   sections: Record<string, FormField[]> = {},
+  process?: FormProcess,
 ) {
   const known = new Map(Object.entries(columns));
   const visible = new Map<string, boolean>([
@@ -82,10 +128,20 @@ function form(
   const visibleSections = new Map<string, boolean>();
   const notifications: string[] = [];
   const onLoad: (() => void)[] = [];
+  const onSave: Parameters<FormContext['data']['entity']['addOnSave']>[0][] = [];
   const context: FormContext = {
-    getAttribute: (name) => known.get(name) ?? null,
+    getAttribute: ((name?: string) =>
+      name === undefined
+        ? [...known.values()]
+        : (known.get(name) ?? null)) as FormContext['getAttribute'],
     data: {
-      entity: { getEntityName: () => 'contoso_order' },
+      entity: {
+        getEntityName: () => 'contoso_order',
+        addOnSave: (handler) => {
+          onSave.push(handler);
+        },
+      },
+      ...(process && { process }),
       addOnLoad: (handler) => {
         onLoad.push(handler);
       },
@@ -124,7 +180,7 @@ function form(
       getFormContext: () => context,
       getEventSource: () => source,
       getEventArgs: () => args,
-      getContext: () => ({ userSettings: { userId: '{ABC}', userName: 'Kim' } }),
+      getContext: () => ({ userSettings: { userId: '{ABC}', userName: 'Kim', languageId: 1043 } }),
     }) as FormEvent;
   return {
     event: on({}, LOAD),
@@ -134,6 +190,22 @@ function form(
     visibleSections,
     notifications,
     onLoad,
+    /** Whether the form saves. */
+    trySave: (mode = 1) => {
+      let isSaved = true;
+      onSave.forEach((handler) => {
+        handler({
+          getEventArgs: () => ({
+            getSaveMode: () => mode,
+            preventDefault: () => {
+              isSaved = false;
+            },
+            isDefaultPrevented: () => !isSaved,
+          }),
+        });
+      });
+      return isSaved;
+    },
   };
 }
 
@@ -747,4 +819,612 @@ test('the catalog describes exactly the functions that exist', () => {
     catalog.actions.map((action) => action.name).sort(),
     Object.keys(actions).sort(),
   );
+});
+
+const formats: [string, string[], string[]][] = [
+  [
+    'iban',
+    ['NL91ABNA0417164300', 'nl91 abna 0417 1643 00', 'DE89370400440532013000'],
+    ['NL91ABNA0417164301', 'NL91ABNA041716430', 'ABNA0417164300', 'NL91-ABNA-0417-1643-00'],
+  ],
+  ['bic', ['ABNANL2A', 'DEUTDEFF500'], ['ABNANL2', 'ABNANL2A5']],
+  ['vat', ['NL123456789B01', 'BE 0123.456.789', 'DE123456789'], ['123456789', 'N1']],
+  [
+    'email',
+    ['kim@contoso.com', 'k.im+x@mail.contoso.co.uk'],
+    ['kim@contoso', 'kim', 'a@b.nl;c@d.nl'],
+  ],
+  ['phone', ['+31 20 123 4567', '(020) 123-4567', '0201234567'], ['12345', 'call Kim', '+']],
+  ['nl-postcode', ['1234 AB', '1234ab'], ['0234 AB', '1234 SS', '1234  AB', '1234']],
+  ['nl-kvk', ['12345678'], ['1234567', '1234567a']],
+  ['nl-bsn', ['111222333', '123456782'], ['123456789', '000000000', '12']],
+  ['INV-####', ['INV-2027'], ['INV-202', 'inv-2027', 'INV-20271', 'INV-20a7']],
+  ['@@.#', ['aB.1'], ['a1.1', 'aBx1']],
+  ['P#### or Q#', ['P1234', 'Q1'], ['P1', 'Q1234', 'P1234 or Q1']],
+  ['A-**', ['A-1b'], ['A-1', 'A-1-', 'B-12']],
+  ['url', ['https://contoso.com/a?b=1'], ['contoso.com', 'ftp://contoso.com', 'https://a b']],
+  ['regex: [PQ][0-9]{4,6}', ['P1234'], ['P123', 'xP1234', 'P12345678']],
+  ['digits', ['0042'], ['4.2', '-1']],
+  ['uk-postcode', ['SW1A 1AA', 'm11ae'], ['SW1A', '12345']],
+  ['us-zip', ['98052', '98052-6399'], ['9805', '98052-']],
+];
+
+formats.forEach(([name, right, wrong]) => {
+  test(`the format ${name}`, () => {
+    const { isValid } = readFormat(name);
+    right.forEach((value) => {
+      assert.equal(isValid(value), true, value);
+    });
+    wrong.forEach((value) => {
+      assert.equal(isValid(value), false, value);
+    });
+  });
+});
+
+test('a wrong format gives an error at the field until it is right or empty', () => {
+  errors.length = 0;
+  const iban = column('string', 'old', undefined, [field('contoso_iban', 'sec')], 'contoso_iban');
+  const page = form({ contoso_iban: iban.fake });
+  actions.checkFormat(page.event, 'contoso_iban // IBAN', 'IBAN');
+  assert.deepEqual(errors, [], 'a saved value does not stop the user');
+  iban.change('NL00');
+  assert.match(errors.join(), /^contoso_iban: This is not a valid IBAN/);
+  iban.change(null);
+  assert.deepEqual(errors, []);
+  iban.change('NL00');
+  iban.change('NL91 ABNA 0417 1643 00');
+  assert.deepEqual(errors, []);
+  assert.deepEqual(page.notifications, []);
+});
+
+const tidied: [string, string, string][] = [
+  ['iban', 'nl91 abna 0417 1643 00', 'NL91ABNA0417164300'],
+  ['bic', 'abna nl 2a', 'ABNANL2A'],
+  ['vat', 'BE 0123.456.789', 'BE0123456789'],
+  ['nl-bsn', '111 222 333', '111222333'],
+  ['nl-bsn', '10000008', '010000008'],
+  ['nl-postcode', '1234ab', '1234 AB'],
+  ['uk-postcode', 'm11ae', 'M1 1AE'],
+  ['phone', '+31 20 123 4567', '+31 20 123 4567'],
+  ['iban', 'nl00 abna', 'nl00 abna'],
+];
+
+tidied.forEach(([format, typed, saved]) => {
+  test(`${typed} as ${format} is saved as ${saved}`, () => {
+    const text = column('string', 'old', undefined, [field('contoso_text', 'sec')], 'contoso_text');
+    const page = form({ contoso_text: text.fake });
+    actions.checkFormat(page.event, 'contoso_text', format);
+    text.change(typed);
+    assert.equal(text.fake.getValue(), saved);
+  });
+});
+
+test('a value that is already saved is not changed, also not after saving', () => {
+  const typed = 'nl91 abna 0417 1643 00';
+  const iban = column('string', typed, undefined, [field('contoso_iban', 'sec')], 'contoso_iban');
+  const page = form({ contoso_iban: iban.fake });
+  actions.checkFormat(page.event, 'contoso_iban', 'iban');
+  assert.equal(iban.fake.getValue(), typed);
+  iban.fake.fireOnChange();
+  assert.equal(iban.fake.getValue(), typed);
+});
+
+test('the message of the maker is in the language of the user', () => {
+  errors.length = 0;
+  const code = column('string', null, undefined, [field('contoso_code', 'sec')], 'contoso_code');
+  const page = form({ contoso_code: code.fake });
+  actions.checkFormat(page.event, 'contoso_code', 'P-##', 'Use P-12 [1043] Gebruik P-12 // note');
+  code.change('12');
+  assert.deepEqual(errors, ['contoso_code: Gebruik P-12']);
+  assert.equal(readFormat('P-##').message, 'Use the format P-##. # is a digit.');
+  assert.match(readFormat('@#*').message, /# is a digit, @ is a letter, \* is a letter or digit/);
+});
+
+const formatMistakes: [string, unknown[], RegExp][] = [
+  ['no format', ['contoso_code'], /the format "" must be iban, bic/],
+  ['an unknown format', ['contoso_code', 'ibn'], /"ibn" must be .* a pattern such as INV-####/],
+  ['a choice', ['contoso_type', 'iban'], /"contoso_type" is not a text column/],
+  ['an unknown column', ['contoso_x', 'iban'], /"contoso_x" is not on this form/],
+];
+
+formatMistakes.forEach(([name, parameters, message]) => {
+  test(`checkFormat tells what to change with ${name}`, () => {
+    const code = column('string', '', undefined, [field('contoso_code', 'sec')], 'contoso_code');
+    const type = column('optionset', null, TYPE_OPTIONS, [], 'contoso_type');
+    const page = form({ contoso_code: code.fake, contoso_type: type.fake });
+    actions.checkFormat(page.event, ...parameters);
+    assert.match(page.notifications.join(), message);
+  });
+});
+
+const AUTO_SAVE = 70;
+
+test('requireYes stops saving and shows the error only then', () => {
+  errors.length = 0;
+  const agreed = column(
+    'boolean',
+    false,
+    undefined,
+    [field('contoso_agreed', 's')],
+    'contoso_agreed',
+  );
+  const page = form({ contoso_agreed: agreed.fake });
+  actions.requireYes(page.event, 'contoso_agreed', 'Agree first [1043] Ga akkoord');
+  assert.deepEqual(errors, []);
+  assert.equal(page.trySave(AUTO_SAVE), false);
+  assert.deepEqual(errors, [], 'saving by itself shows nothing');
+  assert.equal(page.trySave(), false);
+  assert.deepEqual(errors, ['contoso_agreed: Ga akkoord']);
+  agreed.change(true);
+  assert.deepEqual(errors, []);
+  assert.equal(page.trySave(), true);
+});
+
+test('checkTotal compares the parts with the total', () => {
+  errors.length = 0;
+  const total = column('decimal', 0.3, undefined, [field('contoso_total', 's')], 'contoso_total');
+  const first = column('decimal', 0.1);
+  const second = column('decimal', null);
+  const page = form({ contoso_total: total.fake, a: first.fake, b: second.fake });
+  actions.checkTotal(page.event, 'contoso_total', 'a, b', '{sum} / {total}: {difference}');
+  assert.equal(page.trySave(), false);
+  assert.deepEqual(errors, ['contoso_total: 0.1 / 0.3: 0.2']);
+  second.change(0.2);
+  assert.deepEqual(errors, [], '0.1 + 0.2 is 0.3');
+  assert.equal(page.trySave(), true);
+});
+
+test('a draft does not have to be complete', () => {
+  errors.length = 0;
+  const type = column('optionset', 100000000, TYPE_OPTIONS);
+  const agreed = column(
+    'boolean',
+    false,
+    undefined,
+    [field('contoso_agreed', 's')],
+    'contoso_agreed',
+  );
+  const name = column('string', null);
+  const optional = column('string', null);
+  name.fake.setRequiredLevel('required');
+  const page = form({
+    contoso_type: type.fake,
+    contoso_agreed: agreed.fake,
+    name: name.fake,
+    optional: optional.fake,
+  });
+  actions.requireYes(page.event, 'contoso_agreed');
+  actions.allowDraftWhen(page.event, 'contoso_type', '100000000 // Draft');
+  assert.equal(name.fake.getRequiredLevel(), 'recommended');
+  assert.equal(page.trySave(), true);
+  type.change(100000001);
+  assert.equal(name.fake.getRequiredLevel(), 'required');
+  assert.equal(optional.fake.getRequiredLevel(), 'none');
+  assert.equal(page.trySave(), false);
+  assert.equal(errors.length, 1);
+  type.change(100000000);
+  assert.deepEqual(errors, [], 'an error that is already there does not stop a draft');
+  assert.equal(page.trySave(), true);
+});
+
+test('the user goes to the first error, and never gets stuck on a hidden field', () => {
+  errors.length = 0;
+  focused.length = 0;
+  const type = column('optionset', 100000000, TYPE_OPTIONS);
+  const agreed = column('boolean', false, undefined, [field('agreed', 'a'), field('agreed', 'b')]);
+  const total = column('integer', 5, undefined, [field('total', 'b')], 'total');
+  const page = form({ contoso_type: type.fake, agreed: agreed.fake, total: total.fake });
+  actions.requireYes(page.event, 'agreed');
+  actions.checkTotal(page.event, 'total', 'total, total');
+  openTabs.add('tab_b');
+  assert.equal(page.trySave(), false);
+  assert.deepEqual(focused, ['b/agreed'], 'the field on the open tab, and only the first error');
+  openTabs.clear();
+  assert.equal(page.trySave(), false);
+  assert.deepEqual(focused, ['b/agreed', 'a/agreed']);
+  actions.showTabWhen(page.event, 'tab_financial', 'contoso_type', '100000000');
+  hiddenPlaces.add('a').add('tab_b');
+  type.change(100000001);
+  assert.deepEqual(errors, [], 'a rule that hides the fields also takes the errors away');
+  assert.equal(page.trySave(), true);
+  hiddenPlaces.clear();
+});
+
+test('a condition can be filled in or empty, for every type of column', () => {
+  const lookup = column('lookup', null, undefined, [], 'contoso_account');
+  const type = column('optionset', null, TYPE_OPTIONS);
+  const agreed = column('boolean', false);
+  const page = form({
+    contoso_account: lookup.fake,
+    contoso_type: type.fake,
+    contoso_agreed: agreed.fake,
+  });
+  const isShown = (...values: string[]) => {
+    showTabWhen(page.event, 'tab_financial', ...values);
+    return page.visible.get('tab_financial');
+  };
+  assert.equal(isShown('contoso_account', 'filled'), false);
+  lookup.change([{ id: '1', entityType: 'account' }]);
+  assert.equal(page.visible.get('tab_financial'), true);
+  assert.equal(isShown('contoso_account', 'Empty // no account'), false);
+  lookup.change([]);
+  assert.equal(isShown('contoso_account', 'empty'), true);
+  assert.equal(isShown('contoso_agreed', 'filled'), true, 'no is an answer');
+  assert.equal(isShown('contoso_type', 'empty', '100000001 // Corporate'), true);
+  type.change(100000001);
+  assert.equal(page.visible.get('tab_financial'), true);
+  type.change(100000002);
+  assert.equal(page.visible.get('tab_financial'), false);
+  assert.deepEqual(page.notifications, []);
+  isShown('contoso_account', '1');
+  isShown('contoso_x', 'filled');
+  assert.match(page.notifications[0], /can only use "filled" or "empty"/);
+  assert.match(page.notifications[1], /"contoso_x" is not on this form/);
+});
+
+const dates: [string, Date | null, Date | null][] = [
+  ['contoso_start + 12 months - 1 day', new Date(2027, 0, 1), new Date(2027, 11, 31)],
+  ['contoso_start + 1 month', new Date(2027, 0, 31), new Date(2027, 1, 28)],
+  ['contoso_start - 1 year', new Date(2028, 1, 29), new Date(2027, 1, 28)],
+  ['contoso_start+2 weeks', new Date(2027, 2, 20, 9, 30), new Date(2027, 3, 3, 9, 30)],
+  ['contoso_start + 3', new Date(2027, 0, 30), new Date(2027, 1, 2)],
+  ['contoso_start', new Date(2027, 0, 30), new Date(2027, 0, 30)],
+  ['contoso_start + 1 day', null, null],
+];
+
+dates.forEach(([text, start, expected]) => {
+  test(`${text} from ${start?.toDateString() ?? 'an empty column'}`, () => {
+    const end = column('datetime', null, undefined, [], 'contoso_end');
+    const page = form({ contoso_start: column('datetime', start).fake, contoso_end: end.fake });
+    run(actions.setValue, page.save, 'contoso_end', text);
+    assert.deepEqual(end.fake.getValue(), expected);
+    assert.deepEqual(page.notifications, []);
+  });
+});
+
+/** The form is in another window than the script, so it has its own kind of Date. */
+const dateOfForm = (text: string) => runInNewContext(`new Date(${text})`) as Date;
+
+test('a date of the form counts as a date, and an equal date starts nothing', () => {
+  const start = column('datetime', dateOfForm('2027, 0, 1'), undefined, [], 'contoso_start');
+  const end = column('datetime', dateOfForm('2027, 11, 31'), undefined, [], 'contoso_end');
+  const page = form({ contoso_start: start.fake, contoso_end: end.fake });
+  let changes = 0;
+  end.fake.addOnChange(() => {
+    changes += 1;
+  });
+  run(actions.setValue, page.save, 'contoso_end', 'contoso_start + 12 months - 1 day');
+  assert.equal(changes, 0);
+  run(actions.setValue, page.save, 'contoso_end', 'contoso_start + 1 day');
+  assert.equal(Number(end.fake.getValue()), Number(new Date(2027, 0, 2)));
+  assert.equal(changes, 1);
+});
+
+test('a mistake in a date tells how to write it', () => {
+  const end = column('datetime', null, undefined, [], 'contoso_end');
+  const page = form({ contoso_end: end.fake, contoso_note: column('string', 'x').fake });
+  const wrong = ['tomorrow', 'today + 2 moons', 'contoso_note + 1 day', '+ 1 day'];
+  wrong.forEach((text) => {
+    run(actions.setValue, page.save, 'contoso_end', text);
+    assert.match(
+      page.notifications.splice(0).join(),
+      /such as "today \+ 14" or "contoso_startdate/,
+      text,
+    );
+  });
+  assert.equal(end.fake.getValue(), null);
+});
+
+/** A table "contact" with one row, and the answer of the server under control. */
+function withRow(type: string | null, row: () => unknown) {
+  const queries: string[] = [];
+  Object.defineProperty(globalThis, 'Xrm', {
+    value: {
+      Utility: {
+        getEntityMetadata: () =>
+          Promise.resolve({
+            Attributes: new Map(type === null ? [] : [['source', { AttributeTypeName: type }]]),
+          }),
+      },
+      WebApi: {
+        retrieveRecord: (table: string, id: string, query: string) => {
+          queries.push(`${table}(${id})${query}`);
+          return Promise.resolve().then(row);
+        },
+      },
+    },
+    configurable: true,
+  });
+  return queries;
+}
+
+const KIM = [{ id: '{K}', name: 'Kim', entityType: 'contact' }];
+
+/** Chooses Kim in the lookup, and gives the column that is filled in. */
+async function choose(target: ReturnType<typeof column>, formType = 2) {
+  const lookup = column(
+    'lookup',
+    null,
+    undefined,
+    [field('person', 'a', false, ['contact', 'account']), field('person', 'b', false, ['contact'])],
+    'person',
+  );
+  const page = form({ person: lookup.fake, target: target.fake }, formType);
+  lookup.fake.addOnChange(() => {
+    run(actions.copyFromLookup, page.changeOf(lookup.fake), 'person', 'contact.source', 'target');
+  });
+  lookup.change(KIM);
+  await settled();
+  return { page, lookup };
+}
+
+const row = (value: unknown) => () => ({ source: value });
+const copies: [string, string, unknown, unknown][] = [
+  ['string', 'string', 'E-12', 'E-12'],
+  ['decimal', 'money', 12.5, 12.5],
+  ['optionset', 'picklist', 100000001, 100000001],
+  ['multiselectoptionset', 'multiselectpicklist', '100000001,100000002', [100000001, 100000002]],
+  ['boolean', 'boolean', false, false],
+  ['datetime', 'datetime', '2027-01-31', new Date(2027, 0, 31)],
+  ['datetime', 'datetime', '2027-01-31T10:00:00Z', new Date('2027-01-31T10:00:00Z')],
+  ['string', 'string', null, null],
+];
+
+copies.forEach(([type, source, value, expected]) => {
+  test(`${String(value)} of a ${source} column is copied to ${type}`, async (context) => {
+    context.after(() => Reflect.deleteProperty(globalThis, 'Xrm'));
+    const queries = withRow(source, row(value));
+    const target = column(type, 'old', TYPE_OPTIONS, [], 'target');
+    const { page, lookup } = await choose(target);
+    assert.deepEqual(target.fake.getValue(), expected);
+    assert.deepEqual(page.notifications, []);
+    assert.deepEqual(queries, ['contact(K)?$select=source']);
+    lookup.change([{ id: '{A}', name: 'A', entityType: 'account' }]);
+    assert.equal(target.fake.getValue(), null, 'a row of another table has no such column');
+  });
+});
+
+test('a lookup is copied with its name and table', async (context) => {
+  context.after(() => Reflect.deleteProperty(globalThis, 'Xrm'));
+  const answer = {
+    _source_value: 'M',
+    '_source_value@OData.Community.Display.V1.FormattedValue': 'Manager',
+    '_source_value@Microsoft.Dynamics.CRM.lookuplogicalname': 'systemuser',
+  };
+  const queries = withRow('owner', () => answer);
+  const fields = (table: string) => [field('target', 'a', false, [table])];
+  const target = column('lookup', null, undefined, fields('systemuser'), 'target');
+  await choose(target);
+  assert.deepEqual(target.fake.getValue(), [
+    { id: 'M', name: 'Manager', entityType: 'systemuser' },
+  ]);
+  assert.deepEqual(queries, ['contact(K)?$select=_source_value']);
+  const { page } = await choose(column('lookup', null, undefined, fields('account'), 'target'));
+  assert.match(page.notifications.join(), /cannot have a row of the table "systemuser"/);
+});
+
+test('only the last choice counts, and opening a record changes nothing', async (context) => {
+  context.after(() => Reflect.deleteProperty(globalThis, 'Xrm'));
+  const queries = withRow('string', row('E-12'));
+  const target = column('string', 'Default', undefined, [], 'target');
+  const fields = [field('person', 'a', false, ['contact'])];
+  const lookup = column('lookup', KIM, undefined, fields, 'person');
+  const columns = { person: lookup.fake, target: target.fake };
+  const copy = (event: FormEvent) => {
+    run(actions.copyFromLookup, event, 'person', 'source', 'target');
+  };
+  copy(form(columns, 2).event);
+  assert.deepEqual(queries, [], 'an existing record');
+  copy(form(columns, 1).event);
+  lookup.change(null);
+  await settled();
+  assert.equal(target.fake.getValue(), 'Default', 'the user emptied the lookup while loading');
+  copy(form(columns, 1).event);
+  assert.equal(target.fake.getValue(), 'Default', 'a new record without a row');
+});
+
+const copyMistakes: [string, string | null, () => unknown, RegExp][] = [
+  ['no column', null, row('x'), /the table "contact" has no column "source"/],
+  ['another type', 'picklist', row(1), /"contact.source" is not a text column, but "target"/],
+  ['a long text', 'string', row('x'.repeat(11)), /The column allows 10 characters/],
+  [
+    'no permission',
+    'string',
+    () => {
+      throw new Error('Denied');
+    },
+    /could not be read.*"contact"\. Denied/,
+  ],
+];
+
+copyMistakes.forEach(([name, type, answer, message]) => {
+  test(`copyFromLookup tells what to change with ${name}`, async (context) => {
+    context.mock.method(console, 'error', () => undefined);
+    context.after(() => Reflect.deleteProperty(globalThis, 'Xrm'));
+    withRow(type, answer);
+    const target = column('string', 'old', undefined, [], 'target');
+    target.fake.getMaxLength = () => 10;
+    const { page } = await choose(target);
+    assert.match(page.notifications.join(), message);
+    assert.equal(target.fake.getValue(), 'old');
+  });
+});
+
+test('copyFromLookup needs a lookup, and not On Save', () => {
+  const person = column('lookup', null, undefined, [field('p', 'a', false, ['contact'])], 'person');
+  const page = form({ person: person.fake, note: column('string', '').fake });
+  run(actions.copyFromLookup, page.save, 'person', 'source', 'note');
+  run(actions.copyFromLookup, page.event, 'note', 'source', 'note');
+  assert.match(page.notifications[0], /On Change of the lookup/);
+  assert.match(page.notifications[1], /"note" is not a lookup column/);
+});
+
+/** Without the last sign, which is the place of the stage. */
+const STAGE_ID = '6f1c2d3e-0000-4000-8000-00000000000';
+
+function processOf(active: string | null, processes = 1) {
+  const stages = ['Draft', 'Approve'].map((name, index) => ({
+    getName: () => name,
+    getId: () => `{${STAGE_ID.toUpperCase()}${String(index)}}`,
+  }));
+  const handlers: (() => void)[] = [];
+  const process: FormProcess = {
+    getActiveProcess: () => ({ getStages: () => ({ get: () => stages }) }),
+    getActiveStage: () => stages.find((stage) => stage.getName() === active) ?? null,
+    getEnabledProcesses: (callback) => {
+      callback(Object.fromEntries(Array.from({ length: processes }, (_, id) => [id, 'x'])));
+    },
+    addOnStageChange: (handler) => {
+      handlers.push(handler);
+    },
+    addOnProcessStatusChange: () => undefined,
+  };
+  return {
+    process,
+    move: (name: string) => {
+      active = name;
+      handlers.forEach((handler) => {
+        handler();
+      });
+    },
+  };
+}
+
+test('a condition can be a stage of the process', () => {
+  const { process, move } = processOf('Draft');
+  const page = form({}, 2, {}, process);
+  showTabWhen(page.event, 'tab_financial', 'process stage', `${STAGE_ID}1 // Approve`);
+  showTabWhen(page.event, 'tab_general', 'Process stage', `${STAGE_ID}0 // Draft`);
+  assert.equal(page.visible.get('tab_financial'), false);
+  assert.equal(page.visible.get('tab_general'), true);
+  move('Approve');
+  assert.equal(page.visible.get('tab_financial'), true);
+  assert.equal(page.visible.get('tab_general'), false);
+});
+
+test('an unknown stage gives a message, but not when it can be of another process', () => {
+  const one = form({}, 2, {}, processOf('Draft').process);
+  showTabWhen(one.event, 'tab_financial', 'process stage', `${STAGE_ID}9`);
+  assert.match(one.notifications.join(), /no stage with this ID.*0 \/\/ Draft", .*1 \/\/ Approve"/);
+  const two = form({}, 2, {}, processOf('Draft', 2).process);
+  showTabWhen(two.event, 'tab_financial', 'process stage', `${STAGE_ID}9`);
+  assert.deepEqual(two.notifications, []);
+  const none = form({}, 2, {}, processOf(null).process);
+  showTabWhen(none.event, 'tab_financial', 'process stage', `${STAGE_ID}0`);
+  assert.equal(none.visible.get('tab_financial'), false);
+  const { process } = processOf('Draft');
+  const started = form({}, 2, {}, { ...process, getActiveProcess: () => null });
+  showTabWhen(started.event, 'tab_financial', 'process stage', 'Approve');
+  assert.match(started.notifications.join(), /Open a record where the process has started/);
+});
+
+const completeMistakes: [string, () => FormEvent, RegExp][] = [
+  ['requireYes', () => mistakeEvent(actions.requireYes, 'name'), /"name" is not a yes\/no column/],
+  ['checkTotal', () => mistakeEvent(actions.checkTotal, 'name', 'a, b'), /"name" is not a number/],
+  ['one part', () => mistakeEvent(actions.checkTotal, 'a', 'b'), /two or more number columns/],
+  [
+    'no stages',
+    () => mistakeEvent(actions.allowDraftWhen, 'process stage'),
+    /at least one stage\. Use "6f1c/,
+  ],
+  [
+    'the name of a stage',
+    () => mistakeEvent(actions.allowDraftWhen, 'process stage', 'approve'),
+    /must be the ID of a stage.*Use "6f1c2d3e-.*1 \/\/ Approve"\.$/,
+  ],
+];
+let lastForm = form({});
+
+function mistakeEvent(
+  action: (event: FormEvent, ...parameters: unknown[]) => void,
+  ...parameters: unknown[]
+): FormEvent {
+  lastForm = form(
+    {
+      name: column('string', '', undefined, [], 'name').fake,
+      a: column('integer', 1, undefined, [], 'a').fake,
+      b: column('integer', 1, undefined, [], 'b').fake,
+    },
+    2,
+    {},
+    processOf('Draft').process,
+  );
+  action(lastForm.event, ...parameters);
+  return lastForm.event;
+}
+
+completeMistakes.forEach(([name, run, message]) => {
+  test(`a mistake in ${name} tells what to change`, () => {
+    run();
+    assert.match(lastForm.notifications.join(), message);
+  });
+});
+
+/** Expressions where the small regex must do the same as the regex of JavaScript. */
+const SAME = [
+  /^(?:[PQ]\d{4,6})$/,
+  /^(?:(?:ab|a)(?:c|bcd)?d*)$/,
+  /^(?:[^a-c\s]+-?)$/,
+  /^(?:\w{2,3}\.?\w*)$/,
+  /^(?:a?b*c+|\[x\])$/,
+  /^(?:.{0,2}[\d.-]*)$/,
+  /^(?:\D\S\W?)$/,
+];
+
+test('the small regex gives the same result as the regex of JavaScript', () => {
+  const signs = ['a', 'b', 'c', 'd', 'P', '1', '2', '.', '-', ' ', '[', 'x', ']'];
+  let seed = 7;
+  const next = (max: number) => {
+    seed = (seed * 48271) % 2147483647;
+    return seed % max;
+  };
+  const texts = Array.from({ length: 4000 }, () =>
+    Array.from({ length: next(7) }, () =>
+      signs.slice(next(signs.length)).slice(0, 1).join(''),
+    ).join(''),
+  ).concat(['P1234', 'P123456', 'abcd', 'abbcddd', 'ab.cd.1', 'bbbccc', '[x]']);
+  SAME.forEach((expression) => {
+    const fits = safeRegex(expression.source.slice(4, -2));
+    texts.forEach((text) => {
+      assert.equal(fits(text), expression.test(text), `${expression.source} with "${text}"`);
+    });
+  });
+});
+
+test('an expression that makes a normal regex hang is still fast', () => {
+  const text = `${'a'.repeat(900)}!`;
+  const start = Date.now();
+  ['(a+)+', '(a|a)*', '(a|aa)+', '(a*)*b', '(.*a){20}', '([a-z]+)*[a-z]+'].forEach((source) => {
+    assert.equal(safeRegex(source)(text), false, source);
+  });
+  assert.ok(Date.now() - start < 3000, `${String(Date.now() - start)} ms`);
+});
+
+const regexMistakes: [string, RegExp][] = [
+  ['[a', /a "\]" is missing/],
+  ['(a', /a "\)" is missing/],
+  ['a)', /a "\)" too many/],
+  ['*a', /nothing before "\*"/],
+  ['a**', /"\*" cannot follow another repeat/],
+  ['a+?', /"\?" cannot follow another repeat/],
+  ['a{x}', /write a repeat as/],
+  ['a{3', /write a repeat as/],
+  ['a{3,2}', /first number is higher/],
+  ['a{9999}', /at most 1000/],
+  ['(?=a)b', /only possible as/],
+  ['(a)\\1', /"\\1" is not possible/],
+  ['[z-a]', /"z-a" is not a range/],
+  ['((a+)+)+', /too many repeats inside each other/],
+  ['a^b', /"\^" is not needed/],
+];
+
+regexMistakes.forEach(([source, message]) => {
+  test(`the regex ${source} tells what is wrong`, () => {
+    assert.throws(() => safeRegex(source), message);
+  });
+});
+
+test('^ and $ around a regex are allowed', () => {
+  assert.equal(safeRegex('^ab$')('ab'), true);
+  assert.equal(safeRegex('')(''), true);
 });

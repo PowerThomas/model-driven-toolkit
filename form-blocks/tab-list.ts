@@ -3,7 +3,8 @@ import { SettingError } from '../core/parameters';
 import { tabStorage } from '../core/tab-storage';
 import { findSection, listOf } from '../core/form/sections';
 import { blockKey, fieldPart, missingField, Part, sectionPart } from './hidden-parts';
-import { languages, namesIn, ownLanguage, split } from './block-text';
+import { ownLanguage } from '../core/languages';
+import { languages, namesIn, split } from './block-text';
 
 export interface TabSettings {
   title: string;
