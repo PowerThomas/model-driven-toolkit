@@ -8,7 +8,7 @@
     <Descriptions>
       <Description description="Ready-made blocks for a model-driven form, such as messages, steps, tabs and figures." languagecode="1033" />
     </Descriptions>
-    <Version>1.2.0</Version>
+    <Version>1.2.1</Version>
     <Managed>2</Managed>
     <Publisher>
       <UniqueName>ModelDrivenToolkit</UniqueName>

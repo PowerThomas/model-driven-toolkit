@@ -2,6 +2,8 @@
   "https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-navigation/navigateto": "3e7d4a3b3b1d8790",
   "https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-app-sidepanes": "62950f198fc21814",
   "https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-app-appsidepane": "2b7a297e20ff52c9",
+  "https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-app/addglobalnotification": "72ad8aea25994929",
+  "https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-app/clearglobalnotification": "34a80fa9094377ba",
   "https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-utility/showprogressindicator": "e3948db54b304d64",
   "https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-utility/closeprogressindicator": "a0dee71d19128189",
   "https://learn.microsoft.com/en-us/power-apps/developer/component-framework/reference/navigation": "7d83e8175f306c5a",

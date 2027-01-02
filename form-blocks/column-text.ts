@@ -1,4 +1,5 @@
 // Names and values of columns, as a user reads them.
+import { isDate } from '../core/day';
 import { HostColumn, HostForm } from '../core/host/host-form';
 import { SettingError } from '../core/parameters';
 
@@ -46,7 +47,7 @@ export function valueText(column: HostColumn): string {
   if (typeof value === 'number') {
     return numberText(column, value);
   }
-  if (value instanceof Date) {
+  if (isDate(value)) {
     return value.toLocaleDateString();
   }
   if (Array.isArray(value)) {
