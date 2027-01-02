@@ -1,3 +1,7 @@
+/** The form and a script can be in different windows, and then "instanceof Date" is never true. */
+export const isDate = (value: unknown): value is Date =>
+  Object.prototype.toString.call(value) === '[object Date]';
+
 /** "today", "today + 7" and "today - 7". */
 function daysFromToday(text: string): number {
   const days = text.replace(/\s/g, '').replace(/^today/, '');

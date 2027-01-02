@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import { runInNewContext } from 'node:vm';
 import type { FormColumn } from '../core/form/form';
 import type { HostColumn, HostForm, HostItem, HostSection } from '../core/host/host-form';
 import { Accordion, startsOpen } from '../form-blocks/accordion';
@@ -488,6 +489,12 @@ test('key figures show every kind of column as text', () => {
       ['Chairs', ''],
       ['---', ''],
     ],
+  );
+  // The form is in another window than the block, so it has its own kind of Date.
+  const dates = formWithValues({ start: runInNewContext('new Date(2027, 0, 31)') });
+  assert.equal(
+    keyFigures(dates, readKeyFigures('start', ''))[0].value,
+    new Date(2027, 0, 31).toLocaleDateString(),
   );
   const phases = formWithValues({ phase: 100000001, phases: [100000000, 100000002] }, () => PHASES);
   assert.deepEqual(

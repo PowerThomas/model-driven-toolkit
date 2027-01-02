@@ -306,4 +306,6 @@ Tested on 2027-01-01 for version 1.2.0, with a test package of the same code, in
 | Divider with and without a text                                      | Shown as described                                    |
 | A narrow window                                                      | The figures continue on the next line                 |
 
-Not tested yet for 1.2.0: the mobile app, a second language, and currency, date and yes/no columns in Key Figures.
+Not tested yet for 1.2.0: the mobile app, a second language, and a currency column in Key Figures.
+
+Tested on 2027-01-02 for version 1.2.1, with a test package of the same code, in a published app on a computer: Key Figures shows a date and a yes/no column. In 1.2.0, a date showed `---`.
